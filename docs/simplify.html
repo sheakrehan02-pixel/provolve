@@ -4,193 +4,88 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simplify It</title>
-<meta name="description" content="Simplify It. Hard ideas with a complexity knob: turn it down until it clicks.">
+<meta name="description" content="Simplify It. Hard ideas, turned down until they're obvious.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Mono:wght@400;500&display=swap">
 <style>
-/* Everything on this page reads one number, --c: how complicated things are right now.
-   1 = PhD (dark, dense, full of equations). 0 = five-year-old (bright, light, empty). The knob sets it. */
-:root{
-  --c:1;
-  --bg:#0f1016;--fg:#f2f0ea;--dim:rgba(242,240,234,.55);--line:rgba(242,240,234,.16);--card:#171923;
-  --cobalt:#2A3CEB;--lime:#E6FB3C;--hot:#ff5a36;--sun:#ffb000;
-  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
-  --body:"Source Serif 4",Georgia,serif;
-  --mono:"DM Mono",ui-monospace,Menlo,monospace;
-}
+:root{--bg:#0d0e13;--fg:#f2f0ea;--dim:rgba(242,240,234,.5);--line:rgba(242,240,234,.14);--lime:#E6FB3C;--hot:#ff5a36;
+  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{margin:0}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);transition:color .5s;overflow-x:hidden}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:var(--display)}
 a{color:inherit}
-button{font:inherit;color:inherit}
-:focus-visible{outline:2.5px solid var(--lime);outline-offset:3px;border-radius:4px}
-#eq{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 clamp(16px,3.4vw,40px)}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 
-/* status line */
-.status{display:flex;justify-content:space-between;align-items:center;gap:10px 20px;flex-wrap:wrap;padding:16px 0 8px;font:500 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.04em}
-.status .l{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.live{display:inline-flex;align-items:center;gap:7px}
-.live i{width:8px;height:8px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 0 rgba(255,90,54,.6);animation:ping 1.8s infinite}
-@keyframes ping{70%{box-shadow:0 0 0 8px rgba(255,90,54,0)}100%{box-shadow:0 0 0 0 rgba(255,90,54,0)}}
-.status .r{display:flex;gap:16px;align-items:center}
-.status a,.status button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.status a:hover,.status button:hover{color:var(--lime)}
+/* corners, tiny */
+.c{position:fixed;z-index:5;font:500 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:18px 20px;mix-blend-mode:difference;color:#fff}
+.tl{top:0;left:0}.tr{top:0;right:0;text-align:right}.bl{bottom:0;left:0}.br{bottom:0;right:0;text-align:right}
+.c a{text-decoration:none}.c a:hover{text-decoration:underline}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--hot);margin-right:6px;animation:blink 1.6s steps(1) infinite}
+@keyframes blink{50%{opacity:.2}}
 
-/* giant wordmark */
-.mark{display:block;margin:2px 0 0;overflow:hidden;padding-bottom:10px;border-bottom:1.5px solid var(--line);line-height:.8;white-space:nowrap;user-select:none;-webkit-user-select:none}
-.mark span{display:inline-block;font-family:var(--display);font-size:var(--fs,15vw);font-variation-settings:"wght" var(--w,700),"wdth" var(--wd,85),"opsz" 96;letter-spacing:-.02em;transition:font-variation-settings .25s,transform .35s cubic-bezier(.3,1.7,.5,1),color .3s}
-.mark span.gap{width:.18em}
-.mark span.it{color:var(--lime)}
-.mark span:hover{transform:translateY(-.06em) rotate(-3deg)}
+/* hero */
+.hero{position:relative;height:100vh;height:100svh;min-height:480px;cursor:crosshair;touch-action:pan-y}
+#field{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cue{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:500 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim);pointer-events:none}
+.cue i{display:inline-block;font-style:normal;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
 
-/* stage: knob + explanation */
-.stage{display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:clamp(24px,5vw,70px);align-items:center;padding:clamp(30px,5vw,64px) 0 30px}
-.knobwrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}
-.knob{position:relative;width:min(340px,78vw);aspect-ratio:1;touch-action:none;cursor:grab;outline:none}
-.knob:active{cursor:grabbing}
-.knob svg{width:100%;height:100%;overflow:visible}
-.knob .cap{transform-origin:200px 200px;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.knob.drag .cap{transition:none}
-.knob text{font-family:var(--mono);font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
-.knob .lbl{fill:var(--dim);transition:fill .2s}
-.knob .lbl.on{fill:var(--fg)}
-.knob:focus-visible{outline:none}
-.knob:focus-visible svg .ring{stroke:var(--lime);stroke-width:4}
-.hint{font:500 12px/1.4 var(--mono);color:var(--dim);text-transform:lowercase;text-align:center}
-.hint b{color:var(--fg);font-weight:500}
+/* the one paragraph */
+.about{max-width:820px;margin:0 auto;padding:16vh 24px 12vh}
+.about p{margin:0;font:600 clamp(26px,3.4vw,44px)/1.14 var(--display);font-variation-settings:"wdth" 86,"opsz" 96;letter-spacing:-.02em}
+.about p span{color:var(--dim);transition:color .4s}
+.about p span.on{color:var(--fg)}
+.about p span.k.on{color:var(--lime)}
 
-.explain{min-width:0}
-.q{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
-.q h1{margin:0;font:800 clamp(32px,4.4vw,58px)/1 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.03em}
-.another{all:unset;cursor:pointer;font:500 12px/1 var(--mono);text-transform:lowercase;border:1.5px solid currentColor;border-radius:99px;padding:9px 13px;white-space:nowrap}
-.another:hover{background:var(--lime);color:#121317;border-color:var(--lime)}
-.another .spin{display:inline-block;transition:transform .5s}
-.another:hover .spin{transform:rotate(180deg)}
-.lvl{display:inline-flex;align-items:center;gap:10px;font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px}
-.lvl b{font-weight:500;background:var(--fg);color:var(--bg);padding:6px 9px;border-radius:4px;transition:background .3s,color .3s}
-.say{font:400 clamp(20px,2.2vw,28px)/1.42 var(--body);min-height:7.4em;margin:0}
-.say .j{background:linear-gradient(transparent 60%,rgba(255,90,54,.4) 60%);border-radius:2px}
-.gauges{display:flex;gap:clamp(14px,3vw,34px);flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1.5px solid var(--line)}
-.g{font:500 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
-.g b{display:block;font:800 clamp(26px,3vw,38px)/1 var(--display);font-variation-settings:"wdth" 80,"opsz" 96;color:var(--fg);letter-spacing:-.02em;margin-bottom:4px}
-.g .bar{display:block;width:120px;height:6px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}
-.g .bar i{display:block;height:100%;background:var(--hot);border-radius:9px;transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+/* issues */
+.issues{max-width:1180px;margin:0 auto;padding:0 24px 90px}
+.ih{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:12px;font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.row{display:grid;grid-template-columns:clamp(120px,18vw,240px) 1fr auto;gap:clamp(16px,3vw,40px);align-items:center;padding:clamp(22px,3vw,34px) 0;border-bottom:1px solid var(--line);text-decoration:none;position:relative;overflow:hidden}
+.row .n{font:800 clamp(80px,12vw,170px)/.8 var(--display);font-variation-settings:"wdth" 75,"opsz" 96;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px var(--fg);position:relative}
+.row .n i{position:absolute;inset:0;color:var(--lime);-webkit-text-stroke:0;font-style:normal;clip-path:inset(100% 0 0 0);transition:clip-path .6s cubic-bezier(.6,0,.3,1)}
+.row h3{margin:0 0 6px;font:800 clamp(26px,3.4vw,46px)/1 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.025em}
+.row p{margin:0;font:500 12px/1.5 var(--mono);color:var(--dim);text-transform:lowercase}
+.row .go{font:500 12px/1 var(--mono);text-transform:lowercase;border:1px solid var(--line);border-radius:99px;padding:10px 14px;transition:background .2s,color .2s}
+a.row:hover .n i{clip-path:inset(0 0 0 0)}
+a.row:hover .go{background:var(--lime);color:#111;border-color:var(--lime)}
+.row.wip .n i{animation:fill 4.5s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes fill{0%,100%{clip-path:inset(100% 0 0 0)}55%,75%{clip-path:inset(40% 0 0 0)}}
+.row.wip .go{border-style:dashed;color:var(--dim)}
 
-.promise{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end;padding:26px 0;border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line);margin-top:20px}
-.promise p{margin:0;font:800 clamp(26px,3.6vw,46px)/1.02 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.025em;max-width:22ch}
-.promise p em{font-style:normal;color:var(--lime)}
-.promise small{font:500 12px/1.5 var(--mono);color:var(--dim);text-transform:lowercase;max-width:34ch}
+footer{max-width:1180px;margin:0 auto;padding:0 24px 70px;font:500 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
 
-/* the four moves */
-.moves{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px}
-.move{padding:18px 18px 22px;border-left:1.5px solid var(--line);position:relative;transition:background .25s}
-.move:first-child{border-left:0;padding-left:0}
-.move .n{font:500 11px/1 var(--mono);color:var(--dim)}
-.move h3{margin:10px 0 8px;font:800 clamp(30px,3.6vw,48px)/.9 var(--display);font-variation-settings:"wdth" 78,"opsz" 96;letter-spacing:-.03em;transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
-.move p{margin:0;font-size:16px;line-height:1.45;color:var(--dim)}
-.move:hover h3{transform:translateX(6px) rotate(-2deg)}
-.move:nth-child(1):hover h3{color:var(--lime)}.move:nth-child(2):hover h3{color:var(--hot)}.move:nth-child(3):hover h3{color:#8a96ff}.move:nth-child(4):hover h3{color:var(--sun)}
-
-/* issues (empty until the first one ships) */
-.issues{margin-top:90px}
-.issues .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
-.issues h2{margin:0;font:800 clamp(44px,7vw,96px)/.85 var(--display);font-variation-settings:"wdth" 76,"opsz" 96;letter-spacing:-.035em}
-.issues .head span{font:500 12px/1.5 var(--mono);color:var(--dim);text-transform:lowercase}
-.bench{position:relative;border:2px dashed var(--line);border-radius:22px;padding:clamp(26px,5vw,56px);overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,50px);align-items:center}
-.bench .num{font:800 clamp(90px,16vw,220px)/.8 var(--display);font-variation-settings:"wdth" 75,"opsz" 96;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px var(--fg);position:relative}
-.bench .num i{position:absolute;inset:0;color:var(--lime);-webkit-text-stroke:0;font-style:normal;clip-path:inset(100% 0 0 0);animation:fill 5s cubic-bezier(.6,0,.4,1) infinite}
-@keyframes fill{0%{clip-path:inset(100% 0 0 0)}60%,80%{clip-path:inset(38% 0 0 0)}100%{clip-path:inset(100% 0 0 0)}}
-.bench h3{margin:0 0 10px;font:800 clamp(28px,3.4vw,44px)/1 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.025em}
-.bench p{margin:0;font-size:18px;line-height:1.5;color:var(--dim);max-width:44ch}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.tool{display:inline-flex;align-items:center;gap:8px;font:500 12px/1 var(--mono);text-transform:lowercase;padding:9px 12px;border:1.5px solid var(--line);border-radius:99px;transition:transform .25s cubic-bezier(.3,1.8,.5,1),border-color .2s}
-.tool:hover{transform:translateY(-3px) rotate(-2deg);border-color:var(--fg)}
-.tool i{width:9px;height:9px;border-radius:50%}
-.list{display:grid;gap:14px}
-
-footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:100px;padding:22px 0 60px;border-top:1.5px solid var(--line);font:500 12px/1.5 var(--mono);color:var(--dim);text-transform:lowercase}
-footer a{color:var(--fg)}
-
-@media (max-width:860px){
-  .stage{grid-template-columns:1fr}
-  .moves{grid-template-columns:1fr 1fr;gap:0}
-  .move{border-left:0;padding-left:0;border-top:1.5px solid var(--line)}
-  .bench{grid-template-columns:1fr}
-  .say{min-height:9em}
+@media (max-width:700px){
+  .cue{bottom:56px}
+  .row{grid-template-columns:1fr;gap:10px}
+  .c{padding:14px;font-size:10px}
 }
-@media (prefers-reduced-motion:reduce){
-  .live i,.bench .num i{animation:none}
-  .bench .num i{clip-path:inset(38% 0 0 0)}
-}
+@media (prefers-reduced-motion:reduce){.dot,.cue i,.row.wip .n i{animation:none}.row.wip .n i{clip-path:inset(40% 0 0 0)}}
 </style>
 </head>
 <body>
-<canvas id="eq" aria-hidden="true"></canvas>
-<div class="wrap">
-  <div class="status">
-    <div class="l"><span id="clock">Texas</span><span class="live"><i></i><span id="live">Rehan is writing issue 01</span></span></div>
-    <div class="r"><button type="button" id="snd" aria-pressed="true">sound: on</button><a href="index.html">← provolve</a></div>
-  </div>
+<div class="c tl"><a href="simplify.html">Simplify/It</a><br><span style="opacity:.6">by Rehan</span></div>
+<div class="c tr"><span id="clock">Texas</span><br><a href="index.html">← Provolve</a></div>
+<div class="c bl"><span class="dot"></span><span id="live">writing issue 01</span></div>
+<div class="c br" id="lvl">complexity 100%</div>
 
-  <h2 class="mark" id="mark" aria-label="Simplify It"></h2>
+<section class="hero" id="hero">
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Simplify It</h1>
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="cue">move through it · click it · <i>scroll ↓</i></div>
+</section>
 
-  <section class="stage" aria-labelledby="qh">
-    <div class="knobwrap">
-      <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Complexity" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="PhD">
-        <svg viewBox="0 0 400 400" aria-hidden="true">
-          <g id="labels"></g>
-          <circle class="ring" cx="200" cy="200" r="128" fill="none" stroke="var(--line)" stroke-width="2"/>
-          <g class="cap" id="cap">
-            <circle cx="200" cy="206" r="118" fill="rgba(0,0,0,.35)"/>
-            <circle cx="200" cy="200" r="116" fill="url(#kg)"/>
-            <g id="ridges"></g>
-            <circle cx="200" cy="200" r="84" fill="url(#kg2)"/>
-            <rect x="194" y="96" width="12" height="44" rx="6" fill="var(--hot)"/>
-          </g>
-          <defs>
-            <radialGradient id="kg" cx="40%" cy="32%" r="80%"><stop offset="0" stop-color="#f6f5f0"/><stop offset=".55" stop-color="#cfcdc4"/><stop offset="1" stop-color="#8f8d86"/></radialGradient>
-            <radialGradient id="kg2" cx="42%" cy="35%" r="75%"><stop offset="0" stop-color="#fffefa"/><stop offset="1" stop-color="#dcdad1"/></radialGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="hint">drag the knob, scroll on it, or use <b>← →</b></div>
-    </div>
+<section class="about">
+  <p id="about">Hard ideas, turned down until they’re obvious. Each issue takes one thing that usually needs a PhD and lets you play with it until it clicks. If you’ve ever nodded along without really getting it, this is for you.</p>
+</section>
 
-    <div class="explain">
-      <div class="q"><h1 id="qh">Why is the sky blue?</h1><button class="another" type="button" id="another"><span class="spin">↻</span> another hard question</button></div>
-      <div class="lvl">explained for <b id="lvl">a PhD</b></div>
-      <p class="say" id="say" aria-live="polite"></p>
-      <div class="gauges">
-        <div class="g"><b id="age">24</b>reading age</div>
-        <div class="g"><b id="jp">62%</b>jargon left<span class="bar"><i id="jbar" style="width:62%"></i></span></div>
-        <div class="g"><b id="wc">41</b>words</div>
-      </div>
-    </div>
-  </section>
+<section class="issues" id="issues">
+  <div class="ih"><span>Issues</span><span id="count"></span></div>
+  <div id="list"></div>
+</section>
 
-  <div class="promise">
-    <p>Every issue has this knob. Start at the hard version, <em>turn it down until it clicks</em>, then play your way back up.</p>
-    <small>one hard idea at a time · written and built by rehan in texas</small>
-  </div>
-
-  <div class="moves">
-    <div class="move"><span class="n">01</span><h3>Guess</h3><p>Make a call before you know anything. It stays locked until the end.</p></div>
-    <div class="move"><span class="n">02</span><h3>Play</h3><p>Poke the real thing with sliders and toys until it pushes back.</p></div>
-    <div class="move"><span class="n">03</span><h3>Derive</h3><p>The math shows up last, tied to something you already played with.</p></div>
-    <div class="move"><span class="n">04</span><h3>Solve</h3><p>A real problem from the field. Then your first guess gets judged.</p></div>
-  </div>
-
-  <section class="issues" id="issues">
-    <div class="head"><h2>The issues</h2><span id="count">0 published · 1 on the bench</span></div>
-    <div id="issueList"></div>
-  </section>
-
-  <footer><span>simplify it · made in texas · part of <a href="index.html">provolve</a></span><span>progress is saved in your browser only</span></footer>
-</div>
+<footer>made in texas · part of <a href="index.html">provolve</a></footer>
 
 <script>
 (function(){
@@ -198,183 +93,115 @@ const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ═══════════ ISSUES ═══════════
-   Add a published issue here and it shows up on the page:
-   {n:'01', href:'issue-01.html', title:'…', dek:'…', levels:7, mins:30, key:'simplifyit:issue01'}
+/* ═══════ ISSUES ═══════
+   Add one here when it's published:
+   {n:'01', href:'issue-01.html', title:'…', blurb:'…', mins:30}
 */
 const ISSUES=[];
 
-/* ═══════════ the knob's demo questions ═══════════
-   Five versions of the same answer, hardest first. Words in [brackets] are jargon. */
-const LEVELS=['PhD','Grad student','Freshman','Teenager','Five-year-old'];
-const FOR=['a PhD','a grad student','a college freshman','a teenager','a five-year-old'];
-const AGE=[24,21,18,14,5];
-const QS=[
- {q:'Why is the sky blue?',t:[
-  '[Rayleigh scattering] by molecules far smaller than the [wavelength] has a [cross-section] scaling as [1/λ⁴], so 450 nm light is scattered roughly five to six times more than 700 nm. Weighted by the solar [spectrum] and [photopic response], the diffuse sky radiance reads as blue.',
-  'Air molecules scatter light with an intensity that rises as the [inverse fourth power] of [wavelength]. Short blue wavelengths scatter several times more than red, so the light reaching you from every part of the sky is dominated by blue.',
-  'Sunlight contains every color. When it hits the gas molecules in air, short [wavelengths] like blue get bounced in all directions far more than long ones like red. That scattered blue light is what fills the sky.',
-  'Sunlight is a mix of every color. Air bumps blue light around way more than red, so blue gets sprayed all over the sky and comes at you from every direction you look.',
-  'Sunlight is secretly all the colors mixed together. The air loves playing catch with the blue bits and throws them everywhere. So when you look up, blue is all over the place!']},
- {q:'What is a black hole?',t:[
-  'A region of [spacetime] bounded by an [event horizon]: the boundary of the [causal past] of [future null infinity]. For a non-rotating mass M it sits at the [Schwarzschild radius] r = 2GM/c², and inside it every [future-directed] path ends at r = 0.',
-  'A black hole forms when mass is squeezed inside its [Schwarzschild radius], 2GM/c². [Spacetime] there is curved so strongly that every future path points inward, so nothing, not even light, crosses back out through the [event horizon].',
-  'Squeeze enough mass into a small enough space and gravity gets so strong that the [escape velocity] beats the speed of light. The boundary where that happens is the [event horizon]. Anything inside it can never get out.',
-  'Squash something heavy into a tiny ball and its gravity gets insane. Past a certain line you would need to go faster than light to escape, and nothing can. That is a black hole.',
-  'It is a spot in space so heavy that if you get too close, you can never climb back out. Not even light can! That is why it looks totally black.']},
- {q:'Why does ice float?',t:[
-  '[Hexagonal ice Ih] is held together by a [tetrahedral] [hydrogen-bond network] with an open [lattice], giving a density near 0.917 g/cm³ against roughly 1.000 g/cm³ for liquid water. By [Archimedes’ principle] the solid floats with about 92% submerged.',
-  'When water freezes, [hydrogen bonds] lock the molecules into an open hexagonal [lattice] that takes up about 9% more volume than the liquid. Lower [density] means ice displaces its own weight before it is fully under, so it floats.',
-  'Most things shrink when they freeze, but water expands. Its molecules line up in a roomy crystal pattern, which makes ice less [dense] than liquid water, so it floats on top.',
-  'When water freezes, its molecules hold hands in a pattern with gaps in it. Same stuff, more space, so ice is lighter for its size and bobs to the top.',
-  'When water turns into ice, the tiny bits of water hold hands and spread out, leaving little empty spaces. That makes ice lighter, so it floats like a boat!']}
-];
-
-/* ═══════════ little human bits ═══════════ */
+/* clock */
 const tick=()=>$('#clock').textContent='Texas '+new Date().toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'});
 tick();setInterval(tick,15000);
 
-/* sound: tiny clicks made on the fly, nothing to download */
-let AC=null,soundOn=true;
-try{const s=localStorage.getItem('simplifyit:sound');if(s==='off')soundOn=false}catch(e){}
-const sndBtn=$('#snd');const paintSnd=()=>{sndBtn.textContent='sound: '+(soundOn?'on':'off');sndBtn.setAttribute('aria-pressed',soundOn)};paintSnd();
-sndBtn.onclick=()=>{soundOn=!soundOn;paintSnd();try{localStorage.setItem('simplifyit:sound',soundOn?'on':'off')}catch(e){}if(soundOn)click(.5)};
-function click(pitch){
-  if(!soundOn)return;
-  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-    const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
-    o.type='triangle';o.frequency.setValueAtTime(900+pitch*900,t);o.frequency.exponentialRampToValueAtTime(240,t+.05);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.07);
-    o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.08)}catch(e){}
+/* ═══════ the field ═══════
+   "SIMPLIFY IT" drawn out of messy math symbols.
+   Near the cursor, after a click, and as you scroll, the symbols simplify into clean solid pixels. */
+const cv=$('#field'),g=cv.getContext('2d'),hero=$('#hero');
+const MESSY='∂∇∑∫ψλΩπθ∞≈≠√∮ħμνσρφ⊗⊕∀∃∈ΔΓ'.split('');
+let W,H,DPR,cell,cols,rows,mask,cx,glyph,isIT,mx=-1e4,my=-1e4,waves=[],scrollK=0,t=0;
+
+function build(){
+  DPR=Math.min(2,devicePixelRatio||1);W=hero.clientWidth;H=hero.clientHeight;
+  cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);
+  cell=W<700?7:10;cols=Math.ceil(W/cell);rows=Math.ceil(H/cell);
+  /* draw the words tiny, one pixel per cell, and read them back as a mask */
+  const lines=W<700?['SIMP','LIFY','IT']:['SIMPLIFY IT'];
+  const font=f=>`800 ${f}px "Bricolage Grotesque", "Arial Black", sans-serif`;
+  const o=document.createElement('canvas');o.width=cols;o.height=rows;const c=o.getContext('2d');
+  let fs=rows;c.font=font(fs);
+  const widest=()=>Math.max(...lines.map(l=>c.measureText(l).width));
+  while((widest()>cols*.92||fs*lines.length*.92>rows*(W<700?.7:.66))&&fs>4){fs--;c.font=font(fs)}
+  c.textBaseline='middle';
+  mask=new Uint8Array(cols*rows);isIT=new Uint8Array(cols*rows);
+  const read=(isItPass)=>{const d=c.getImageData(0,0,cols,rows).data;for(let i=0;i<cols*rows;i++)if(d[i*4+3]>110){mask[i]=1;if(isItPass)isIT[i]=1}};
+  lines.forEach((l,li)=>{
+    const y=rows/2+(li-(lines.length-1)/2)*fs*.9,full=c.measureText(l).width,x0=cols/2-full/2;
+    const parts=l.endsWith('IT')?[l.slice(0,-2),'IT']:[l,''];
+    c.clearRect(0,0,cols,rows);c.fillText(parts[0],x0,y);read(false);
+    if(parts[1]){c.clearRect(0,0,cols,rows);c.fillText('IT',x0+c.measureText(parts[0]).width,y);read(true)}
+  });
+  cx=new Float32Array(cols*rows).fill(1);glyph=new Uint8Array(cols*rows);
+  for(let i=0;i<cols*rows;i++)glyph[i]=Math.random()*MESSY.length|0;
 }
 
-/* ═══════════ the giant wordmark ═══════════ */
-const mark=$('#mark');
-mark.innerHTML=[...'SIMPLIFY IT'].map((ch,i)=>ch===' '?'<span class="gap" aria-hidden="true"></span>':`<span aria-hidden="true"${i>8?' class="it"':''}>${ch}</span>`).join('');
-const letters=[...mark.querySelectorAll('span:not(.gap)')];
-function fitMark(){
-  mark.style.setProperty('--fs','100px');const W=mark.clientWidth;mark.style.width='max-content';
-  const w=mark.getBoundingClientRect().width;mark.style.width='';
-  mark.style.setProperty('--fs',Math.max(40,Math.floor(100*W/w*.97))+'px');
-}
-let mx=-1e4,my=-1e4;
-function paintMark(){
-  const base=200+C*600; /* heavier when things are complicated */
-  letters.forEach(l=>{const r=l.getBoundingClientRect(),d=Math.hypot(mx-(r.left+r.width/2),my-(r.top+r.height/2)),k=Math.max(0,1-d/260);
-    l.style.setProperty('--w',Math.round(Math.min(800,base+k*(800-base+120))));l.style.setProperty('--wd',Math.round(80+k*20))});
-}
-addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;paintMark()},{passive:true});
-
-/* ═══════════ the world reacts to --c ═══════════ */
-let C=1;
-const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
-/* one look per knob step: ink → deep blue → electric blue → sunny → cream */
-const STOPS=[{bg:[15,16,22],dark:false,acc:'#E6FB3C'},{bg:[22,32,110],dark:false,acc:'#E6FB3C'},{bg:[42,60,235],dark:false,acc:'#E6FB3C'},{bg:[255,210,63],dark:true,acc:'#2A3CEB'},{bg:[255,243,214],dark:true,acc:'#2A3CEB'}];
-const hex=a=>'rgb('+a.join(',')+')';
-function paintWorld(){
-  const v=(1-C)*4,i=Math.min(3,Math.floor(v)),f=v-i,root=document.documentElement.style;
-  root.setProperty('--c',C.toFixed(3));
-  const bg=mix(STOPS[i].bg,STOPS[i+1].bg,f),near=STOPS[Math.round(v)];
-  root.setProperty('--bg',hex(bg));
-  root.setProperty('--fg',near.dark?'#16140f':'#f4f2ec');
-  root.setProperty('--dim',near.dark?'rgba(22,20,15,.62)':'rgba(244,242,236,.62)');
-  root.setProperty('--line',near.dark?'rgba(22,20,15,.2)':'rgba(244,242,236,.2)');
-  root.setProperty('--lime',near.acc);
-  paintMark();
-}
-
-/* ═══════════ the equation weather in the background ═══════════ */
-const cv=$('#eq'),g=cv.getContext('2d');
-const GLYPHS=['∇·E = ρ/ε₀','iħ ∂ψ/∂t = Ĥψ','∮ A·dk','Σ','∂²u/∂t²','e^{iπ}+1=0','λ','Δm c²','G_μν = 8πT_μν','eigenvalue','∫ e^{-x²}dx','p(θ|y)','det(A − λI)','ζ(s)','∀ε ∃δ','Ω','ℏ','tensor','∞','Ĥ','σ ∝ 1/λ⁴','dS ≥ 0','∇²φ','⟨ψ|φ⟩'];
-let W=0,H=0,DPR=1,P=[];
-function sizeEq(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);
-  P=Array.from({length:Math.round(W*H/26000)},()=>({x:Math.random()*W,y:Math.random()*H,s:12+Math.random()*22,v:.08+Math.random()*.25,r:(Math.random()-.5)*.5,t:GLYPHS[Math.random()*GLYPHS.length|0],a:.25+Math.random()*.6,ph:Math.random()*6}))}
-let T=0;
-function frame(){
-  T+=.01;g.clearRect(0,0,W,H);
-  const vis=Math.pow(C,1.4);
-  if(vis>.01){
-    g.fillStyle='rgb(242,240,234)';g.textBaseline='middle';
-    for(const p of P){p.y-=p.v*(.4+C);if(p.y<-30){p.y=H+30;p.x=Math.random()*W}
-      g.globalAlpha=p.a*.16*vis;g.font=`400 ${p.s}px "DM Mono", monospace`;
-      g.save();g.translate(p.x+Math.sin(T+p.ph)*8,p.y);g.rotate(p.r);g.fillText(p.t,0,0);g.restore()}
-    g.globalAlpha=1;
+function frame(now){
+  t++;
+  g.clearRect(0,0,W,H);
+  const R=W<700?90:150,R2=R*R;
+  waves=waves.filter(w=>now-w.t0<1800);
+  g.textAlign='center';g.textBaseline='middle';g.font=`600 ${cell*1.05}px "DM Mono", monospace`;
+  let sum=0,n=0;
+  for(let y=0;y<rows;y++){
+    for(let x=0;x<cols;x++){
+      const i=y*cols+x,px=x*cell+cell/2,py=y*cell+cell/2,inWord=mask[i];
+      /* how simple should this cell be right now? */
+      let s=scrollK;
+      const dx=px-mx,dy=py-my,d2=dx*dx+dy*dy;
+      if(d2<R2)s=Math.max(s,1-Math.sqrt(d2)/R);
+      for(const w of waves){const r=(now-w.t0)*.9,dd=Math.abs(Math.hypot(px-w.x,py-w.y)-r);if(dd<70)s=Math.max(s,(1-dd/70)*(1-(now-w.t0)/1800))}
+      cx[i]+=((1-s)-cx[i])*.12;               /* eased, so it melts instead of snapping */
+      const k=cx[i];
+      if(!inWord){
+        if(k<.5||((x*7+y*13)%5))continue;      /* background: sparse faint math that vanishes when simple */
+        if(Math.random()<.004)glyph[i]=Math.random()*MESSY.length|0;
+        g.globalAlpha=.13*k;g.fillStyle='#f2f0ea';g.fillText(MESSY[glyph[i]],px,py);continue;
+      }
+      sum+=k;n++;
+      const col=isIT[i]?'#E6FB3C':'#f2f0ea';
+      if(k>.45){
+        if(Math.random()<.05*k)glyph[i]=Math.random()*MESSY.length|0;   /* complicated: flickering symbols */
+        g.globalAlpha=.09;g.fillStyle=col;g.fillRect(px-cell/2,py-cell/2,cell,cell);   /* faint body so the letters read */
+        g.globalAlpha=.55+k*.45;g.fillStyle=col;g.fillText(MESSY[glyph[i]],px,py);
+      }else{
+        const sz=cell*(.6+(.45-k)*.9);                                  /* simple: clean solid pixels */
+        g.globalAlpha=1;g.fillStyle=col;g.fillRect(px-sz/2,py-sz/2,sz,sz);
+      }
+    }
   }
-  if(!reduce)requestAnimationFrame(frame);
+  g.globalAlpha=1;
+  $('#lvl').textContent='complexity '+Math.round((n?sum/n:1)*100)+'%';
+  requestAnimationFrame(frame);
 }
 
-/* ═══════════ the knob ═══════════ */
-const knob=$('#knob'),cap=$('#cap'),ns='http://www.w3.org/2000/svg';
-const A0=-135,A1=135; /* knob sweep in degrees */
-const angFor=v=>A0+(A1-A0)*v/4;
-(function build(){
-  const rg=$('#ridges');for(let i=0;i<36;i++){const r=document.createElementNS(ns,'rect');r.setAttribute('x',198);r.setAttribute('y',86);r.setAttribute('width',4);r.setAttribute('height',14);r.setAttribute('rx',2);r.setAttribute('fill','rgba(0,0,0,.18)');r.setAttribute('transform',`rotate(${i*10} 200 200)`);rg.appendChild(r)}
-  const lg=$('#labels');LEVELS.forEach((L,i)=>{const a=(angFor(i)-90)*Math.PI/180,r=160,x=200+Math.cos(a)*r,y=200+Math.sin(a)*r;
-    const d=document.createElementNS(ns,'circle');d.setAttribute('cx',200+Math.cos(a)*138);d.setAttribute('cy',200+Math.sin(a)*138);d.setAttribute('r',4);d.setAttribute('fill','var(--dim)');lg.appendChild(d);
-    const t=document.createElementNS(ns,'text');t.textContent=L;t.setAttribute('x',x);t.setAttribute('y',y+4);t.setAttribute('text-anchor',x<180?'end':x>220?'start':'middle');t.setAttribute('class','lbl');t.dataset.i=i;lg.appendChild(t)});
-})();
-let val=0,shown=-1,qi=0;
-function setVal(v,snap){
-  val=Math.max(0,Math.min(4,v));
-  const idx=Math.round(val),ang=angFor(snap?idx:val);
-  cap.style.transform=`rotate(${ang}deg)`;
-  C=1-(snap?idx:val)/4;paintWorld();
-  if(idx!==shown){if(shown>=0)click(idx/4);shown=idx;show(idx)}
-}
-function show(i){
-  knob.setAttribute('aria-valuenow',i);knob.setAttribute('aria-valuetext',LEVELS[i]);
-  document.querySelectorAll('#labels .lbl').forEach(t=>t.classList.toggle('on',+t.dataset.i===i));
-  $('#lvl').textContent=FOR[i];
-  const raw=QS[qi].t[i],plain=raw.replace(/[\[\]]/g,''),words=plain.split(/\s+/).length,jw=(raw.match(/\[[^\]]+\]/g)||[]).reduce((n,s)=>n+s.split(/\s+/).length,0);
-  morph($('#say'),raw);
-  count($('#age'),AGE[i]);count($('#wc'),words);
-  const jp=Math.round(jw/words*100);$('#jp').textContent=jp+'%';$('#jbar').style.width=Math.min(100,jp*1.6)+'%';
-}
+hero.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+hero.addEventListener('pointerleave',()=>{mx=my=-1e4});
+hero.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();waves.push({x:e.clientX-r.left,y:e.clientY-r.top,t0:performance.now()})});
+addEventListener('scroll',()=>{scrollK=Math.min(1,scrollY/(innerHeight*.7))},{passive:true});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(build,150)});
 
-/* text rewrites itself: old letters scramble into the new answer */
-let mt=0;
-function morph(el,raw){
-  const target=raw.replace(/[\[\]]/g,''),marks=[];let k=0;raw.replace(/\[([^\]]+)\]|([^\[]+)/g,(m,j,p)=>{const s=j||p;for(let c=0;c<s.length;c++)marks[k++]=!!j;return m});
-  const html=(n,from)=>{let out='',inJ=false;for(let i=0;i<target.length;i++){const ch=i<n?target[i]:(from[i]&&from[i]!==' '&&target[i]!==' '?'·×+=/#%ψλΣ∂'[Math.random()*12|0]:target[i]);
-      if(i<n&&marks[i]&&!inJ){out+='<span class="j">';inJ=true}if((i>=n||!marks[i])&&inJ){out+='</span>';inJ=false}out+=esc(ch)}
-    if(inJ)out+='</span>';return out};
-  const from=el.textContent,id=++mt;
-  if(reduce){el.innerHTML=html(target.length,'');return}
-  const t0=performance.now(),dur=Math.min(900,300+target.length*3);
-  (function step(now){if(id!==mt)return;const p=Math.min(1,(now-t0)/dur),n=Math.floor(p*target.length);el.innerHTML=html(n,from);if(p<1)requestAnimationFrame(step)})(t0);
-}
-function count(el,to){const from=+el.textContent||0,t0=performance.now();if(reduce){el.textContent=to;return}(function s(now){const p=Math.min(1,(now-t0)/500);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(s)})(t0)}
+/* phones have no cursor, so a wave rolls through every few seconds */
+if(matchMedia('(hover: none)').matches&&!reduce)setInterval(()=>waves.push({x:Math.random()*W,y:H*(.35+Math.random()*.3),t0:performance.now()}),2600);
 
-/* drag by angle around the center, like a real knob */
-let drag=null;
-knob.addEventListener('pointerdown',e=>{knob.setPointerCapture(e.pointerId);knob.classList.add('drag');drag={last:angleAt(e)};try{AC&&AC.resume()}catch(_){}});
-knob.addEventListener('pointermove',e=>{if(!drag)return;const a=angleAt(e);let d=a-drag.last;if(d>180)d-=360;if(d<-180)d+=360;drag.last=a;setVal(val+d/((A1-A0)/4))});
-const end=()=>{if(!drag)return;drag=null;knob.classList.remove('drag');setVal(Math.round(val),true)};
-knob.addEventListener('pointerup',end);knob.addEventListener('pointercancel',end);
-function angleAt(e){const r=knob.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI}
-knob.addEventListener('wheel',e=>{e.preventDefault();setVal(Math.round(val)+(e.deltaY>0?1:-1),true)},{passive:false});
-knob.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowRight'||k==='ArrowUp'){setVal(Math.round(val)+1,true);e.preventDefault()}else if(k==='ArrowLeft'||k==='ArrowDown'){setVal(Math.round(val)-1,true);e.preventDefault()}else if(k==='Home'){setVal(0,true)}else if(k==='End'){setVal(4,true)}});
-/* clicking a label jumps there */
-$('#labels').addEventListener('click',e=>{const t=e.target.closest('.lbl');if(t)setVal(+t.dataset.i,true)});
+(document.fonts?document.fonts.load('800 40px "Bricolage Grotesque"').catch(()=>{}):Promise.resolve()).then(()=>{
+  build();
+  if(reduce)scrollK=.7;
+  setTimeout(()=>waves.push({x:W/2,y:H/2,t0:performance.now()}),700);   /* one wave on arrival */
+  requestAnimationFrame(frame);
+});
 
-$('#another').onclick=()=>{qi=(qi+1)%QS.length;$('#qh').textContent=QS[qi].q;shown=-1;setVal(0,true);click(.2)};
+/* ═══════ the paragraph lights up word by word as you scroll ═══════ */
+const ab=$('#about'),KEY=/^(obvious\.?|play|clicks\.|you\.?)$/i;
+ab.innerHTML=ab.textContent.split(' ').map(w=>`<span${KEY.test(w.replace(/[’']/g,''))?' class="k"':''}>${esc(w)}</span>`).join(' ');
+const words=[...ab.querySelectorAll('span')];
+function lightWords(){const r=ab.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight*.85-r.top)/(r.height+innerHeight*.35)));const k=reduce?words.length:Math.round(p*words.length);words.forEach((w,i)=>w.classList.toggle('on',i<k))}
+addEventListener('scroll',lightWords,{passive:true});lightWords();
 
-/* ═══════════ issues ═══════════ */
-function renderIssues(){
-  const box=$('#issueList');
-  $('#count').textContent=`${ISSUES.length} published · ${ISSUES.length?'more':'1'} on the bench`;
-  const store=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
-  const bench=`<div class="bench"><div class="num" aria-hidden="true">${String(ISSUES.length+1).padStart(2,'0')}<i>${String(ISSUES.length+1).padStart(2,'0')}</i></div>
-    <div><h3>Issue ${String(ISSUES.length+1).padStart(2,'0')} is on the workbench.</h3><p>Rehan is building it right now: the guesses, the toys, the knob, the math. It shows up here the moment it’s done.</p>
-    <div class="tools"><span class="tool"><i style="background:#E6FB3C"></i>guesses</span><span class="tool"><i style="background:#ff5a36"></i>toys</span><span class="tool"><i style="background:#8a96ff"></i>math</span><span class="tool"><i style="background:#ffb000"></i>boss level</span></div></div></div>`;
-  box.innerHTML=(ISSUES.length?`<div class="list">${ISSUES.slice().reverse().map(it=>{const d=store(it.key)||{},c=(d.cleared||[]).length;return `<a class="bench" style="border-style:solid;text-decoration:none" href="${it.href}"><div class="num">${it.n}<i>${it.n}</i></div><div><h3>${esc(it.title)}</h3><p>${esc(it.dek)}</p><div class="tools"><span class="tool">${it.levels} levels</span><span class="tool">~${it.mins} min</span><span class="tool">${c?`${c} of ${it.levels} cleared`:'not started'}</span></div></div></a>`}).join('')}</div>`:'')+bench;
-  $('#live').textContent=`Rehan is writing issue ${String(ISSUES.length+1).padStart(2,'0')}`;
-}
-
-/* ═══════════ go ═══════════ */
-sizeEq();fitMark();setVal(0,true);requestAnimationFrame(frame);renderIssues();
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fitMark();paintMark()});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{sizeEq();fitMark()},120)});
+/* ═══════ issues ═══════ */
+const next=String(ISSUES.length+1).padStart(2,'0');
+$('#count').textContent=`${ISSUES.length} published`;
+$('#live').textContent='writing issue '+next;
+$('#list').innerHTML=ISSUES.slice().reverse().map(it=>`<a class="row" href="${it.href}"><span class="n">${it.n}<i>${it.n}</i></span><div><h3>${esc(it.title)}</h3><p>${esc(it.blurb)}${it.mins?` · ~${it.mins} min`:''}</p></div><span class="go">open →</span></a>`).join('')+
+  `<div class="row wip"><span class="n" aria-hidden="true">${next}<i>${next}</i></span><div><h3>Issue ${next} is being built.</h3><p>it shows up here the moment it’s done.</p></div><span class="go">soon</span></div>`;
 })();
 </script>
 </body>
