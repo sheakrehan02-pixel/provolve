@@ -4,165 +4,180 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A Problem a Day</title>
-<meta name="description" content="A Problem a Day: one real-world math problem every day. Six guesses, and every miss tells you which way to go.">
+<meta name="description" content="A Problem a Day: one real-world math problem every day. Plant a guess, watch it grow, make it bloom.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: the Provolve house style from Simplify It (masthead, strip, section heads), with a puzzle board on the left and the answer, stats and archive on the right. */
+/* A Problem a Day lives outside. Today's problem is a seed in the middle of a little landscape:
+   every guess grows the plant (one pair of leaves per guess, coloured by how close it was),
+   the right answer makes it bloom. The sky follows the real time of day in Texas. */
 :root{
-  --bg:#FFFFFF; --paper:#F3F4F1; --ink:#121317; --muted:#5E616B; --rule:#DDDFE3;
-  --cobalt:#2A3CEB; --hl:#E6FB3C; --on-hl:#121317;
-  --g:#2E9E5B; --y:#E0B21C; --o:#EC7A2C; --x:#8E929C; --zone:rgba(46,158,91,.14);
-  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
-  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
-  --mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;
+  --cream:#fbf6e8;--ink:#1d2a1f;--muted:#5f6b5c;--rule:#e2dccb;--soil:#7a5634;--grass:#4d9a4f;--grass-d:#2f6e3a;--sun:#ffc93c;--sky:#bfe3f2;
+  --g:#3fae5a;--y:#f2bd2c;--o:#ef7d36;--x:#a7a99c;--zone:rgba(63,174,90,.16);--cobalt:#2A3CEB;
+  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0F1013;--paper:#17191E;--ink:#F1F1EE;--muted:#9A9DA8;--rule:#2A2D35;--cobalt:#8794FF;--hl:#D9F23A;--g:#43B873;--y:#E7C03A;--o:#F08A43;--x:#5D616B;--zone:rgba(67,184,115,.18);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0F1013;--paper:#17191E;--ink:#F1F1EE;--muted:#9A9DA8;--rule:#2A2D35;--cobalt:#8794FF;--hl:#D9F23A;--g:#43B873;--y:#E7C03A;--o:#F08A43;--x:#5D616B;--zone:rgba(67,184,115,.18);color-scheme:dark}
 *{box-sizing:border-box}
-html,body{margin:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.55;padding-inline:16px;padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0}
+body{background:var(--cream);color:var(--ink);font-family:var(--display)}
 a{color:inherit}
 button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--cobalt);outline-offset:3px}
-.page{max-width:1160px;margin:0 auto}
-.mast{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:18px;border-bottom:2px solid var(--ink)}
-.logo{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.03em;text-decoration:none;font-variation-settings:"wdth" 85}
-.logo span{color:var(--cobalt)}
-.mast nav{display:flex;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:13px}
-.mast nav a{text-decoration:none;color:var(--muted)}
-.mast nav a:hover{color:var(--ink)}
-.prog{font-family:var(--mono);font-size:12px;color:var(--muted)}
-.prog b{color:var(--ink);font-weight:500}
-.strip{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--muted);padding-block:8px;border-bottom:1px solid var(--rule)}
-.board{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:start;padding-block:40px 20px}
-@media (max-width:900px){.board{grid-template-columns:1fr;gap:36px;padding-block:28px 10px}}
-.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
-.eyebrow .tag+.tag::before{content:"· "}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,5.6vw,72px);line-height:.94;letter-spacing:-.045em;margin:.2em 0 .3em;text-wrap:balance;font-variation-settings:"wdth" 82,"opsz" 96}
-.num{font-family:var(--mono);font-size:14px;background:var(--hl);color:var(--on-hl);border-radius:999px;padding:4px 10px;vertical-align:middle;margin-left:6px;letter-spacing:0}
-.q{font-size:21px;line-height:1.5;margin:0 0 14px;max-width:34em}
-.unitline{font-family:var(--mono);font-size:13px;color:var(--muted);margin:0 0 18px}
-.unit{color:var(--ink);background:var(--paper);border-radius:6px;padding:2px 8px}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px;border-radius:6px}
+
+/* top */
+.top{position:absolute;z-index:4;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px clamp(16px,3vw,32px);font:500 12px/1.3 var(--mono);text-transform:lowercase}
+.top .logo{font:800 22px/1 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.02em;text-decoration:none;text-transform:none}
+.top .logo span{color:var(--grass-d)}
+.top nav{display:flex;gap:16px;flex-wrap:wrap}
+.top nav a{text-decoration:none;opacity:.75}.top nav a:hover{opacity:1;text-decoration:underline}
+.pill{background:rgba(255,255,255,.75);backdrop-filter:blur(6px);border-radius:99px;padding:7px 12px;white-space:nowrap}
+.pill b{font-weight:500}
+
+/* the landscape */
+.scene{position:relative;height:clamp(360px,52vh,520px);overflow:hidden;background:var(--sky)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bubble{position:absolute;left:50%;top:0;transform:translate(-50%,-100%);z-index:3;font:500 13px/1.3 var(--mono);background:#fff;padding:9px 14px;border-radius:16px;box-shadow:0 6px 0 rgba(29,42,31,.08);white-space:nowrap;pointer-events:none;transition:opacity .3s}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+
+/* the problem */
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(14px,3vw,32px)}
+.board{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;margin-top:-40px;align-items:start}
+.card{background:#fff;border-radius:26px;padding:clamp(20px,3vw,34px);box-shadow:0 2px 0 var(--rule),0 18px 40px -24px rgba(29,42,31,.35)}
+.eyebrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font:500 12px/1 var(--mono);text-transform:lowercase;background:#eef6e6;color:var(--grass-d);padding:7px 11px;border-radius:99px}
+.tag + .tag{background:#fff3d4;color:#8a5a00}
+h1{margin:0 0 12px;font:800 clamp(32px,4.6vw,58px)/.95 var(--display);font-variation-settings:"wdth" 80,"opsz" 96;letter-spacing:-.03em;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+h1 .num{font:500 14px/1 var(--mono);color:var(--muted);letter-spacing:0}
+.q{margin:0;font:400 clamp(18px,1.7vw,21px)/1.55 var(--display);color:#2e3a2f;max-width:60ch}
+.unitline{margin:14px 0 18px;font:500 12px/1.5 var(--mono);color:var(--muted);text-transform:lowercase}
+.unit{background:var(--sun);color:var(--ink);padding:2px 7px;border-radius:6px}
+
 .rows{display:grid;gap:8px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 56px 104px;gap:8px}
-.tile{height:56px;border:1.5px solid var(--rule);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:500;font-size:19px;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;padding:0 10px;background:var(--bg)}
-.tile.cur{border-color:var(--ink);border-width:2px}
-.tile.flip{animation:flip .45s ease both}
-@keyframes flip{50%{transform:rotateX(90deg)}}
-.shake{animation:shake .3s}
-@keyframes shake{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
-.t-g{background:var(--g);border-color:var(--g);color:#fff}.t-y{background:var(--y);border-color:var(--y);color:#121317}.t-o{background:var(--o);border-color:var(--o);color:#fff}.t-x{background:var(--x);border-color:var(--x);color:#fff}
-.tile .lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase}
-.arrow{font-size:22px}
-.zone{margin-top:18px;background:var(--paper);border-radius:18px;padding:14px 16px}
-.zone canvas{width:100%;height:64px;display:block}
-.zone small{display:block;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:4px}
-.hint{margin-top:14px;font-size:16px;background:var(--paper);border-left:3px solid var(--y);border-radius:8px;padding:10px 14px}
-.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:18px}
-.key{font-family:var(--mono);font-weight:500;font-size:18px;height:52px;border:1px solid var(--rule);border-radius:12px;background:var(--bg);cursor:pointer;color:var(--ink)}
-.key:hover{border-color:var(--ink)}
-.key:active{transform:translateY(1px)}
-.key.alt{background:var(--paper)}
-.key.wide{grid-column:1/-1;background:var(--ink);color:var(--bg);border-color:var(--ink);border-radius:999px;font-size:15px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:14px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
-.side{display:grid;gap:20px}
-.panel{background:var(--paper);border-radius:22px;padding:20px;display:grid;gap:12px}
-.panel h3{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.03em;margin:0;line-height:1.05}
-.panel .k{font-family:var(--mono);font-size:12px;color:var(--muted)}
-.formula{font-family:var(--mono);font-size:14px;background:var(--bg);border-radius:10px;padding:10px 12px;overflow-x:auto}
-.story{margin:0;font-size:17px;color:var(--muted)}
-.link[hidden]{display:none}
-.link{display:block;text-decoration:none;border-top:1px solid var(--rule);padding-top:10px}
-.link span{display:block;font-family:var(--mono);font-size:12px;color:var(--muted)}
-.link b{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--cobalt)}
-.share{font-family:var(--mono);font-size:14px;white-space:pre;background:var(--bg);border-radius:10px;padding:10px 12px;overflow-x:auto;line-height:1.35}
-.cta{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;text-decoration:none;padding:10px 16px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.stats b{display:block;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-.03em;line-height:1}
-.stats span{font-family:var(--mono);font-size:11px;color:var(--muted)}
-.dist{display:grid;gap:5px}
-.dist div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:center;font-family:var(--mono);font-size:12px}
-.dist i{display:block;height:18px;border-radius:4px;background:var(--x);color:#fff;font-style:normal;font-size:11px;padding:0 6px;text-align:right;line-height:18px;min-width:20px}
-.dist i.me{background:var(--g)}
+.row{display:grid;grid-template-columns:1.6fr .5fr 1fr;gap:8px}
+.tile{min-height:54px;border-radius:16px;background:#f4f0e3;display:flex;align-items:center;justify-content:center;font:800 22px/1 var(--display);font-variation-settings:"wdth" 85,"opsz" 96;border:2px dashed transparent;color:var(--ink)}
+.tile.cur{background:#fff;border-color:var(--grass);animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{border-color:var(--sun)}}
+.tile .lbl{font:500 12px/1 var(--mono);text-transform:lowercase}
+.t-g{background:var(--g);color:#fff}.t-y{background:var(--y)}.t-o{background:var(--o);color:#fff}.t-x{background:var(--x);color:#fff}
+.flip{animation:pop .5s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes pop{0%{transform:scale(.4) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.zone{margin:18px 0 6px;padding:12px 14px;border-radius:18px;background:#f7f3e6}
+#zone{width:100%;height:64px;display:block}
+.zone small{display:block;font:500 12px/1.4 var(--mono);color:var(--muted);text-transform:lowercase}
+.hint{margin:12px 0;padding:12px 14px;border-radius:16px;background:#fff3d4;font:400 16px/1.45 var(--display)}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:16px}
+.key{all:unset;cursor:pointer;text-align:center;padding:14px 0;border-radius:14px;background:#eef6e6;font:800 20px/1 var(--display);box-shadow:0 4px 0 #cfe2c2;transition:transform .08s,box-shadow .08s}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 #cfe2c2}
+.key[data-k="⌫"]{grid-column:span 2}
+.key.alt{background:#f4f0e3;box-shadow:0 4px 0 #e0d8c2;font-family:var(--mono);font-size:16px}
+.key.wide{grid-column:span 5;background:var(--grass);color:#fff;box-shadow:0 4px 0 var(--grass-d);font-size:18px;letter-spacing:.02em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font:500 11px/1 var(--mono);color:var(--muted);text-transform:lowercase}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+
+.side{display:grid;gap:16px}
+.panel{background:#fff;border-radius:22px;padding:20px;box-shadow:0 2px 0 var(--rule)}
+.k{display:block;font:500 11px/1.4 var(--mono);text-transform:lowercase;color:var(--muted);margin-bottom:10px}
+#sol{background:#eef6e6;box-shadow:0 2px 0 #cfe2c2}
+#sol h3{margin:0 0 10px;font:800 30px/1 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.02em}
+.formula{font:500 14px/1.5 var(--mono);background:#fff;border-radius:12px;padding:10px 12px;overflow-x:auto}
+.story{font:400 16px/1.5 var(--display);color:#2e3a2f;margin:12px 0}
+.link{display:block;text-decoration:none;margin-bottom:12px}.link span{display:block;font:500 11px/1.4 var(--mono);color:var(--muted)}.link b{color:var(--grass-d)}
+.share{font:400 12px/1.5 var(--mono);white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.cta{all:unset;cursor:pointer;font:500 13px/1 var(--mono);background:var(--ink);color:#fff;padding:11px 15px;border-radius:99px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.stats b{display:block;font:800 30px/1 var(--display);font-variation-settings:"wdth" 80,"opsz" 96}
+.stats span{font:500 10px/1.3 var(--mono);color:var(--muted);text-transform:lowercase}
+.dist{display:grid;gap:4px;margin-top:14px}
+.dist div{display:flex;align-items:center;gap:8px;font:500 11px/1 var(--mono)}
+.dist i{display:block;font-style:normal;background:#e2ddc9;border-radius:6px;padding:4px 6px;text-align:right;min-width:20px}
+.dist i.me{background:var(--grass);color:#fff}
+/* the garden: one little plant per past day */
 .past{display:flex;flex-wrap:wrap;gap:6px}
-.past button{font-family:var(--mono);font-size:12px;padding:5px 10px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);cursor:pointer}
-.past button.on{border-color:var(--ink)}
-.past button.w{background:var(--g);border-color:var(--g);color:#fff}
-.past button.l{background:var(--x);border-color:var(--x);color:#fff}
-.sh{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;border-top:2px solid var(--ink);padding-top:14px;margin-top:50px;margin-bottom:22px}
-.sh h2{font-family:var(--display);font-weight:800;font-size:clamp(28px,3.6vw,40px);letter-spacing:-.035em;margin:0;line-height:1;font-variation-settings:"wdth" 85}
-.sh p{margin:0;font-family:var(--mono);font-size:12px;color:var(--muted)}
-.method{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--rule);border-radius:18px;overflow:hidden}
-@media (max-width:760px){.method{grid-template-columns:1fr}}
-.step{padding:22px;border-right:1px solid var(--rule);display:grid;gap:8px;align-content:start}
-.step:last-child{border-right:0}
-@media (max-width:760px){.step{border-right:0;border-bottom:1px solid var(--rule)}.step:last-child{border-bottom:0}}
-.step .n{font-family:var(--mono);font-size:12px;color:var(--cobalt)}
-.step h3{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.035em;margin:0;line-height:1}
-.step p{margin:0;font-size:16px;color:var(--muted);line-height:1.45}
-footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:2px solid var(--ink);margin-top:70px;padding-block:18px 40px;font-family:var(--mono);font-size:12px;color:var(--muted)}
-footer .logo{font-size:20px;color:var(--ink)}
-.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
-@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.past button{all:unset;cursor:pointer;position:relative;width:38px;height:52px;border-radius:10px;background:#f7f3e6;font:500 10px/1 var(--mono);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
+.past button:hover{transform:translateY(-4px) rotate(-3deg)}
+.past button::before{content:"";position:absolute;left:50%;bottom:16px;width:3px;height:6px;margin-left:-1.5px;background:var(--grass);border-radius:2px}
+.past button.w::before{height:20px}
+.past button.w::after{content:"";position:absolute;left:50%;bottom:32px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle,var(--sun) 35%,#ff7aa8 36%)}
+.past button.l::before{height:14px;background:#a39b7a;transform:rotate(20deg);transform-origin:bottom}
+.past button.on{background:#fff;box-shadow:0 0 0 2px var(--grass)}
+
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:60px 0 0}
+.how div{padding:18px 0 0;border-top:3px solid var(--grass)}
+.how div:nth-child(2){border-color:var(--sun)}.how div:nth-child(3){border-color:var(--o)}
+.how h3{margin:0 0 6px;font:800 26px/1 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.02em}
+.how p{margin:0;font:400 16px/1.45 var(--display);color:var(--muted)}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:70px 0 0;padding:20px 0 50px;border-top:2px solid var(--rule);font:500 12px/1.5 var(--mono);color:var(--muted);text-transform:lowercase}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+@media (max-width:900px){
+  .board{grid-template-columns:1fr;margin-top:-50px}
+  .top nav{display:none}
+  .top .logo{font-size:18px;white-space:nowrap}
+  .pill{font-size:10px}
+  .bubble{white-space:normal;width:max-content;max-width:72vw;text-align:center;font-size:12px}
+  .how{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="page">
-  <header class="mast">
-    <a class="logo" href="index.html">A Problem<span>/</span>a Day</a>
-    <nav aria-label="Provolve"><a href="simplify.html">Simplify It</a><a href="what-if.html">What if</a><a href="thoughts.html">Rehan’s Thoughts</a></nav>
-    <div class="prog">Streak: <b id="progN">0</b> days</div>
-  </header>
-  <div class="strip"><span>One real-world problem a day. Six guesses.</span><span id="nextIn">Next problem in —</span></div>
+<header class="top">
+  <a class="logo" href="index.html">A Problem <span>a Day</span></a>
+  <nav aria-label="Provolve"><a href="index.html">provolve</a><a href="simplify.html">simplify it</a><a href="what-if.html">what if</a><a href="thoughts.html">rehan’s thoughts</a></nav>
+  <span class="pill">streak <b id="progN">0</b> · <span id="nextIn">next seed in —</span></span>
+</header>
 
+<section class="scene" aria-label="A little landscape. Today's problem is a seed; every guess grows it.">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="bubble" id="bubble">today’s seed is planted. make a guess to grow it.</div>
+</section>
+
+<div class="wrap">
   <section class="board">
-    <div>
-      <div class="eyebrow"><span class="tag" id="pTopic">—</span><span class="tag" id="pMode">Today</span></div>
+    <div class="card">
+      <div class="eyebrow"><span class="tag" id="pTopic">—</span><span class="tag" id="pMode">today</span></div>
       <h1><span id="pTitle">—</span><span class="num" id="pNum">#1</span></h1>
       <p class="q" id="pText">—</p>
-      <p class="unitline">Answer in <span class="unit" id="pUnit">—</span>. Type a number, or use the keypad.</p>
+      <p class="unitline">answer in <span class="unit" id="pUnit">—</span> · type a number or use the keypad</p>
       <div class="rows" id="rows" aria-live="polite"></div>
-      <div class="zone"><canvas id="zone" aria-label="Number line showing where the answer can still be"></canvas><small id="zoneTxt">Your guesses narrow down where the answer must be.</small></div>
+      <div class="zone"><canvas id="zone" aria-label="Number line showing where the answer can still be"></canvas><small id="zoneTxt">your guesses narrow down where the answer must be.</small></div>
       <div class="hint" id="hint" hidden></div>
       <div class="pad" id="pad" aria-label="Keypad"></div>
-      <div class="legend"><span><i style="background:var(--g)"></i>Within 1%</span><span><i style="background:var(--y)"></i>Within 5%</span><span><i style="background:var(--o)"></i>Within 25%</span><span><i style="background:var(--x)"></i>Further</span></div>
+      <div class="legend"><span><i style="background:var(--g)"></i>within 1%</span><span><i style="background:var(--y)"></i>within 5%</span><span><i style="background:var(--o)"></i>within 25%</span><span><i style="background:var(--x)"></i>further</span></div>
     </div>
     <aside class="side">
       <div class="panel" id="sol" hidden>
-        <span class="k">The answer</span>
+        <span class="k">the answer</span>
         <h3 id="resTitle">Solved</h3>
         <div class="formula" id="pSol"></div>
         <p class="story" id="pStory"></p>
-        <a class="link" id="pLink" href="#"><span>Go deeper</span><b id="pLinkText">—</b></a>
+        <a class="link" id="pLink" href="#"><span>go deeper</span><b id="pLinkText">—</b></a>
         <div class="share" id="share"></div>
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="cta" id="copy">Copy result</button><span id="copyFb" class="k"></span></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="cta" id="copy">copy result</button><span id="copyFb" class="k" style="margin:0"></span></div>
       </div>
       <div class="panel">
-        <span class="k">Your stats</span>
-        <div class="stats"><div><b id="sPlayed">0</b><span>Played</span></div><div><b id="sWin">0</b><span>Win %</span></div><div><b id="sStreak">0</b><span>Streak</span></div><div><b id="sMax">0</b><span>Best</span></div></div>
+        <span class="k">your stats</span>
+        <div class="stats"><div><b id="sPlayed">0</b><span>played</span></div><div><b id="sWin">0</b><span>win %</span></div><div><b id="sStreak">0</b><span>streak</span></div><div><b id="sMax">0</b><span>best</span></div></div>
         <div class="dist" id="dist"></div>
       </div>
       <div class="panel">
-        <span class="k">Past problems · practice games don't count toward your streak</span>
+        <span class="k">your garden · tap a day to replay it (practice doesn’t count)</span>
         <div class="past" id="past"></div>
       </div>
     </aside>
   </section>
 
-  <section>
-    <div class="sh"><h2>How it plays</h2><p>Same rules every day.</p></div>
-    <div class="method">
-      <div class="step"><span class="n">1 · Guess</span><h3>Any number</h3><p>Work it out, or estimate. Big numbers work too: type 3e10 for 3 × 10¹⁰.</p></div>
-      <div class="step"><span class="n">2 · Read the tiles</span><h3>Colour and arrow</h3><p>The colour says how close you are. The arrow says go higher or lower. The number line shows what's left.</p></div>
-      <div class="step"><span class="n">3 · Learn the story</span><h3>Where it's from</h3><p>Every problem comes from a real moment, and links to the Provolve page that goes deeper.</p></div>
-    </div>
+  <section class="how">
+    <div><h3>Plant a guess</h3><p>Any number. Work it out or estimate. Big ones work too: 3e10 means 3 × 10¹⁰.</p></div>
+    <div><h3>Watch it grow</h3><p>Each guess adds leaves. Green is close, grey is far. The arrow says higher or lower.</p></div>
+    <div><h3>Make it bloom</h3><p>Get within 1% and it flowers. Then read where the problem really came from.</p></div>
   </section>
 
-  <footer><a class="logo" href="index.html">Provolve</a><span>A Problem a Day · stats are stored in this browser only</span></footer>
+  <footer><span>a problem a day · made in texas · part of <a href="index.html">provolve</a></span><span>stats and garden are saved in this browser only</span></footer>
 </div>
 <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
 <script>
@@ -207,7 +222,7 @@ function parse(s){s=s.replace(/,/g,'').trim();if(!s)return NaN;const v=Number(s)
 
 function load(n){num=n;prob=probFor(n);practice=n!==todayNum;state=store.get(keyFor(n),{g:[],done:false,won:false});input='';
   $('pNum').textContent='#'+n;$('pTopic').textContent=prob.topic;$('pTitle').textContent=prob.title;$('pText').textContent=prob.text;$('pUnit').textContent=prob.unit;
-  $('pMode').textContent=practice?'Practice':'Today';document.getElementById('progN').textContent=stats.streak;render();renderPast()}
+  $('pMode').textContent=practice?'practice':'today';document.getElementById('progN').textContent=stats.streak;render();renderPast()}
 
 function render(anim){
   const rows=$('rows');rows.innerHTML='';
@@ -223,11 +238,12 @@ function render(anim){
   if(state.done){$('resTitle').textContent=state.won?'Solved in '+state.g.length+'/6!':'Out of guesses';$('pSol').textContent=prob.sol;$('pStory').textContent=prob.story;$('pLink').href=prob.link||'#';$('pLink').hidden=!prob.link;$('pLinkText').textContent=prob.lt;
     $('share').textContent='Provolve · A Problem a Day #'+num+(practice?' (practice)':'')+'  '+(state.won?state.g.length:'X')+'/6\n'+state.g.map(g=>{const t=tier(g);return EM[t]+(t==='g'?'':g<prob.ans?'⬆️':'⬇️')}).join('\n')+'\nprovolve.net/problem.html'}
   drawZone();paintStats();
+  window.dispatchEvent(new CustomEvent('pad:state',{detail:{tiers:state.g.map(tier),done:state.done,won:state.won}}));
 }
 function drawZone(){
   const cv=$('zone');const r=cv.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
   const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);const w=r.width,h=r.height;c.clearRect(0,0,w,h);
-  const gs=state.g.filter(v=>v>0);if(!gs.length){c.fillStyle=tok('--ink');c.font='15px "Source Serif 4", Georgia, serif';c.fillText('Make a guess to start the number line.',4,h/2+4);return}
+  const gs=state.g.filter(v=>v>0);if(!gs.length){c.fillStyle=tok('--ink');c.font='500 13px "DM Mono", monospace';c.fillText('make a guess to start the trail.',4,h/2+4);return}
   let lo=-Infinity,hi=Infinity;state.g.forEach(g=>{if(tier(g)==='g'){lo=hi=g}else if(g<prob.ans)lo=Math.max(lo,g);else hi=Math.min(hi,g)});
   const all=gs.slice();const minV=Math.min(...all),maxV=Math.max(...all);let a=Math.log10(minV)-0.6,b=Math.log10(maxV)+0.6;if(b-a<1.2){const m=(a+b)/2;a=m-0.6;b=m+0.6}
   const X=v=>8+(Math.log10(v)-a)/(b-a)*(w-16);const y=h*0.55;
@@ -236,7 +252,7 @@ function drawZone(){
   const col={g:tok('--g'),y:tok('--y'),o:tok('--o'),x:tok('--x')};
   state.g.forEach((g,i)=>{if(g<=0)return;const x=X(g),t=tier(g);c.fillStyle=col[t];c.strokeStyle=tok('--ink');c.lineWidth=2.5;c.beginPath();c.arc(x,y,8,0,7);c.fill();c.stroke();
     c.fillStyle=tok('--ink');c.font='500 12px "DM Mono", monospace';c.textAlign='center';c.fillText(String(i+1),x,y-16);c.textAlign='start'});
-  $('zoneTxt').textContent=lo===hi?'Pinned it.':'The answer is somewhere in the green zone'+(lo>-Infinity&&hi<Infinity?': between '+show(lo)+' and '+show(hi)+'.':'.');
+  $('zoneTxt').textContent=lo===hi?'pinned it.':'the answer is somewhere in the green patch'+(lo>-Infinity&&hi<Infinity?': between '+show(lo)+' and '+show(hi)+'.':'.');
 }
 function submit(){
   if(state.done)return;const v=parse(input);const tile=$('curTile');
@@ -253,6 +269,7 @@ function paintStats(){$('sPlayed').textContent=stats.played;$('sWin').textConten
 /* keypad */
 const KEYS=['1','2','3','4','5','6','7','8','9','0','.','e','−','⌫','Guess'];
 $('pad').innerHTML=KEYS.map(k=>'<button class="key'+(k==='Guess'?' wide':['.','e','−','⌫'].includes(k)?' alt':'')+'" data-k="'+k+'" aria-label="'+({'⌫':'Delete','e':'Times ten to the power','−':'Minus'}[k]||k)+'">'+k+'</button>').join('');
+$('pad').querySelector('.wide').textContent='plant this guess →';
 // layout: make Guess span 2 → 16 cells over 5 columns; fine
 function press(k){if(state.done)return;if(k==='Guess'){submit();return}if(k==='⌫'){input=input.slice(0,-1)}else if(k==='−'){input+='-'}else if(input.length<16){input+=k}
   const t=$('curTile');if(t)t.textContent=input||' '}
@@ -262,14 +279,14 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return
 /* past */
 function renderPast(){const box=$('past');box.innerHTML='';for(let n=todayNum;n>=Math.max(1,todayNum-13);n--){const s=store.get(keyFor(n),null);const b=document.createElement('button');b.textContent='#'+n;
   if(s&&s.done)b.className=s.won?'w':'l';if(n===num)b.classList.add('on');b.addEventListener('click',()=>load(n));box.appendChild(b)}
-  if(todayNum===1){const p=document.createElement('span');p.style.fontWeight='700';p.style.fontSize='.85rem';p.textContent='Today is the first problem. Come back tomorrow for #2.';box.appendChild(p)}}
+  if(todayNum===1){const p=document.createElement('span');p.style.fontWeight='700';p.style.fontSize='.85rem';p.textContent='your first day. come back tomorrow and the garden grows.';box.appendChild(p)}}
 
 /* copy */
 $('copy').addEventListener('click',()=>{const t=$('share').textContent;const ok=()=>{$('copyFb').textContent='Copied!'};const sel=()=>{const r=document.createRange();r.selectNodeContents($('share'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copyFb').textContent='Selected. Press copy.'};
   try{navigator.clipboard.writeText(t).then(ok,sel)}catch(e){sel()}});
 
 /* countdown */
-function tick(){const n=new Date();const m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);const s=Math.floor((m-n)/1000);$('nextIn').textContent='Next problem in '+Math.floor(s/3600)+'h '+String(Math.floor(s%3600/60)).padStart(2,'0')+'m'}
+function tick(){const n=new Date();const m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);const s=Math.floor((m-n)/1000);$('nextIn').textContent='next seed in '+Math.floor(s/3600)+'h '+String(Math.floor(s%3600/60)).padStart(2,'0')+'m'}
 setInterval(tick,30000);tick();
 
 /* confetti */
@@ -279,6 +296,69 @@ function confetti(){if(reduce)return;const cv=$('confetti');const d=Math.min(2,w
 
 window.addEventListener('resize',drawZone);matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>drawZone());new MutationObserver(()=>drawZone()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 load(todayNum);
+})();
+</script>
+<script>
+/* ═══════ the landscape ═══════ */
+(function(){
+const cv=document.getElementById('scene'),g=cv.getContext('2d'),host=cv.parentElement,bubble=document.getElementById('bubble');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TC={g:'#3fae5a',y:'#f2bd2c',o:'#ef7d36',x:'#a7a99c'};
+let W,H,D,mx=-1e4,my=-1e4,t=0,tiers=[],won=false,done=false,grow=0,bloom=0,droop=0,blades=[],clouds=[],bugs=[];
+function size(){D=Math.min(2,devicePixelRatio||1);W=host.clientWidth;H=host.clientHeight;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0);
+  blades=Array.from({length:Math.round(W/5)},(_,i)=>({x:i*5+Math.random()*4,h:14+Math.random()*26,ph:Math.random()*6,c:Math.random()<.5?'#3d8a43':'#57a85a'}));
+  clouds=Array.from({length:5},()=>({x:Math.random()*W,y:30+Math.random()*H*.3,s:.6+Math.random()*.8,v:.08+Math.random()*.15}))}
+/* the sky follows Texas time */
+function hourTX(){const s=new Date().toLocaleString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'numeric',hour12:false});const[h,m]=s.split(':').map(Number);return h%24+m/60}
+const mixc=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+const SKY=[[0,[18,24,58],[40,52,96]],[6,[255,170,120],[255,220,170]],[8,[120,190,240],[200,232,246]],[17,[120,190,240],[200,232,246]],[19,[255,140,110],[255,200,150]],[21,[24,30,70],[52,60,110]],[24,[18,24,58],[40,52,96]]];
+function sky(h){for(let i=0;i<SKY.length-1;i++)if(h>=SKY[i][0]&&h<SKY[i+1][0]){const k=(h-SKY[i][0])/(SKY[i+1][0]-SKY[i][0]);return[mixc(SKY[i][1],SKY[i+1][1],k),mixc(SKY[i][2],SKY[i+1][2],k)]}return[SKY[0][1],SKY[0][2]]}
+const rgb=a=>'rgb('+a+')';
+function hill(y0,amp,f,ph,col,par){g.fillStyle=col;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=8)g.lineTo(x,y0+Math.sin(x*f+ph+par)*amp+Math.sin(x*f*2.3+ph)*amp*.35);g.lineTo(W,H);g.fill()}
+function frame(){
+  t+=.016;const h=hourTX(),night=h<6||h>=20.5,[top,bot]=sky(h);
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,rgb(top));gr.addColorStop(1,rgb(bot));g.fillStyle=gr;g.fillRect(0,0,W,H);
+  /* sun or moon travels across */
+  const dayP=night?((h<6?h+24:h)-20.5)/9.5:(h-6)/14.5,sx=W*.1+dayP*W*.8,sy=H*.62-Math.sin(dayP*Math.PI)*H*.5;
+  if(night){g.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<60;i++){const x=(i*137.5)%W,y=(i*71.3)%(H*.55);g.globalAlpha=.3+.5*Math.abs(Math.sin(t+i));g.fillRect(x,y,2,2)}g.globalAlpha=1;
+    g.fillStyle='#f4f1dc';g.beginPath();g.arc(sx,sy,24,0,7);g.fill();g.fillStyle=rgb(top);g.beginPath();g.arc(sx+10,sy-6,22,0,7);g.fill()}
+  else{const sr=34+bloom*10;g.fillStyle='rgba(255,201,60,.25)';g.beginPath();g.arc(sx,sy,sr*1.8+Math.sin(t*2)*4,0,7);g.fill();g.fillStyle='#ffc93c';g.beginPath();g.arc(sx,sy,sr,0,7);g.fill()}
+  /* clouds */
+  g.fillStyle=night?'rgba(255,255,255,.08)':'rgba(255,255,255,.85)';
+  clouds.forEach(c=>{c.x+=c.v;if(c.x>W+120)c.x=-120;const s=c.s;g.beginPath();g.arc(c.x,c.y,22*s,0,7);g.arc(c.x+24*s,c.y-10*s,26*s,0,7);g.arc(c.x+52*s,c.y,20*s,0,7);g.fill()});
+  /* hills, gently parallax with the mouse */
+  const par=mx>0?(mx/W-.5)*.6:0;
+  hill(H*.55,18,.006,1,night?'#24402d':'#8cc47a',par*.3);
+  hill(H*.66,16,.009,3,night?'#1d3524':'#6aaf5c',par*.6);
+  hill(H*.78,10,.012,5,night?'#17291c':'#4d9a4f',par);
+  /* the plant, center */
+  const n=tiers.length,target=done?(won?1:.85):n/6;grow+=(target-grow)*.05;bloom+=((won?1:0)-bloom)*.05;droop+=((done&&!won?1:0)-droop)*.04;
+  const bx=W/2,by=H-82,stemH=18+grow*(H-200),sway=Math.sin(t*1.4)*4+(mx>0?Math.max(-12,Math.min(12,(mx-bx)*.03)):0),bend=droop*.9;
+  g.fillStyle='#7a5634';g.beginPath();g.ellipse(bx,by+4,44,13,0,0,7);g.fill();
+  const pt=k=>{const a=bend*k*k;return[bx+sway*k+Math.sin(a)*stemH*k*.6,by-stemH*k*Math.cos(a*.6)]};
+  g.strokeStyle='#2f6e3a';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(bx,by);for(let k=.05;k<=1.001;k+=.05){const[x,y]=pt(k);g.lineTo(x,y)}g.stroke();
+  /* one pair of leaves per guess, coloured by how close it was */
+  tiers.forEach((tr,i)=>{const k=.12+.78*(i+1)/(tiers.length+.4),[x,y]=pt(k),L=26+(6-i)*3,wob=Math.sin(t*2+i)*.15;
+    [-1,1].forEach(side=>{g.save();g.translate(x,y);g.rotate(side*(.9+wob)-bend*.5);g.fillStyle=TC[tr];g.beginPath();g.ellipse(side*L*.6,0,L*.7,L*.32,0,0,7);g.fill();g.restore()})});
+  /* bloom */
+  {const[tx,ty]=pt(1);bubble.style.left=tx+'px';bubble.style.top=(ty-(bloom>.02?44:18))+'px'}
+  if(bloom>.02){const[x,y]=pt(1),r=26*bloom;g.save();g.translate(x,y);g.rotate(t*.3);for(let i=0;i<8;i++){g.rotate(Math.PI/4);g.fillStyle=i%2?'#ff7aa8':'#ff9cc0';g.beginPath();g.ellipse(0,-r,r*.45,r*.8,0,0,7);g.fill()}g.restore();g.fillStyle='#ffc93c';g.beginPath();g.arc(x,y,r*.55,0,7);g.fill()}
+  else if(!n){/* just a seed */g.fillStyle='#4a3420';g.beginPath();g.ellipse(bx,by-2,6,4,0,0,7);g.fill()}
+  /* butterflies when it blooms, fireflies at night */
+  if(won&&bugs.length<4)bugs.push({x:Math.random()*W,y:H*.5,ph:Math.random()*6});
+  bugs.forEach((b,i)=>{b.ph+=.05;b.x+=Math.cos(b.ph*.7+i)*1.4;b.y+=Math.sin(b.ph*1.3)*1;const f=Math.abs(Math.sin(b.ph*6))*6+2;g.fillStyle=i%2?'#ff7aa8':'#7ab8ff';g.fillRect(b.x-f,b.y-3,f,6);g.fillRect(b.x,b.y-3,f,6)});
+  if(night){g.fillStyle='#fff6a0';for(let i=0;i<14;i++){const x=(i*97+t*20*((i%3)+1))%W,y=H*.6+Math.sin(t+i)*30+i*4;g.globalAlpha=.4+.6*Math.abs(Math.sin(t*2+i));g.beginPath();g.arc(x,y,2,0,7);g.fill()}g.globalAlpha=1}
+  /* foreground grass that bends away from the cursor */
+  blades.forEach(b=>{const d=mx-b.x,push=Math.abs(d)<70&&my>H*.6?(d>0?-1:1)*(1-Math.abs(d)/70)*14:0,tip=Math.sin(t*1.6+b.ph)*4+push;g.strokeStyle=night?'#163020':b.c;g.lineWidth=3;g.beginPath();g.moveTo(b.x,H);g.quadraticCurveTo(b.x+tip*.3,H-b.h*.6,b.x+tip,H-b.h);g.stroke()});
+  if(!reduce)requestAnimationFrame(frame);
+}
+host.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+host.addEventListener('pointerleave',()=>{mx=my=-1e4});
+const SAY=['today’s seed is planted. make a guess to grow it.','a sprout! keep going.','growing…','it’s getting taller.','almost there, look at the arrows.','one more go…','last chance to make it bloom!'];
+addEventListener('pad:state',e=>{const d=e.detail;tiers=d.tiers;won=d.won;done=d.done;if(!won)bugs=[];
+  bubble.textContent=won?'it bloomed! solved in '+tiers.length+'.':done?'this one wilted. read the answer and try again tomorrow.':SAY[Math.min(tiers.length,6)];
+  if(reduce)frame()});
+size();frame();addEventListener('resize',()=>{size();if(reduce)frame()});
 })();
 </script>
 </body>
