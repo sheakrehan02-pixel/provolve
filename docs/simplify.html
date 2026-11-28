@@ -4,15 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simplify It</title>
-<meta name="description" content="Simplify It: hard ideas go into the machine, obvious ones come out. An interactive blog you play.">
+<meta name="description" content="Simplify It. Hard ideas with a complexity knob: turn it down until it clicks.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=DM+Mono:wght@400;500&display=swap">
 <style>
+/* Everything on this page reads one number, --c: how complicated things are right now.
+   1 = PhD (dark, dense, full of equations). 0 = five-year-old (bright, light, empty). The knob sets it. */
 :root{
-  --bg:#efede6;--ink:#121317;--muted:#6a6c73;--rule:#d8d6cd;
-  --cobalt:#2A3CEB;--cob-d:#1a27b8;--cob-dd:#0d145e;--lime:#E6FB3C;--hot:#ff5a36;--white:#fffdf8;
+  --c:1;
+  --bg:#0f1016;--fg:#f2f0ea;--dim:rgba(242,240,234,.55);--line:rgba(242,240,234,.16);--card:#171923;
+  --cobalt:#2A3CEB;--lime:#E6FB3C;--hot:#ff5a36;--sun:#ffb000;
   --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
   --body:"Source Serif 4",Georgia,serif;
   --mono:"DM Mono",ui-monospace,Menlo,monospace;
@@ -20,313 +23,358 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--body)}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);transition:color .5s;overflow-x:hidden}
 a{color:inherit}
 button{font:inherit;color:inherit}
-:focus-visible{outline:2.5px solid var(--cobalt);outline-offset:3px}
-.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,44px)}
+:focus-visible{outline:2.5px solid var(--lime);outline-offset:3px;border-radius:4px}
+#eq{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 clamp(16px,3.4vw,40px)}
 
-/* top line */
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 0 0;font:500 12px/1.4 var(--mono);text-transform:lowercase;letter-spacing:.03em}
-.top a{text-decoration:none}
-.top .logo{font:800 22px/1 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.02em;text-transform:none}
-.top .logo span{color:var(--cobalt)}
-.top .r{color:var(--muted);text-align:right}
-.top .r b{color:var(--ink);font-weight:500}
+/* status line */
+.status{display:flex;justify-content:space-between;align-items:center;gap:10px 20px;flex-wrap:wrap;padding:16px 0 8px;font:500 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.status .l{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:7px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 0 rgba(255,90,54,.6);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(255,90,54,0)}100%{box-shadow:0 0 0 0 rgba(255,90,54,0)}}
+.status .r{display:flex;gap:16px;align-items:center}
+.status a,.status button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.status a:hover,.status button:hover{color:var(--lime)}
 
-/* hero */
-.hero{display:grid;grid-template-columns:1fr minmax(0,560px);gap:clamp(20px,4vw,60px);align-items:center;min-height:calc(100svh - 60px);padding:30px 0 40px}
-.pitch h1{margin:0;font:800 clamp(44px,6.2vw,90px)/.9 var(--display);font-variation-settings:"wdth" 80,"opsz" 96;letter-spacing:-.035em}
-.pitch h1 .in{display:block}
-.pitch h1 .out{display:block;color:var(--cobalt)}
-.pitch h1 mark{background:var(--lime);color:var(--ink);padding:0 .08em;border-radius:.08em}
-.pitch p{font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:#3d3f45;max-width:30ch;margin:22px 0 0}
-.pitch .how{margin-top:26px;font:500 12px/1.6 var(--mono);text-transform:lowercase;color:var(--muted)}
-.pitch .how b{color:var(--ink);font-weight:500;background:var(--lime);padding:1px 5px;border-radius:3px}
-.arrow{display:inline-block;animation:nudge 1.4s ease-in-out infinite}
-@keyframes nudge{50%{transform:translateX(6px)}}
+/* giant wordmark */
+.mark{display:block;margin:2px 0 0;overflow:hidden;padding-bottom:10px;border-bottom:1.5px solid var(--line);line-height:.8;white-space:nowrap;user-select:none;-webkit-user-select:none}
+.mark span{display:inline-block;font-family:var(--display);font-size:var(--fs,15vw);font-variation-settings:"wght" var(--w,700),"wdth" var(--wd,85),"opsz" 96;letter-spacing:-.02em;transition:font-variation-settings .25s,transform .35s cubic-bezier(.3,1.7,.5,1),color .3s}
+.mark span.gap{width:.18em}
+.mark span.it{color:var(--lime)}
+.mark span:hover{transform:translateY(-.06em) rotate(-3deg)}
 
-/* ───────── the machine ───────── */
-.stage{display:flex;justify-content:center}
-.m{position:relative;font-size:clamp(9.4px,1.45vw,15.5px);width:36em;height:52em;user-select:none;-webkit-user-select:none}
-.m *{position:absolute}
-.m .feed{left:7em;top:0;width:18em;height:13.1em;overflow:hidden}
-.sheet{left:1em;top:1.4em;width:16em;height:12.6em;background:var(--white);border-radius:.4em .4em 0 0;padding:1em 1.1em;box-shadow:0 .2em .6em rgba(0,0,0,.12);transition:transform .9s cubic-bezier(.6,0,.4,1),opacity .3s;transform:rotate(-1.5deg)}
-.sheet *{position:static}
-.sheet .lab{display:block;font:500 .72em/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--hot);margin-bottom:.7em}
-.sheet p{margin:0;font:400 .78em/1.38 var(--body);color:#2a2b30;text-align:justify;hyphens:auto}
-.sheet p i{font-family:var(--mono);font-style:normal;font-size:.95em;color:#000}
-.sheet.gone{transform:translateY(14em) rotate(0)}
-.sheet.wait{transform:translateY(-14em) rotate(-4deg);opacity:0;transition:none}
+/* stage: knob + explanation */
+.stage{display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:clamp(24px,5vw,70px);align-items:center;padding:clamp(30px,5vw,64px) 0 30px}
+.knobwrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}
+.knob{position:relative;width:min(340px,78vw);aspect-ratio:1;touch-action:none;cursor:grab;outline:none}
+.knob:active{cursor:grabbing}
+.knob svg{width:100%;height:100%;overflow:visible}
+.knob .cap{transform-origin:200px 200px;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.knob.drag .cap{transition:none}
+.knob text{font-family:var(--mono);font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.knob .lbl{fill:var(--dim);transition:fill .2s}
+.knob .lbl.on{fill:var(--fg)}
+.knob:focus-visible{outline:none}
+.knob:focus-visible svg .ring{stroke:var(--lime);stroke-width:4}
+.hint{font:500 12px/1.4 var(--mono);color:var(--dim);text-transform:lowercase;text-align:center}
+.hint b{color:var(--fg);font-weight:500}
 
-.pipe{left:4.2em;top:6.4em;width:2.6em;height:7em;background:linear-gradient(90deg,#3a3d48,#6b6f7d 45%,#3a3d48);border-radius:.4em .4em 0 0}
-.pipe::before{content:"";position:absolute;left:-.5em;top:-.6em;width:3.6em;height:1.2em;border-radius:.4em;background:#2b2d35}
-.puff{left:5.5em;top:5em;font:500 .9em/1 var(--mono);color:var(--muted);white-space:nowrap;pointer-events:none;will-change:transform,opacity}
+.explain{min-width:0}
+.q{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.q h1{margin:0;font:800 clamp(32px,4.4vw,58px)/1 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.03em}
+.another{all:unset;cursor:pointer;font:500 12px/1 var(--mono);text-transform:lowercase;border:1.5px solid currentColor;border-radius:99px;padding:9px 13px;white-space:nowrap}
+.another:hover{background:var(--lime);color:#121317;border-color:var(--lime)}
+.another .spin{display:inline-block;transition:transform .5s}
+.another:hover .spin{transform:rotate(180deg)}
+.lvl{display:inline-flex;align-items:center;gap:10px;font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px}
+.lvl b{font-weight:500;background:var(--fg);color:var(--bg);padding:6px 9px;border-radius:4px;transition:background .3s,color .3s}
+.say{font:400 clamp(20px,2.2vw,28px)/1.42 var(--body);min-height:7.4em;margin:0}
+.say .j{background:linear-gradient(transparent 60%,rgba(255,90,54,.4) 60%);border-radius:2px}
+.gauges{display:flex;gap:clamp(14px,3vw,34px);flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1.5px solid var(--line)}
+.g{font:500 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+.g b{display:block;font:800 clamp(26px,3vw,38px)/1 var(--display);font-variation-settings:"wdth" 80,"opsz" 96;color:var(--fg);letter-spacing:-.02em;margin-bottom:4px}
+.g .bar{display:block;width:120px;height:6px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}
+.g .bar i{display:block;height:100%;background:var(--hot);border-radius:9px;transition:width .5s cubic-bezier(.3,1.4,.5,1)}
 
-.body{left:1em;top:12.4em;width:29em;height:23em;border-radius:2.6em;background:var(--cobalt);
-  box-shadow:inset 0 .55em 0 rgba(255,255,255,.18),inset 0 -1em 0 var(--cob-d),0 1.6em 2.2em -1em rgba(13,20,94,.55)}
-.m.shake .body,.m.shake .pipe,.m.shake .lights,.m.shake .gauge,.m.shake .lcd,.m.shake .win,.m.shake .plate{animation:shake .09s linear infinite}
-@keyframes shake{0%{translate:0 0}25%{translate:.12em -.1em}50%{translate:-.1em .12em}75%{translate:.1em .08em}}
-.slot{left:6em;width:20em;height:1.15em;border-radius:.6em;background:var(--cob-dd);box-shadow:inset 0 .25em .3em rgba(0,0,0,.6)}
-.slot.in{top:12.4em}
-.slot.outs{top:34.2em}
-.plate{left:3.4em;top:14.6em;width:13.6em;height:3.4em;background:#11131a;border-radius:.6em;padding:.55em .8em}
-.plate b{position:static;display:block;font:800 1.2em/1 var(--display);font-variation-settings:"wdth" 80,"opsz" 96;color:var(--lime);letter-spacing:.02em}
-.plate small{position:static;display:block;font:400 .66em/1.5 var(--mono);color:#8f93a3;text-transform:lowercase}
-.win{left:3.4em;top:19em;width:10.4em;height:10.4em;border-radius:50%;background:radial-gradient(circle at 40% 35%,#1b2370,#090d33 70%);box-shadow:inset 0 0 0 .5em #1626a6,inset 0 .6em 1em rgba(0,0,0,.6);overflow:hidden}
-.win svg{left:0;top:0;width:100%;height:100%}
-.win::after{content:"";position:absolute;left:18%;top:12%;width:30%;height:18%;border-radius:50%;background:rgba(255,255,255,.12);transform:rotate(-30deg)}
-.gauge{left:16.3em;top:15em;width:11.4em;height:7.2em;background:var(--white);border-radius:6em 6em .8em .8em;box-shadow:inset 0 -.3em 0 #e2dfd4,0 0 0 .35em var(--cob-d)}
-.gauge svg{left:0;top:0;width:100%;height:100%;overflow:visible}
-.lcd{left:16.3em;top:23.6em;width:11.4em;height:3em;border-radius:.5em;background:#0d1a0b;box-shadow:inset 0 .2em .4em rgba(0,0,0,.7);font:500 .95em/3.15em var(--mono);color:#c8ff4d;text-align:center;letter-spacing:.06em;text-shadow:0 0 .4em rgba(200,255,77,.7);white-space:nowrap;overflow:hidden}
-.lights{left:16.3em;top:28.2em;width:11.4em;display:flex;justify-content:space-between}
-.lights button{all:unset;position:relative;cursor:pointer;width:2.3em;text-align:center}
-.lights button i{position:relative;display:block;width:2.1em;height:2.1em;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a56f0,#141c80);box-shadow:inset 0 -.2em 0 rgba(0,0,0,.35),0 .15em 0 var(--cob-dd);transition:background .2s,box-shadow .2s}
-.lights button span{position:relative;display:block;margin-top:.35em;font:500 .7em/1 var(--mono);color:#c7ccff}
-.lights button[aria-pressed="true"] i{background:radial-gradient(circle at 35% 30%,#fbffb5,var(--lime) 55%,#9bb000);box-shadow:0 0 1em rgba(230,251,60,.8),inset 0 -.2em 0 rgba(0,0,0,.2)}
-.lights button:focus-visible{outline-offset:2px}
-.foot{top:34.6em;width:4em;height:1.6em;border-radius:0 0 .8em .8em;background:var(--cob-dd)}
-.foot.a{left:4em}.foot.b{left:23em}
+.promise{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end;padding:26px 0;border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line);margin-top:20px}
+.promise p{margin:0;font:800 clamp(26px,3.6vw,46px)/1.02 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.025em;max-width:22ch}
+.promise p em{font-style:normal;color:var(--lime)}
+.promise small{font:500 12px/1.5 var(--mono);color:var(--dim);text-transform:lowercase;max-width:34ch}
 
-/* lever */
-.lbase{left:29.2em;top:21.4em;width:3.2em;height:3.2em;border-radius:50%;background:radial-gradient(circle at 40% 35%,#7a7f90,#2b2e38);box-shadow:0 .2em 0 #1a1c22}
-.lever{all:unset;position:absolute;left:30.35em;top:13.1em;width:.9em;height:9.9em;cursor:grab;transform-origin:50% 100%;transform:rotate(18deg);transition:transform .5s cubic-bezier(.3,1.7,.5,1);touch-action:none}
-.lever::before{content:"";position:absolute;left:0;top:1.6em;width:.9em;height:8.3em;border-radius:.45em;background:linear-gradient(90deg,#8d92a3,#d6d9e2 45%,#6c7080)}
-.lever::after{content:"";position:absolute;left:-1.35em;top:-1.6em;width:3.6em;height:3.6em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbffb5,var(--lime) 50%,#8aa000);box-shadow:0 .3em .5em rgba(0,0,0,.3)}
-.lever.down{transform:rotate(158deg);transition:transform .25s cubic-bezier(.5,0,.8,.4)}
-.lever:hover::after{filter:brightness(1.05)}
-.tag{left:32.4em;top:9.6em;font:500 .78em/1.25 var(--mono);color:var(--muted);transform:rotate(8deg);text-align:left;width:8em;pointer-events:none;transition:opacity .3s}
-.tag::before{content:"↙";position:absolute;left:-1.1em;top:1.1em;font-size:1.3em}
+/* the four moves */
+.moves{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px}
+.move{padding:18px 18px 22px;border-left:1.5px solid var(--line);position:relative;transition:background .25s}
+.move:first-child{border-left:0;padding-left:0}
+.move .n{font:500 11px/1 var(--mono);color:var(--dim)}
+.move h3{margin:10px 0 8px;font:800 clamp(30px,3.6vw,48px)/.9 var(--display);font-variation-settings:"wdth" 78,"opsz" 96;letter-spacing:-.03em;transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+.move p{margin:0;font-size:16px;line-height:1.45;color:var(--dim)}
+.move:hover h3{transform:translateX(6px) rotate(-2deg)}
+.move:nth-child(1):hover h3{color:var(--lime)}.move:nth-child(2):hover h3{color:var(--hot)}.move:nth-child(3):hover h3{color:#8a96ff}.move:nth-child(4):hover h3{color:var(--sun)}
 
-/* the ticket that comes out */
-.outw{left:4.5em;top:34.8em;width:23em;height:17em;overflow:hidden;pointer-events:none}
-.ticket{position:absolute;left:0;top:0;width:23em;pointer-events:auto;transform:translateY(-105%);transition:transform 1s cubic-bezier(.25,.9,.3,1)}
-.ticket.out{transform:translateY(0) rotate(.8deg)}
-.ticket *{position:static}
-.tk{display:block;background:var(--white);border-radius:0 0 .8em .8em;padding:1.3em 1.4em 1.3em;text-decoration:none;color:var(--ink);box-shadow:0 .8em 1.4em -0.6em rgba(0,0,0,.35);
-  background-image:radial-gradient(circle at 0 0,var(--bg) .5em,transparent .55em),radial-gradient(circle at 100% 0,var(--bg) .5em,transparent .55em)}
-.tk .lab{display:block;font:500 .72em/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--cobalt);margin-bottom:.6em}
-.tk b{display:block;font:800 1.9em/.98 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.025em}
-.tk b em{font-style:normal;background:var(--lime);padding:0 .08em}
-.tk p{margin:.6em 0 0;font:400 .95em/1.4 var(--body);color:#45474e}
-.tk .go{display:inline-block;margin-top:.9em;font:500 .82em/1 var(--mono);text-transform:lowercase;background:var(--cobalt);color:#fff;padding:.7em 1em;border-radius:2em}
-.tk:hover .go{background:var(--ink)}
+/* issues (empty until the first one ships) */
+.issues{margin-top:90px}
+.issues .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.issues h2{margin:0;font:800 clamp(44px,7vw,96px)/.85 var(--display);font-variation-settings:"wdth" 76,"opsz" 96;letter-spacing:-.035em}
+.issues .head span{font:500 12px/1.5 var(--mono);color:var(--dim);text-transform:lowercase}
+.bench{position:relative;border:2px dashed var(--line);border-radius:22px;padding:clamp(26px,5vw,56px);overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,50px);align-items:center}
+.bench .num{font:800 clamp(90px,16vw,220px)/.8 var(--display);font-variation-settings:"wdth" 75,"opsz" 96;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px var(--fg);position:relative}
+.bench .num i{position:absolute;inset:0;color:var(--lime);-webkit-text-stroke:0;font-style:normal;clip-path:inset(100% 0 0 0);animation:fill 5s cubic-bezier(.6,0,.4,1) infinite}
+@keyframes fill{0%{clip-path:inset(100% 0 0 0)}60%,80%{clip-path:inset(38% 0 0 0)}100%{clip-path:inset(100% 0 0 0)}}
+.bench h3{margin:0 0 10px;font:800 clamp(28px,3.4vw,44px)/1 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.025em}
+.bench p{margin:0;font-size:18px;line-height:1.5;color:var(--dim);max-width:44ch}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.tool{display:inline-flex;align-items:center;gap:8px;font:500 12px/1 var(--mono);text-transform:lowercase;padding:9px 12px;border:1.5px solid var(--line);border-radius:99px;transition:transform .25s cubic-bezier(.3,1.8,.5,1),border-color .2s}
+.tool:hover{transform:translateY(-3px) rotate(-2deg);border-color:var(--fg)}
+.tool i{width:9px;height:9px;border-radius:50%}
+.list{display:grid;gap:14px}
 
-/* ───────── below the fold ───────── */
-section{padding:70px 0 0}
-.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:26px}
-.sh h2{margin:0;font:800 clamp(34px,4.6vw,58px)/.95 var(--display);font-variation-settings:"wdth" 80,"opsz" 96;letter-spacing:-.03em}
-.sh p{margin:0;font:500 12px/1.5 var(--mono);color:var(--muted);text-transform:lowercase;max-width:34ch;text-align:right}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:100px;padding:22px 0 60px;border-top:1.5px solid var(--line);font:500 12px/1.5 var(--mono);color:var(--dim);text-transform:lowercase}
+footer a{color:var(--fg)}
 
-.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 22px;align-items:start}
-.tickets .tk{font-size:15px;border-radius:.8em;transition:transform .25s cubic-bezier(.3,1.7,.5,1)}
-.tickets a:nth-child(odd) .tk{transform:rotate(-.8deg)}.tickets a:nth-child(even) .tk{transform:rotate(.7deg)}
-.tickets a{text-decoration:none}
-.tickets a:hover .tk{transform:translateY(-6px) rotate(0)}
-.tk .meta{display:block;margin-top:.9em;font:500 .72em/1.6 var(--mono);color:var(--muted);text-transform:lowercase}
-.tk .bar{display:block;height:.45em;border-radius:1em;background:#e9e6dc;margin-top:.7em;overflow:hidden}
-.tk .bar i{display:block;height:100%;background:var(--cobalt);border-radius:1em}
-.tk .st{display:block;margin-top:.45em;font:500 .72em/1.4 var(--mono);color:var(--ink);text-transform:lowercase}
-
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.step{border-top:6px solid var(--cobalt);padding-top:14px}
-.step:nth-child(2){border-color:var(--lime)}.step:nth-child(3){border-color:var(--hot)}.step:nth-child(4){border-color:var(--ink)}
-.step span{font:500 12px/1 var(--mono);color:var(--muted)}
-.step h3{margin:8px 0 6px;font:800 26px/1 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.02em}
-.step p{margin:0;font-size:16px;line-height:1.45;color:#3d3f45}
-
-.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
-.wsheet{background:var(--white);border-radius:.5em;padding:18px 18px 16px;box-shadow:0 2px 0 #dcd9cf,0 4px 0 #cfccc1;display:flex;flex-direction:column;gap:8px}
-.wsheet .no{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--hot)}
-.wsheet h4{margin:0;font:800 22px/1.05 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.02em}
-.wsheet p{margin:0;font-size:15px;line-height:1.45;color:#45474e}
-.wsheet .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
-.wsheet .when{font:500 11px/1 var(--mono);color:var(--muted);text-transform:lowercase}
-.vote{all:unset;cursor:pointer;font:500 12px/1 var(--mono);text-transform:lowercase;border:1.5px solid var(--ink);border-radius:2em;padding:8px 12px}
-.vote[aria-pressed="true"]{background:var(--lime)}
-
-footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:90px;padding:20px 0 50px;border-top:2px solid var(--ink);font:500 12px/1.5 var(--mono);color:var(--muted);text-transform:lowercase}
-footer a{color:var(--ink)}
-
-@media (max-width:900px){
-  .hero{grid-template-columns:1fr;min-height:0;padding-top:20px}
-  .pitch p{max-width:none}
-  .m{font-size:clamp(8px,2.45vw,12px)}
-  .steps{grid-template-columns:1fr 1fr}
+@media (max-width:860px){
+  .stage{grid-template-columns:1fr}
+  .moves{grid-template-columns:1fr 1fr;gap:0}
+  .move{border-left:0;padding-left:0;border-top:1.5px solid var(--line)}
+  .bench{grid-template-columns:1fr}
+  .say{min-height:9em}
 }
 @media (prefers-reduced-motion:reduce){
-  .arrow{animation:none}
-  .m.shake *{animation:none!important}
+  .live i,.bench .num i{animation:none}
+  .bench .num i{clip-path:inset(38% 0 0 0)}
 }
 </style>
 </head>
 <body>
+<canvas id="eq" aria-hidden="true"></canvas>
 <div class="wrap">
-  <header class="top">
-    <a class="logo" href="index.html">Simplify<span>/</span>It</a>
-    <span class="r" id="prog">your progress: <b>0</b> levels cleared</span>
-  </header>
+  <div class="status">
+    <div class="l"><span id="clock">Texas</span><span class="live"><i></i><span id="live">Rehan is writing issue 01</span></span></div>
+    <div class="r"><button type="button" id="snd" aria-pressed="true">sound: on</button><a href="index.html">← provolve</a></div>
+  </div>
 
-  <section class="hero" style="padding-top:30px">
-    <div class="pitch">
-      <h1><span class="in">Hard ideas in.</span><span class="out"><mark>Obvious</mark> ones out.</span></h1>
-      <p>One topic a week that usually takes a PhD, fed through the machine until it’s simple enough to play with.</p>
-      <div class="how">pick an issue on the machine, then <b>pull the lever</b> <span class="arrow">→</span></div>
+  <h2 class="mark" id="mark" aria-label="Simplify It"></h2>
+
+  <section class="stage" aria-labelledby="qh">
+    <div class="knobwrap">
+      <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Complexity" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="PhD">
+        <svg viewBox="0 0 400 400" aria-hidden="true">
+          <g id="labels"></g>
+          <circle class="ring" cx="200" cy="200" r="128" fill="none" stroke="var(--line)" stroke-width="2"/>
+          <g class="cap" id="cap">
+            <circle cx="200" cy="206" r="118" fill="rgba(0,0,0,.35)"/>
+            <circle cx="200" cy="200" r="116" fill="url(#kg)"/>
+            <g id="ridges"></g>
+            <circle cx="200" cy="200" r="84" fill="url(#kg2)"/>
+            <rect x="194" y="96" width="12" height="44" rx="6" fill="var(--hot)"/>
+          </g>
+          <defs>
+            <radialGradient id="kg" cx="40%" cy="32%" r="80%"><stop offset="0" stop-color="#f6f5f0"/><stop offset=".55" stop-color="#cfcdc4"/><stop offset="1" stop-color="#8f8d86"/></radialGradient>
+            <radialGradient id="kg2" cx="42%" cy="35%" r="75%"><stop offset="0" stop-color="#fffefa"/><stop offset="1" stop-color="#dcdad1"/></radialGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="hint">drag the knob, scroll on it, or use <b>← →</b></div>
     </div>
 
-    <div class="stage">
-      <div class="m" id="m" aria-label="The Simplifier: a machine that turns jargon into plain English">
-        <div class="pipe" aria-hidden="true"></div>
-        <div class="feed" aria-hidden="true"><div class="sheet" id="sheet"></div></div>
-        <div class="body" aria-hidden="true"></div>
-        <div class="slot in" aria-hidden="true"></div>
-        <div class="plate" aria-hidden="true"><b>THE SIMPLIFIER</b><small>model 04 · made in texas</small></div>
-        <div class="win" aria-hidden="true"><svg viewBox="-50 -50 100 100"><g id="g1"></g><g id="g2"></g></svg></div>
-        <div class="gauge" aria-hidden="true"><svg viewBox="-60 -54 120 66"><g id="ticks"></g>
-          <text x="-44" y="8" font-family="DM Mono, monospace" font-size="7.5" fill="#6a6c73">obvious</text>
-          <text x="30" y="8" font-family="DM Mono, monospace" font-size="7.5" fill="#ff5a36">PhD</text>
-          <g id="needle"><line x1="0" y1="0" x2="0" y2="-40" stroke="#121317" stroke-width="2.6" stroke-linecap="round"/></g>
-          <circle r="5" fill="#121317"/></svg></div>
-        <div class="lcd" id="lcd" aria-live="polite">READY</div>
-        <div class="lights" id="lights" role="group" aria-label="Pick an issue"></div>
-        <div class="foot a" aria-hidden="true"></div><div class="foot b" aria-hidden="true"></div>
-        <div class="slot outs" aria-hidden="true"></div>
-        <div class="lbase" aria-hidden="true"></div>
-        <button class="lever" id="lever" type="button" aria-label="Pull the lever to simplify"></button>
-        <div class="tag" id="tag" aria-hidden="true">pull me (or drag me down)</div>
-        <div class="outw"><div class="ticket" id="ticket"></div></div>
+    <div class="explain">
+      <div class="q"><h1 id="qh">Why is the sky blue?</h1><button class="another" type="button" id="another"><span class="spin">↻</span> another hard question</button></div>
+      <div class="lvl">explained for <b id="lvl">a PhD</b></div>
+      <p class="say" id="say" aria-live="polite"></p>
+      <div class="gauges">
+        <div class="g"><b id="age">24</b>reading age</div>
+        <div class="g"><b id="jp">62%</b>jargon left<span class="bar"><i id="jbar" style="width:62%"></i></span></div>
+        <div class="g"><b id="wc">41</b>words</div>
       </div>
     </div>
   </section>
 
-  <section id="issues">
-    <div class="sh"><h2>Out of the machine</h2><p>every issue so far. each one is its own little world with its own instruments.</p></div>
-    <div class="tickets" id="tickets"></div>
+  <div class="promise">
+    <p>Every issue has this knob. Start at the hard version, <em>turn it down until it clicks</em>, then play your way back up.</p>
+    <small>one hard idea at a time · written and built by rehan in texas</small>
+  </div>
+
+  <div class="moves">
+    <div class="move"><span class="n">01</span><h3>Guess</h3><p>Make a call before you know anything. It stays locked until the end.</p></div>
+    <div class="move"><span class="n">02</span><h3>Play</h3><p>Poke the real thing with sliders and toys until it pushes back.</p></div>
+    <div class="move"><span class="n">03</span><h3>Derive</h3><p>The math shows up last, tied to something you already played with.</p></div>
+    <div class="move"><span class="n">04</span><h3>Solve</h3><p>A real problem from the field. Then your first guess gets judged.</p></div>
+  </div>
+
+  <section class="issues" id="issues">
+    <div class="head"><h2>The issues</h2><span id="count">0 published · 1 on the bench</span></div>
+    <div id="issueList"></div>
   </section>
 
-  <section id="method">
-    <div class="sh"><h2>What happens inside</h2><p>the same four moves, in this order, every week.</p></div>
-    <div class="steps">
-      <div class="step"><span>01</span><h3>Guess</h3><p>Answer a few questions before you know anything. Your guesses stay locked until the end.</p></div>
-      <div class="step"><span>02</span><h3>Play</h3><p>Sliders and canvases running the real equations. Poke the physics until it pushes back.</p></div>
-      <div class="step"><span>03</span><h3>Derive</h3><p>Only now does the math arrive, one step at a time, each tied to something you already played with.</p></div>
-      <div class="step"><span>04</span><h3>Solve</h3><p>A real problem from the field. Then your first guesses get put next to the physics.</p></div>
-    </div>
-  </section>
-
-  <section id="lab">
-    <div class="sh"><h2>Waiting in the tray</h2><p>next up. vote for the one you want fed in first (saved in your browser).</p></div>
-    <div class="tray" id="queue"></div>
-  </section>
-
-  <footer><span><a href="index.html">← provolve</a></span><span>made in texas · progress is stored in this browser only</span></footer>
+  <footer><span>simplify it · made in texas · part of <a href="index.html">provolve</a></span><span>progress is saved in your browser only</span></footer>
 </div>
 
 <script>
 (function(){
 const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* the issues: what goes in, and what comes out */
-const ISSUES=[
- {n:'01',href:'wormhole.html',key:'simplifyit:wormhole',lv:7,mins:25,unit:'XP',
-  jargon:'Traversable Morris–Thorne wormholes: the flare-out condition <i>b′(r₀) &lt; 1</i> at the throat, the Einstein field equations <i>G_μν = 8πT_μν</i>, and the consequent violation of the null energy condition <i>ρ + pᵣ &lt; 0</i> by the stress–energy tensor of any supporting matter distribution.',
-  title:'Can you build a <em>wormhole?</em>',dek:'Start knowing nothing. Finish having worked out why one needs matter nobody has ever bottled.',tags:'relativity · energy conditions'},
- {n:'02',href:'chern.html',key:'simplifyit:chern',lv:13,mins:40,unit:'charge',
-  jargon:'The first Chern number <i>C = (1/2π)∮ F dk</i> as the integral of Berry curvature over the Brillouin zone, its quantization as a topological invariant of the Bloch bundle, and the bulk–boundary correspondence for chiral edge states.',
-  title:'The integer that <em>won’t</em> go away',dek:'How geometry hides inside quantum mechanics, and why an electron knows the shape of a space it never visits.',tags:'topology · berry phase'},
- {n:'03',href:'patient.html',key:'simplifyit:patient',lv:15,mins:45,unit:'evidence',
-  jargon:'Ill-posed inverse problems in physiological modelling: Bayesian posterior inference <i>p(θ | y) ∝ p(y | θ)p(θ)</i> over latent disease parameters from sparse, noisy observations, and the identifiability limits of patient-specific digital twins.',
-  title:'The patient you <em>cannot</em> see',dek:'How math rebuilds an invisible disease from a few noisy measurements, and where that reasoning runs out.',tags:'inverse problems · bayes'},
- {n:'04',href:'energy.html',key:'simplifyit:energy',lv:7,mins:35,unit:'XP',isNew:true,
-  jargon:'Nuclear binding energy per nucleon <i>B/A</i> as a function of mass number, the mass defect <i>Δm = Zmₚ + Nmₙ − M</i>, and the Q-value of exothermic fusion and fission channels approaching the ⁵⁶Fe maximum of the semi-empirical mass formula.',
-  title:'Where does the <em>energy</em> come from?',dek:'Put an atom on a scale and it weighs less than its parts. Find the missing mass, then power the Sun.',tags:'mass defect · E = mc²'}
+/* ═══════════ ISSUES ═══════════
+   Add a published issue here and it shows up on the page:
+   {n:'01', href:'issue-01.html', title:'…', dek:'…', levels:7, mins:30, key:'simplifyit:issue01'}
+*/
+const ISSUES=[];
+
+/* ═══════════ the knob's demo questions ═══════════
+   Five versions of the same answer, hardest first. Words in [brackets] are jargon. */
+const LEVELS=['PhD','Grad student','Freshman','Teenager','Five-year-old'];
+const FOR=['a PhD','a grad student','a college freshman','a teenager','a five-year-old'];
+const AGE=[24,21,18,14,5];
+const QS=[
+ {q:'Why is the sky blue?',t:[
+  '[Rayleigh scattering] by molecules far smaller than the [wavelength] has a [cross-section] scaling as [1/λ⁴], so 450 nm light is scattered roughly five to six times more than 700 nm. Weighted by the solar [spectrum] and [photopic response], the diffuse sky radiance reads as blue.',
+  'Air molecules scatter light with an intensity that rises as the [inverse fourth power] of [wavelength]. Short blue wavelengths scatter several times more than red, so the light reaching you from every part of the sky is dominated by blue.',
+  'Sunlight contains every color. When it hits the gas molecules in air, short [wavelengths] like blue get bounced in all directions far more than long ones like red. That scattered blue light is what fills the sky.',
+  'Sunlight is a mix of every color. Air bumps blue light around way more than red, so blue gets sprayed all over the sky and comes at you from every direction you look.',
+  'Sunlight is secretly all the colors mixed together. The air loves playing catch with the blue bits and throws them everywhere. So when you look up, blue is all over the place!']},
+ {q:'What is a black hole?',t:[
+  'A region of [spacetime] bounded by an [event horizon]: the boundary of the [causal past] of [future null infinity]. For a non-rotating mass M it sits at the [Schwarzschild radius] r = 2GM/c², and inside it every [future-directed] path ends at r = 0.',
+  'A black hole forms when mass is squeezed inside its [Schwarzschild radius], 2GM/c². [Spacetime] there is curved so strongly that every future path points inward, so nothing, not even light, crosses back out through the [event horizon].',
+  'Squeeze enough mass into a small enough space and gravity gets so strong that the [escape velocity] beats the speed of light. The boundary where that happens is the [event horizon]. Anything inside it can never get out.',
+  'Squash something heavy into a tiny ball and its gravity gets insane. Past a certain line you would need to go faster than light to escape, and nothing can. That is a black hole.',
+  'It is a spot in space so heavy that if you get too close, you can never climb back out. Not even light can! That is why it looks totally black.']},
+ {q:'Why does ice float?',t:[
+  '[Hexagonal ice Ih] is held together by a [tetrahedral] [hydrogen-bond network] with an open [lattice], giving a density near 0.917 g/cm³ against roughly 1.000 g/cm³ for liquid water. By [Archimedes’ principle] the solid floats with about 92% submerged.',
+  'When water freezes, [hydrogen bonds] lock the molecules into an open hexagonal [lattice] that takes up about 9% more volume than the liquid. Lower [density] means ice displaces its own weight before it is fully under, so it floats.',
+  'Most things shrink when they freeze, but water expands. Its molecules line up in a roomy crystal pattern, which makes ice less [dense] than liquid water, so it floats on top.',
+  'When water freezes, its molecules hold hands in a pattern with gaps in it. Same stuff, more space, so ice is lighter for its size and bobs to the top.',
+  'When water turns into ice, the tiny bits of water hold hands and spread out, leaving little empty spaces. That makes ice lighter, so it floats like a boat!']}
 ];
-const JUNK=['Berry curvature','T_μν','null energy condition','Brillouin zone','homotopy','∮ A · dk','Schwarzschild radius','fiber bundle','posterior','Q-value','semi-empirical','ill-posed','gauge freedom','B/A','eigenstate','tensor'];
 
-/* progress */
-let total=0;
-ISSUES.forEach(it=>{const d=store.get(it.key);it.done=d&&d.cleared?d.cleared.length:0;it.T=(d&&d.total)||it.lv;it.xp=(d&&d.xp)||0;total+=it.done});
-$('#prog').innerHTML=`your progress: <b>${total}</b> level${total===1?'':'s'} cleared`;
-const status=it=>it.done?`${it.done} of ${it.T} levels cleared · ${it.xp} ${it.unit}`:'not started yet';
-const ticketHTML=(it,withBar)=>`<span class="tk"><span class="lab">Issue ${it.n}${it.isNew?' · new':''} · simplified</span><b>${it.title}</b><p>${esc(it.dek)}</p>${withBar?`<span class="meta">${it.lv} levels · ~${it.mins} min · ${esc(it.tags)}</span><span class="bar"><i style="width:${it.done/it.T*100}%"></i></span><span class="st">${status(it)}</span>`:''}<span class="go">${it.done>=it.T?'replay it':it.done?'keep going':'play it'} →</span></span>`;
-$('#tickets').innerHTML=ISSUES.slice().reverse().map(it=>`<a href="${it.href}">${ticketHTML(it,true)}</a>`).join('');
+/* ═══════════ little human bits ═══════════ */
+const tick=()=>$('#clock').textContent='Texas '+new Date().toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'});
+tick();setInterval(tick,15000);
 
-/* ───────── the machine ───────── */
-const m=$('#m'),sheet=$('#sheet'),ticket=$('#ticket'),lcd=$('#lcd'),lever=$('#lever'),tag=$('#tag');
-let cur=ISSUES.length-1,busy=false,needle=1,needleGoal=1,spin=.25,spinGoal=.25;
-
-/* issue buttons */
-$('#lights').innerHTML=ISSUES.map((it,i)=>`<button type="button" data-i="${i}" aria-pressed="false" aria-label="Load issue ${it.n}"><i></i><span>${it.n}</span></button>`).join('');
-function load(i,animate){
-  cur=i;
-  [...document.querySelectorAll('#lights button')].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
-  const it=ISSUES[i];
-  sheet.innerHTML=`<span class="lab">input · issue ${it.n} · as written by experts</span><p>${it.jargon}</p>`;
-  if(animate&&!reduce){sheet.classList.remove('gone');sheet.classList.add('wait');void sheet.offsetWidth;sheet.classList.remove('wait')}else sheet.classList.remove('gone','wait');
-  needleGoal=1;lcd.textContent='ISSUE '+it.n+' LOADED';
+/* sound: tiny clicks made on the fly, nothing to download */
+let AC=null,soundOn=true;
+try{const s=localStorage.getItem('simplifyit:sound');if(s==='off')soundOn=false}catch(e){}
+const sndBtn=$('#snd');const paintSnd=()=>{sndBtn.textContent='sound: '+(soundOn?'on':'off');sndBtn.setAttribute('aria-pressed',soundOn)};paintSnd();
+sndBtn.onclick=()=>{soundOn=!soundOn;paintSnd();try{localStorage.setItem('simplifyit:sound',soundOn?'on':'off')}catch(e){}if(soundOn)click(.5)};
+function click(pitch){
+  if(!soundOn)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(900+pitch*900,t);o.frequency.exponentialRampToValueAtTime(240,t+.05);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.07);
+    o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.08)}catch(e){}
 }
-$('#lights').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;ticket.classList.remove('out');load(+b.dataset.i,true)});
 
-/* gears + gauge drawn once */
-const ns='http://www.w3.org/2000/svg';
-function gear(g,teeth,r,cx,cy,col){let d='';const n=teeth*2;for(let k=0;k<=n;k++){const a=k/n*Math.PI*2,rr=k%2?r:r*.8,a2=a+Math.PI/n;d+=(k?'L':'M')+(cx+Math.cos(a)*rr).toFixed(2)+' '+(cy+Math.sin(a)*rr).toFixed(2)+'L'+(cx+Math.cos(a2)*rr).toFixed(2)+' '+(cy+Math.sin(a2)*rr).toFixed(2)}
-  const p=document.createElementNS(ns,'path');p.setAttribute('d',d+'Z');p.setAttribute('fill',col);g.appendChild(p);const h=document.createElementNS(ns,'circle');h.setAttribute('cx',cx);h.setAttribute('cy',cy);h.setAttribute('r',r*.25);h.setAttribute('fill','#090d33');g.appendChild(h)}
-const g1=$('#g1'),g2=$('#g2');gear(g1,10,26,0,0,'#E6FB3C');gear(g2,7,17,0,0,'#8a96ff');
-const tk=$('#ticks');for(let k=0;k<=10;k++){const a=Math.PI+k/10*Math.PI,l=document.createElementNS(ns,'line');l.setAttribute('x1',Math.cos(a)*44);l.setAttribute('y1',Math.sin(a)*44);l.setAttribute('x2',Math.cos(a)*(k%5?48:51));l.setAttribute('y2',Math.sin(a)*(k%5?48:51));l.setAttribute('stroke',k>7?'#ff5a36':'#121317');l.setAttribute('stroke-width',k%5?1.4:2.4);tk.appendChild(l)}
-let ga=0;
-(function frame(){
-  spin+=(spinGoal-spin)*.06;needle+=(needleGoal-needle)*.05;ga+=spin*4;
-  g1.setAttribute('transform',`translate(-12 -6) rotate(${ga})`);g2.setAttribute('transform',`translate(21 19) rotate(${-ga*26/17+12})`);
-  const jitter=busy?Math.sin(performance.now()/40)*3:0;
-  $('#needle').setAttribute('transform',`rotate(${-80+needle*160+jitter})`);
-  requestAnimationFrame(frame);
+/* ═══════════ the giant wordmark ═══════════ */
+const mark=$('#mark');
+mark.innerHTML=[...'SIMPLIFY IT'].map((ch,i)=>ch===' '?'<span class="gap" aria-hidden="true"></span>':`<span aria-hidden="true"${i>8?' class="it"':''}>${ch}</span>`).join('');
+const letters=[...mark.querySelectorAll('span:not(.gap)')];
+function fitMark(){
+  mark.style.setProperty('--fs','100px');const W=mark.clientWidth;mark.style.width='max-content';
+  const w=mark.getBoundingClientRect().width;mark.style.width='';
+  mark.style.setProperty('--fs',Math.max(40,Math.floor(100*W/w*.97))+'px');
+}
+let mx=-1e4,my=-1e4;
+function paintMark(){
+  const base=200+C*600; /* heavier when things are complicated */
+  letters.forEach(l=>{const r=l.getBoundingClientRect(),d=Math.hypot(mx-(r.left+r.width/2),my-(r.top+r.height/2)),k=Math.max(0,1-d/260);
+    l.style.setProperty('--w',Math.round(Math.min(800,base+k*(800-base+120))));l.style.setProperty('--wd',Math.round(80+k*20))});
+}
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;paintMark()},{passive:true});
+
+/* ═══════════ the world reacts to --c ═══════════ */
+let C=1;
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+/* one look per knob step: ink → deep blue → electric blue → sunny → cream */
+const STOPS=[{bg:[15,16,22],dark:false,acc:'#E6FB3C'},{bg:[22,32,110],dark:false,acc:'#E6FB3C'},{bg:[42,60,235],dark:false,acc:'#E6FB3C'},{bg:[255,210,63],dark:true,acc:'#2A3CEB'},{bg:[255,243,214],dark:true,acc:'#2A3CEB'}];
+const hex=a=>'rgb('+a.join(',')+')';
+function paintWorld(){
+  const v=(1-C)*4,i=Math.min(3,Math.floor(v)),f=v-i,root=document.documentElement.style;
+  root.setProperty('--c',C.toFixed(3));
+  const bg=mix(STOPS[i].bg,STOPS[i+1].bg,f),near=STOPS[Math.round(v)];
+  root.setProperty('--bg',hex(bg));
+  root.setProperty('--fg',near.dark?'#16140f':'#f4f2ec');
+  root.setProperty('--dim',near.dark?'rgba(22,20,15,.62)':'rgba(244,242,236,.62)');
+  root.setProperty('--line',near.dark?'rgba(22,20,15,.2)':'rgba(244,242,236,.2)');
+  root.setProperty('--lime',near.acc);
+  paintMark();
+}
+
+/* ═══════════ the equation weather in the background ═══════════ */
+const cv=$('#eq'),g=cv.getContext('2d');
+const GLYPHS=['∇·E = ρ/ε₀','iħ ∂ψ/∂t = Ĥψ','∮ A·dk','Σ','∂²u/∂t²','e^{iπ}+1=0','λ','Δm c²','G_μν = 8πT_μν','eigenvalue','∫ e^{-x²}dx','p(θ|y)','det(A − λI)','ζ(s)','∀ε ∃δ','Ω','ℏ','tensor','∞','Ĥ','σ ∝ 1/λ⁴','dS ≥ 0','∇²φ','⟨ψ|φ⟩'];
+let W=0,H=0,DPR=1,P=[];
+function sizeEq(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);
+  P=Array.from({length:Math.round(W*H/26000)},()=>({x:Math.random()*W,y:Math.random()*H,s:12+Math.random()*22,v:.08+Math.random()*.25,r:(Math.random()-.5)*.5,t:GLYPHS[Math.random()*GLYPHS.length|0],a:.25+Math.random()*.6,ph:Math.random()*6}))}
+let T=0;
+function frame(){
+  T+=.01;g.clearRect(0,0,W,H);
+  const vis=Math.pow(C,1.4);
+  if(vis>.01){
+    g.fillStyle='rgb(242,240,234)';g.textBaseline='middle';
+    for(const p of P){p.y-=p.v*(.4+C);if(p.y<-30){p.y=H+30;p.x=Math.random()*W}
+      g.globalAlpha=p.a*.16*vis;g.font=`400 ${p.s}px "DM Mono", monospace`;
+      g.save();g.translate(p.x+Math.sin(T+p.ph)*8,p.y);g.rotate(p.r);g.fillText(p.t,0,0);g.restore()}
+    g.globalAlpha=1;
+  }
+  if(!reduce)requestAnimationFrame(frame);
+}
+
+/* ═══════════ the knob ═══════════ */
+const knob=$('#knob'),cap=$('#cap'),ns='http://www.w3.org/2000/svg';
+const A0=-135,A1=135; /* knob sweep in degrees */
+const angFor=v=>A0+(A1-A0)*v/4;
+(function build(){
+  const rg=$('#ridges');for(let i=0;i<36;i++){const r=document.createElementNS(ns,'rect');r.setAttribute('x',198);r.setAttribute('y',86);r.setAttribute('width',4);r.setAttribute('height',14);r.setAttribute('rx',2);r.setAttribute('fill','rgba(0,0,0,.18)');r.setAttribute('transform',`rotate(${i*10} 200 200)`);rg.appendChild(r)}
+  const lg=$('#labels');LEVELS.forEach((L,i)=>{const a=(angFor(i)-90)*Math.PI/180,r=160,x=200+Math.cos(a)*r,y=200+Math.sin(a)*r;
+    const d=document.createElementNS(ns,'circle');d.setAttribute('cx',200+Math.cos(a)*138);d.setAttribute('cy',200+Math.sin(a)*138);d.setAttribute('r',4);d.setAttribute('fill','var(--dim)');lg.appendChild(d);
+    const t=document.createElementNS(ns,'text');t.textContent=L;t.setAttribute('x',x);t.setAttribute('y',y+4);t.setAttribute('text-anchor',x<180?'end':x>220?'start':'middle');t.setAttribute('class','lbl');t.dataset.i=i;lg.appendChild(t)});
 })();
-
-function puff(){
-  if(reduce)return;
-  const w=document.createElement('span');w.className='puff';w.textContent=JUNK[Math.random()*JUNK.length|0];m.appendChild(w);
-  const dx=(Math.random()-.6)*160,dy=-90-Math.random()*90,r=(Math.random()-.5)*40;
-  w.animate([{transform:'translate(0,0) scale(.6)',opacity:0},{opacity:.9,offset:.2},{transform:`translate(${dx}px,${dy}px) rotate(${r}deg) scale(1.1)`,opacity:0}],{duration:1500+Math.random()*700,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>w.remove();
+let val=0,shown=-1,qi=0;
+function setVal(v,snap){
+  val=Math.max(0,Math.min(4,v));
+  const idx=Math.round(val),ang=angFor(snap?idx:val);
+  cap.style.transform=`rotate(${ang}deg)`;
+  C=1-(snap?idx:val)/4;paintWorld();
+  if(idx!==shown){if(shown>=0)click(idx/4);shown=idx;show(idx)}
+}
+function show(i){
+  knob.setAttribute('aria-valuenow',i);knob.setAttribute('aria-valuetext',LEVELS[i]);
+  document.querySelectorAll('#labels .lbl').forEach(t=>t.classList.toggle('on',+t.dataset.i===i));
+  $('#lvl').textContent=FOR[i];
+  const raw=QS[qi].t[i],plain=raw.replace(/[\[\]]/g,''),words=plain.split(/\s+/).length,jw=(raw.match(/\[[^\]]+\]/g)||[]).reduce((n,s)=>n+s.split(/\s+/).length,0);
+  morph($('#say'),raw);
+  count($('#age'),AGE[i]);count($('#wc'),words);
+  const jp=Math.round(jw/words*100);$('#jp').textContent=jp+'%';$('#jbar').style.width=Math.min(100,jp*1.6)+'%';
 }
 
-const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
-async function pull(){
-  if(busy)return;busy=true;tag.style.opacity=0;
-  const it=ISSUES[cur];
-  lever.classList.add('down');await wait(260);lever.classList.remove('down');
-  ticket.classList.remove('out');
-  lcd.textContent='FEEDING…';sheet.classList.add('gone');await wait(800);
-  lcd.textContent='SIMPLIFYING…';m.classList.add('shake');spinGoal=3.2;needleGoal=0;
-  const puffs=setInterval(puff,140);await wait(1700);clearInterval(puffs);
-  m.classList.remove('shake');spinGoal=.25;lcd.textContent='DONE · '+it.n;
-  ticket.innerHTML=`<a href="${it.href}" style="text-decoration:none">${ticketHTML(it,false)}</a>`;
-  void ticket.offsetWidth;ticket.classList.add('out');
-  await wait(1400);
-  busy=false;
-  /* load the next one so the next pull does something new */
-  const next=(cur+ISSUES.length-1)%ISSUES.length;load(next,true);lcd.textContent='DONE · NEXT: '+ISSUES[next].n;
+/* text rewrites itself: old letters scramble into the new answer */
+let mt=0;
+function morph(el,raw){
+  const target=raw.replace(/[\[\]]/g,''),marks=[];let k=0;raw.replace(/\[([^\]]+)\]|([^\[]+)/g,(m,j,p)=>{const s=j||p;for(let c=0;c<s.length;c++)marks[k++]=!!j;return m});
+  const html=(n,from)=>{let out='',inJ=false;for(let i=0;i<target.length;i++){const ch=i<n?target[i]:(from[i]&&from[i]!==' '&&target[i]!==' '?'·×+=/#%ψλΣ∂'[Math.random()*12|0]:target[i]);
+      if(i<n&&marks[i]&&!inJ){out+='<span class="j">';inJ=true}if((i>=n||!marks[i])&&inJ){out+='</span>';inJ=false}out+=esc(ch)}
+    if(inJ)out+='</span>';return out};
+  const from=el.textContent,id=++mt;
+  if(reduce){el.innerHTML=html(target.length,'');return}
+  const t0=performance.now(),dur=Math.min(900,300+target.length*3);
+  (function step(now){if(id!==mt)return;const p=Math.min(1,(now-t0)/dur),n=Math.floor(p*target.length);el.innerHTML=html(n,from);if(p<1)requestAnimationFrame(step)})(t0);
 }
-lever.addEventListener('click',pull);
-/* you can also grab the lever and drag it down */
-let dragY=null;
-lever.addEventListener('pointerdown',e=>{dragY=e.clientY;lever.setPointerCapture(e.pointerId)});
-lever.addEventListener('pointermove',e=>{if(dragY==null)return;const d=Math.max(0,Math.min(1,(e.clientY-dragY)/120));lever.style.transform=`rotate(${18+d*140}deg)`;if(d>=1){dragY=null;lever.style.transform='';pull()}});
-lever.addEventListener('pointerup',()=>{dragY=null;lever.style.transform=''});
-lever.addEventListener('pointercancel',()=>{dragY=null;lever.style.transform=''});
+function count(el,to){const from=+el.textContent||0,t0=performance.now();if(reduce){el.textContent=to;return}(function s(now){const p=Math.min(1,(now-t0)/500);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(s)})(t0)}
 
-load(cur,false);
-setTimeout(pull,reduce?0:900);   // run it once so people see what it does
+/* drag by angle around the center, like a real knob */
+let drag=null;
+knob.addEventListener('pointerdown',e=>{knob.setPointerCapture(e.pointerId);knob.classList.add('drag');drag={last:angleAt(e)};try{AC&&AC.resume()}catch(_){}});
+knob.addEventListener('pointermove',e=>{if(!drag)return;const a=angleAt(e);let d=a-drag.last;if(d>180)d-=360;if(d<-180)d+=360;drag.last=a;setVal(val+d/((A1-A0)/4))});
+const end=()=>{if(!drag)return;drag=null;knob.classList.remove('drag');setVal(Math.round(val),true)};
+knob.addEventListener('pointerup',end);knob.addEventListener('pointercancel',end);
+function angleAt(e){const r=knob.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI}
+knob.addEventListener('wheel',e=>{e.preventDefault();setVal(Math.round(val)+(e.deltaY>0?1:-1),true)},{passive:false});
+knob.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowRight'||k==='ArrowUp'){setVal(Math.round(val)+1,true);e.preventDefault()}else if(k==='ArrowLeft'||k==='ArrowDown'){setVal(Math.round(val)-1,true);e.preventDefault()}else if(k==='Home'){setVal(0,true)}else if(k==='End'){setVal(4,true)}});
+/* clicking a label jumps there */
+$('#labels').addEventListener('click',e=>{const t=e.target.closest('.lbl');if(t)setVal(+t.dataset.i,true)});
 
-/* tray: planned issues with per-viewer votes */
-const Q=[['05','Why does time slow down when you move?','Race a light clock against a stationary one, then derive the Lorentz factor from a triangle.','week of oct 26'],
- ['06','Are some infinities bigger than others?','Try to list every real number. Lose. Then see Cantor’s diagonal trick catch you.','week of nov 2'],
- ['07','Why can’t you unscramble an egg?','Shuffle particles in a box and watch probability, not physics, forbid the reverse.','week of nov 9']];
-const votes=store.get('simplifyit:votes')||{};
-function renderQ(){$('#queue').innerHTML=Q.map(([n,h,p,w])=>`<div class="wsheet"><span class="no">issue ${n} · waiting</span><h4>${h}</h4><p>${p}</p><div class="row"><span class="when">${w}</span><button class="vote" data-n="${n}" aria-pressed="${!!votes[n]}">${votes[n]?'voted ✓':'feed this next'}</button></div></div>`).join('')}
-renderQ();$('#queue').addEventListener('click',e=>{const b=e.target.closest('.vote');if(!b)return;votes[b.dataset.n]=!votes[b.dataset.n];store.set('simplifyit:votes',votes);renderQ()});
+$('#another').onclick=()=>{qi=(qi+1)%QS.length;$('#qh').textContent=QS[qi].q;shown=-1;setVal(0,true);click(.2)};
+
+/* ═══════════ issues ═══════════ */
+function renderIssues(){
+  const box=$('#issueList');
+  $('#count').textContent=`${ISSUES.length} published · ${ISSUES.length?'more':'1'} on the bench`;
+  const store=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+  const bench=`<div class="bench"><div class="num" aria-hidden="true">${String(ISSUES.length+1).padStart(2,'0')}<i>${String(ISSUES.length+1).padStart(2,'0')}</i></div>
+    <div><h3>Issue ${String(ISSUES.length+1).padStart(2,'0')} is on the workbench.</h3><p>Rehan is building it right now: the guesses, the toys, the knob, the math. It shows up here the moment it’s done.</p>
+    <div class="tools"><span class="tool"><i style="background:#E6FB3C"></i>guesses</span><span class="tool"><i style="background:#ff5a36"></i>toys</span><span class="tool"><i style="background:#8a96ff"></i>math</span><span class="tool"><i style="background:#ffb000"></i>boss level</span></div></div></div>`;
+  box.innerHTML=(ISSUES.length?`<div class="list">${ISSUES.slice().reverse().map(it=>{const d=store(it.key)||{},c=(d.cleared||[]).length;return `<a class="bench" style="border-style:solid;text-decoration:none" href="${it.href}"><div class="num">${it.n}<i>${it.n}</i></div><div><h3>${esc(it.title)}</h3><p>${esc(it.dek)}</p><div class="tools"><span class="tool">${it.levels} levels</span><span class="tool">~${it.mins} min</span><span class="tool">${c?`${c} of ${it.levels} cleared`:'not started'}</span></div></div></a>`}).join('')}</div>`:'')+bench;
+  $('#live').textContent=`Rehan is writing issue ${String(ISSUES.length+1).padStart(2,'0')}`;
+}
+
+/* ═══════════ go ═══════════ */
+sizeEq();fitMark();setVal(0,true);requestAnimationFrame(frame);renderIssues();
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fitMark();paintMark()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{sizeEq();fitMark()},120)});
 })();
 </script>
 </body>
