@@ -39,7 +39,7 @@ button{font:inherit;color:inherit}
 
 /* the landscape */
 .scene{position:relative;height:clamp(380px,58vh,600px);overflow:hidden;background:#2a3a2a}
-.field{position:absolute;inset:-4%;background:url('https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Field_of_bluebonnets_in_the_Texas_Hill_Country%2C_near_Burnet_LCCN2014633101.tif/lossy-page1-1920px-Field_of_bluebonnets_in_the_Texas_Hill_Country%2C_near_Burnet_LCCN2014633101.tif.jpg') center 60%/cover no-repeat;filter:saturate(var(--sat,.08)) brightness(var(--br,.82)) contrast(1.02);transition:filter 1.6s ease,translate .6s ease-out;animation:breeze 40s ease-in-out infinite alternate;will-change:transform}
+.field{position:absolute;inset:-4%;background:url('https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Julian_Onderdonk_-_Field_of_Bluebonnets_with_Trees.jpg/1920px-Julian_Onderdonk_-_Field_of_Bluebonnets_with_Trees.jpg') center 55%/cover no-repeat;filter:saturate(var(--sat,.08)) brightness(var(--br,.82)) contrast(1.05);transition:filter 1.6s ease,translate .6s ease-out;animation:breeze 40s ease-in-out infinite alternate;will-change:transform}
 @keyframes breeze{from{transform:scale(1.03)}to{transform:scale(1.1) translateX(-1.5%)}}
 .scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,20,12,.35),transparent 30%,transparent 70%,var(--cream) 100%)}
 .scene .credit{position:absolute;right:14px;bottom:84px;z-index:3;font:500 10px/1.3 var(--mono);color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -135,7 +135,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 </header>
 
 <section class="scene" aria-label="A little landscape. Today's problem is a seed; every guess grows it.">
-  <div class="field" id="field" aria-hidden="true"></div><span class="credit">Bluebonnets near Burnet, Texas Hill Country · Carol M. Highsmith, Library of Congress</span>
+  <div class="field" id="field" aria-hidden="true"></div><canvas id="petals" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none"></canvas><span class="credit">“Field of Bluebonnets with Trees” · Julian Onderdonk, Texas painter (1882–1922)</span>
   <div class="bubble" id="bubble">the field is still asleep. make a guess to wake it up.</div>
 </section>
 
@@ -180,7 +180,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
     <div><h3>Full bloom</h3><p>Get within 1% and the whole field lights up. Then read where the problem came from.</p></div>
   </section>
 
-  <footer><span>a problem a day · made in texas · part of <a href="index.html">provolve</a></span><span>stats are saved in this browser only · photo: Carol M. Highsmith, Library of Congress (public domain)</span></footer>
+  <footer><span>a problem a day · made in texas · part of <a href="index.html">provolve</a></span><span>stats are saved in this browser only · painting: Julian Onderdonk (public domain)</span></footer>
 </div>
 <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
 <script>
@@ -308,13 +308,23 @@ const f=document.getElementById('field'),host=f.parentElement,bubble=document.ge
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SCORE={g:1,y:.8,o:.55,x:.2};
 const SAY=['the field is still asleep. make a guess to wake it up.','a little colour…','it’s waking up.','warmer. look at the arrows.','almost there…','one more go…','last chance.'];
+/* painted petals drifting across; more of them, and brighter, as the field wakes up */
+const pc=document.getElementById('petals'),pg=pc.getContext('2d');let PW,PH,life=.15,P=[];
+const COLS=['#3f5fd8','#5b7be6','#7f9bf0','#c9d6ff','#ffffff','#e8d27a'];
+function ps(){const d=Math.min(2,devicePixelRatio||1);PW=host.clientWidth;PH=host.clientHeight;pc.width=PW*d;pc.height=PH*d;pg.setTransform(d,0,0,d,0,0)}
+function spawn(){return{x:-20,y:Math.random()*PH*.9,vx:.4+Math.random()*1.1,vy:(Math.random()-.5)*.3,r:2+Math.random()*4,a:Math.random()*6,s:.02+Math.random()*.04,c:COLS[Math.random()*COLS.length|0]}}
+(function loop(){requestAnimationFrame(loop);if(reduce)return;pg.clearRect(0,0,PW,PH);
+  const want=Math.round(10+life*70);while(P.length<want)P.push(Object.assign(spawn(),{x:Math.random()*PW}));
+  P.forEach((p,i)=>{p.a+=p.s;p.x+=p.vx*(.6+life);p.y+=p.vy+Math.sin(p.a)*.4;if(p.x>PW+20){if(P.length>want)P.splice(i,1);else Object.assign(p,spawn())}
+    pg.globalAlpha=.35+life*.5;pg.fillStyle=p.c;pg.save();pg.translate(p.x,p.y);pg.rotate(p.a);pg.beginPath();pg.ellipse(0,0,p.r*1.6,p.r*.8,0,0,7);pg.fill();pg.restore()})})();
+ps();addEventListener('resize',ps);
 /* evening and night in Texas tint the field */
 const h=+new Date().toLocaleString('en-US',{timeZone:'America/Chicago',hour:'numeric',hour12:false})%24;
 if(h>=19||h<6)host.style.setProperty('box-shadow','inset 0 0 0 2000px rgba(10,18,48,'+(h>=21||h<5?.45:.25)+')');
 if(!reduce)host.addEventListener('pointermove',e=>{const r=host.getBoundingClientRect();f.style.translate=`${-(e.clientX/r.width-.5)*24}px ${-((e.clientY-r.top)/r.height-.5)*14}px`});
 function apply(d){const best=d.tiers.reduce((m,t)=>Math.max(m,SCORE[t]),0);
   const sat=d.won?1.25:d.done?0:.08+best*.75,br=d.won?1.05:d.done?.6:.82+best*.15;
-  f.style.setProperty('--sat',sat);f.style.setProperty('--br',br);
+  f.style.setProperty('--sat',sat);f.style.setProperty('--br',br);life=d.won?1:d.done?0:.15+best*.7;
   bubble.textContent=d.won?'the whole field is in bloom. solved in '+d.tiers.length+'.':d.done?'the field went quiet. read the answer, and come back tomorrow.':SAY[Math.min(d.tiers.length,6)];
 }
 addEventListener('pad:state',e=>apply(e.detail));if(window.__pad)apply(window.__pad);
