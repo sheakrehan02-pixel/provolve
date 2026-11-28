@@ -39,7 +39,7 @@ button{font:inherit;color:inherit}
 
 /* the landscape */
 .scene{position:relative;height:clamp(380px,58vh,600px);overflow:hidden;background:#2a3a2a}
-.field{position:absolute;inset:-4%;background:url('https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Julian_Onderdonk_-_Field_of_Bluebonnets_with_Trees.jpg/1920px-Julian_Onderdonk_-_Field_of_Bluebonnets_with_Trees.jpg') center 55%/cover no-repeat;filter:saturate(var(--sat,.08)) brightness(var(--br,.82)) contrast(1.05);transition:filter 1.6s ease,translate .6s ease-out;animation:breeze 40s ease-in-out infinite alternate;will-change:transform}
+.field{position:fixed;inset:-4%;z-index:0;background:url('https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Julian_Onderdonk_-_Field_of_Bluebonnets_with_Trees.jpg/1920px-Julian_Onderdonk_-_Field_of_Bluebonnets_with_Trees.jpg') center 55%/cover no-repeat;filter:saturate(var(--sat,.08)) brightness(var(--br,.82)) contrast(1.05);transition:filter 1.6s ease,translate .6s ease-out;animation:breeze 40s ease-in-out infinite alternate;will-change:transform}
 @keyframes breeze{from{transform:scale(1.03)}to{transform:scale(1.1) translateX(-1.5%)}}
 .scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,20,12,.35),transparent 30%,transparent 70%,var(--cream) 100%)}
 .scene .credit{position:absolute;right:14px;bottom:84px;z-index:3;font:500 10px/1.3 var(--mono);color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -201,6 +201,21 @@ h1 .num{font:italic 400 18px/1 var(--serif)!important;color:var(--inkdim)}
 .how p{font-family:var(--serif)!important;font-size:17px!important}
 .how div{border-top:1px solid var(--ink)!important}
 @media (max-width:640px){.row{grid-template-columns:26px 1fr auto!important}.row .lbl{display:none}.row .val b{font-size:24px}.card{padding-left:44px}.card::before{left:30px}}
+
+/* ═══════ the notebook sits inside the painting ═══════ */
+body{background:#1f2a22!important}
+.scene{background:transparent!important;overflow:visible!important}
+.scene::after{display:none!important}
+.wrap,.top{position:relative;z-index:2}
+.card,.panel,#sol{background-color:rgba(246,239,221,.72)!important;-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1);border:1px solid rgba(255,250,235,.35)!important;box-shadow:0 30px 60px -30px rgba(10,15,30,.7)!important}
+#sol{background-color:rgba(255,250,240,.8)!important}
+.share{background:rgba(255,255,255,.45)!important;font:italic 400 14px/1.6 var(--serif)!important;white-space:pre-wrap}
+.board{margin-top:-30px!important}
+.how{position:relative;z-index:2;background:rgba(246,239,221,.68);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:26px clamp(20px,3vw,36px);border:1px solid rgba(255,250,235,.3)}
+.how div{border-top-color:rgba(33,27,20,.5)!important}
+footer{position:relative;z-index:2;color:rgba(255,255,255,.8)!important;border-top-color:rgba(255,255,255,.25)!important}
+footer a{color:#fff}
+.scene .credit{position:fixed!important;bottom:12px!important;right:14px;z-index:3}
 </style>
 </head>
 <body>
@@ -211,7 +226,7 @@ h1 .num{font:italic 400 18px/1 var(--serif)!important;color:var(--inkdim)}
 </header>
 
 <section class="scene" aria-label="A little landscape. Today's problem is a seed; every guess grows it.">
-  <div class="field" id="field" aria-hidden="true"></div><canvas id="petals" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none"></canvas><span class="credit">“Field of Bluebonnets with Trees” · Julian Onderdonk, Texas painter (1882–1922)</span>
+  <div class="field" id="field" aria-hidden="true"></div><canvas id="petals" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none"></canvas><span class="credit">“Field of Bluebonnets with Trees” · Julian Onderdonk, Texas painter (1882–1922)</span>
   <div class="bubble" id="bubble">the field is still asleep. make a guess to wake it up.</div>
 </section>
 
@@ -296,7 +311,7 @@ const stats=store.get('pv-pad-stats',{played:0,wins:0,streak:0,max:0,last:null,d
 
 function tier(v){const e=Math.abs(v-prob.ans)/Math.abs(prob.ans);return e<=0.01?'g':e<=0.05?'y':e<=0.25?'o':'x'}
 const LBL={g:'Got it',y:'Very close',o:'Close',x:'Far'};
-const EM={g:'🟩',y:'🟨',o:'🟧',x:'⬜'};
+const EM={g:'[got it]',y:'[very close]',o:'[close]',x:'[far]'};
 const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const show=v=>Math.abs(v)>=1e7||Math.abs(v)<0.001&&v!==0?v.toExponential(2):fmt(v,Math.abs(v)<100?2:0);
 function parse(s){s=s.replace(/,/g,'').trim();if(!s)return NaN;const v=Number(s);return isFinite(v)?v:NaN}
@@ -318,7 +333,7 @@ function render(anim){
   $('pad').hidden=state.done;
   const sol=$('sol');sol.hidden=!state.done;
   if(state.done){$('resTitle').textContent=state.won?'Solved in '+state.g.length+'/6!':'Out of guesses';$('pSol').textContent=prob.sol;$('pStory').textContent=prob.story;$('pLink').href=prob.link||'#';$('pLink').hidden=!prob.link;$('pLinkText').textContent=prob.lt;
-    $('share').textContent='Provolve · A Problem a Day #'+num+(practice?' (practice)':'')+'  '+(state.won?state.g.length:'X')+'/6\n'+state.g.map(g=>{const t=tier(g);return EM[t]+(t==='g'?'':g<prob.ans?'⬆️':'⬇️')}).join('\n')+'\nprovolve.net/problem.html'}
+    $('share').textContent='Provolve · A Problem a Day #'+num+(practice?' (practice)':'')+'  '+(state.won?state.g.length:'X')+'/6\n'+state.g.map(g=>{const t=tier(g);return (state.g.indexOf(g)+1)+'. '+EM[t]+(t==='g'?'':g<prob.ans?' higher':' lower')}).join('\n')+'\nprovolve.net/problem.html'}
   drawZone();paintStats();
   window.__pad={tiers:state.g.map(tier),done:state.done,won:state.won};window.dispatchEvent(new CustomEvent('pad:state',{detail:window.__pad}));
 }
@@ -373,7 +388,7 @@ setInterval(tick,30000);tick();
 
 /* confetti */
 function confetti(){if(reduce)return;const cv=$('confetti');const d=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);
-  const cols=['#2FA84F','#F2C230','#F07F2E','#E2453A','#2C7BC4','#FFFFFF'];const ps=[];for(let i=0;i<140;i++)ps.push({x:innerWidth/2,y:innerHeight*0.4,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,r:Math.random()*6.28,s:4+Math.random()*6,c:cols[i%cols.length]});
+  const cols=['#3f5fd8','#5b7be6','#9fb3f2','#ffffff','#e8d27a','#6f8f5a'];const ps=[];for(let i=0;i<140;i++)ps.push({x:innerWidth/2,y:innerHeight*0.4,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,r:Math.random()*6.28,s:4+Math.random()*6,c:cols[i%cols.length]});
   let f=0;(function run(){c.clearRect(0,0,innerWidth,innerHeight);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.35;p.vx*=0.99;p.r+=0.2;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()});if(++f<150)requestAnimationFrame(run);else c.clearRect(0,0,innerWidth,innerHeight)})()}
 
 window.addEventListener('resize',drawZone);matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>drawZone());new MutationObserver(()=>drawZone()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
