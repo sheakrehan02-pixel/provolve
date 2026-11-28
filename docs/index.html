@@ -48,23 +48,17 @@ a{color:inherit}
 h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84px)}
 .door p{margin:0;max-width:34ch;font-size:clamp(16px,1.5vw,19px);line-height:1.5}
 .go{margin-top:8px;font-weight:500;font-size:15px}
-/* Simplify It: a mess that straightens out */
-.simplify{background:#f7f6f2;color:#121317;font-family:"IBM Plex Sans",sans-serif;overflow:hidden}
-.simplify:hover{border-color:#2A3CEB}
-.simplify .scrib{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.simplify .scrib path{fill:none;stroke:#2A3CEB;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
-.simplify>*:not(svg){position:relative}
-.simplify .kicker{font-family:"DM Mono",monospace;color:#5E616B;text-transform:lowercase;letter-spacing:.04em}
-.simplify h2{font-family:"Bricolage Grotesque","Avenir Next",sans-serif;font-weight:800;font-variation-settings:"wdth" 82,"opsz" 96}
-.simplify h2 .l{display:inline-block;transform:translateY(var(--y,0)) rotate(var(--r,0deg));transition:transform .55s cubic-bezier(.3,1.7,.45,1) var(--d,0s)}
-.simplify:hover h2 .l,.simplify:focus-visible h2 .l{transform:none}
-.simplify h2 .hl{background:linear-gradient(transparent 58%,#E6FB3C 58%,#E6FB3C 92%,transparent 92%)}
-.simplify p{color:#5E616B;font-family:"Source Serif 4",Georgia,serif}
-.simplify .go{font-family:"DM Mono",monospace;font-size:13px;color:#2A3CEB;text-transform:lowercase}
-.simplify .go b{font-weight:500}
-.simplify .go .after{display:none}
-.simplify:hover .go .before{display:none}.simplify:hover .go .after{display:inline}
-
+/* Simplify It: the title is made of math symbols that turn into clean pixels under the cursor */
+.simplify{background:#0d0e13;color:#f2f0ea;border-color:rgba(242,240,234,.14);overflow:hidden;cursor:crosshair}
+.simplify:hover{border-color:#E6FB3C}
+.simplify canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+.simplify>*:not(canvas){position:relative}
+.simplify .kicker{font-family:"DM Mono",monospace;color:#E6FB3C;text-transform:lowercase;letter-spacing:.04em}
+.simplify h2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.simplify p{color:rgba(242,240,234,.65);font-family:"IBM Plex Sans",sans-serif;max-width:32ch}
+.simplify .go{font-family:"DM Mono",monospace;font-size:13px;color:#f2f0ea;text-transform:lowercase}
+.simplify .go b{font-weight:500;color:#E6FB3C}
+@media (max-width:800px){.door.simplify{min-height:330px}}
 /* What if: a peculiar little blob floating in space */
 .whatif{background:radial-gradient(120% 90% at 80% 20%,#1d1442 0%,#0a0718 55%,#05040c 100%);color:#f4ede4;border-color:rgba(244,237,228,.14);overflow:hidden}
 .whatif:hover{border-color:#9b7bff}
@@ -133,12 +127,12 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
     <span>Four separate things. Pick one.</span>
   </header>
   <main class="doors">
-    <a class="door simplify" href="simplify.html">
-      <svg class="scrib" aria-hidden="true"><path id="scribPath"/></svg>
+    <a class="door simplify" href="simplify.html" id="simpCard">
+      <canvas id="simpField" aria-hidden="true"></canvas>
+      <h2>Simplify It</h2>
       <span class="kicker">hard ideas, untangled</span>
-      <h2 aria-label="Simplify It" id="simpTitle">Simplify <span class="hl">It</span></h2>
-      <p>Hard ideas, played until they’re obvious. One topic a week, stripped to first principles and rebuilt as a game.</p>
-      <span class="go"><span class="before">hover to untangle it</span><span class="after">see? simple. go in →</span></span>
+      <p>Hard ideas, turned down until they’re obvious.</p>
+      <span class="go">move over it to simplify · <b>go in →</b></span>
     </a>
     <a class="door whatif" href="what-if.html" id="whatif">
       <span class="stars" aria-hidden="true" id="stars"></span>
@@ -210,28 +204,35 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
   look();
 })();</script>
   <script>(function(){
-  /* Simplify It: jumble the letters, draw a scribble that straightens into a line on hover */
-  var red=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var h=document.getElementById('simpTitle'),k=0;
-  [].slice.call(h.childNodes).forEach(function(n){
-    if(n.nodeType===3){var f=document.createDocumentFragment();n.textContent.split('').forEach(function(c){f.appendChild(mk(c))});h.replaceChild(f,n)}
-    else{var t=n.textContent;n.textContent='';t.split('').forEach(function(c){n.appendChild(mk(c))})}
-  });
-  function mk(c){var e=document.createElement('span');e.setAttribute('aria-hidden','true');if(c===' '){e.textContent=' ';return e}
-    e.className='l';e.textContent=c;var j=k++;e.style.setProperty('--r',(Math.random()*44-22).toFixed(0)+'deg');e.style.setProperty('--y',(Math.random()*.36-.18).toFixed(2)+'em');e.style.setProperty('--d',(j*.025)+'s');return e}
-  var card=document.querySelector('.simplify'),svg=card.querySelector('.scrib'),path=document.getElementById('scribPath'),N=90,mess=[],W,H,u=0,goal=0,t=0;
-  function size(){W=card.clientWidth;H=card.clientHeight;svg.setAttribute('viewBox','0 0 '+W+' '+H);mess=[];
-    var nar=W<520,cx=nar?W*.8:W*.74,cy=nar?H*.17:H*.34,rx=nar?W*.13:Math.min(W*.2,170),ry=nar?H*.11:Math.min(H*.24,110);
-    for(var i=0;i<N;i++){var a=i*.55,b=i*.23;mess.push([cx+Math.sin(a)*rx*(.4+.6*Math.sin(b))+Math.cos(i*1.7)*rx*.25,cy+Math.cos(a*1.3)*ry*(.5+.5*Math.cos(b*.7))+Math.sin(i*2.3)*ry*.2])}}
-  function draw(){t+=.012;u+=(goal-u)*.08;var nar=W<520,x0=nar?W*.62:W*.52,x1=W*.93,y=nar?H*.17:H*.34,pts=[];
-    for(var i=0;i<N;i++){var m=mess[i],wob=(1-u)*3,mx=m[0]+Math.sin(t*2+i)*wob,my=m[1]+Math.cos(t*1.6+i*.7)*wob,lx=x0+(x1-x0)*i/(N-1);pts.push([mx+(lx-mx)*u,my+(y-my)*u])}
-    var d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
-    for(var i=1;i<N-1;i++){var mxp=(pts[i][0]+pts[i+1][0])/2,myp=(pts[i][1]+pts[i+1][1])/2;d+=' Q'+pts[i][0].toFixed(1)+' '+pts[i][1].toFixed(1)+' '+mxp.toFixed(1)+' '+myp.toFixed(1)}
-    if(u>.6){var e=pts[N-1];d+=' L'+e[0].toFixed(1)+' '+e[1].toFixed(1)+' M'+(e[0]-12)+' '+(e[1]-9)+' L'+e[0].toFixed(1)+' '+e[1].toFixed(1)+' L'+(e[0]-12)+' '+(e[1]+9)}
-    path.setAttribute('d',d);if(!red||Math.abs(goal-u)>.01)requestAnimationFrame(draw)}
-  card.addEventListener('pointerenter',function(){goal=1;if(red)u=1,draw()});card.addEventListener('pointerleave',function(){goal=0;if(red)u=0,draw()});
-  card.addEventListener('focus',function(){goal=1});card.addEventListener('blur',function(){goal=0});
-  size();draw();addEventListener('resize',size);
+  /* Simplify It card: same trick as the Simplify page, small */
+  var card=document.getElementById('simpCard'),cv=document.getElementById('simpField'),g=cv.getContext('2d'),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var M='∂∇∑∫ψλΩπθ∞≈√∮ħμνσρφ⊗ΔΓ'.split(''),W,H,cell,cols,rows,mask,it,cx,gl,mx=-1e4,my=-1e4,hov=0,waves=[];
+  function build(){var d=Math.min(2,devicePixelRatio||1);W=card.clientWidth;H=card.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+    cell=W<500?5:7;cols=Math.ceil(W/cell);rows=Math.ceil(H/cell);
+    var o=document.createElement('canvas');o.width=cols;o.height=rows;var c=o.getContext('2d'),f=function(n){return '800 '+n+'px "Bricolage Grotesque","Arial Black",sans-serif'};
+    var fs=rows;c.font=f(fs);while((c.measureText('SIMPLIFY IT').width>cols*.84||fs>rows*.4)&&fs>4){fs--;c.font=f(fs)}
+    c.textBaseline='middle';var x0=Math.round(cols*.08),y=Math.round(rows*.3),w1=c.measureText('SIMPLIFY ').width;
+    mask=new Uint8Array(cols*rows);it=new Uint8Array(cols*rows);
+    function rd(flag){var dd=c.getImageData(0,0,cols,rows).data;for(var i=0;i<cols*rows;i++)if(dd[i*4+3]>110){mask[i]=1;if(flag)it[i]=1}}
+    c.fillText('SIMPLIFY',x0,y);rd(0);c.clearRect(0,0,cols,rows);c.fillText('IT',x0+w1,y);rd(1);
+    cx=new Float32Array(cols*rows).fill(1);gl=new Uint8Array(cols*rows);for(var i=0;i<cols*rows;i++)gl[i]=Math.random()*M.length|0}
+  card.addEventListener('pointermove',function(e){var r=card.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+  card.addEventListener('pointerenter',function(){hov=1});card.addEventListener('pointerleave',function(){hov=0;mx=my=-1e4});
+  function frame(now){g.clearRect(0,0,W,H);var R=110;waves=waves.filter(function(w){return now-w.t<1600});
+    g.textAlign='center';g.textBaseline='middle';g.font='600 '+cell*1.05+'px "DM Mono",monospace';
+    for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){var i=y*cols+x,px=x*cell+cell/2,py=y*cell+cell/2,s=0,d=Math.hypot(px-mx,py-my);
+      if(d<R)s=1-d/R;for(var k=0;k<waves.length;k++){var w=waves[k],dd=Math.abs(Math.hypot(px-w.x,py-w.y)-(now-w.t)*.7);if(dd<50)s=Math.max(s,(1-dd/50)*(1-(now-w.t)/1600))}
+      cx[i]+=((1-s)-cx[i])*.14;var kk=cx[i];
+      if(!mask[i]){if(kk<.5||(x*7+y*13)%6)continue;g.globalAlpha=.12*kk;g.fillStyle='#f2f0ea';g.fillText(M[gl[i]],px,py);continue}
+      var col=it[i]?'#E6FB3C':'#f2f0ea';
+      if(kk>.45){if(Math.random()<.04)gl[i]=Math.random()*M.length|0;g.globalAlpha=.09;g.fillStyle=col;g.fillRect(px-cell/2,py-cell/2,cell,cell);g.globalAlpha=.55+kk*.45;g.fillText(M[gl[i]],px,py)}
+      else{var sz=cell*(.6+(.45-kk)*.9);g.globalAlpha=1;g.fillStyle=col;g.fillRect(px-sz/2,py-sz/2,sz,sz)}}
+    g.globalAlpha=1;if(!red)requestAnimationFrame(frame)}
+  /* no cursor on phones: a wave rolls across every few seconds */
+  setInterval(function(){if(!hov&&!red)waves.push({x:Math.random()*W,y:H*.3,t:performance.now()})},2400);
+  var go=function(){build();requestAnimationFrame(frame)};
+  (document.fonts?document.fonts.load('800 40px "Bricolage Grotesque"').catch(function(){}):Promise.resolve()).then(go);
+  var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(build,150)});
 })();</script>
   <script>(function(){
   /* What if: a wobbly three-eyed blob that watches you */
