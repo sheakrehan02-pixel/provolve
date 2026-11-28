@@ -59,30 +59,18 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
 .simplify .go{font-family:"DM Mono",monospace;font-size:13px;color:#f2f0ea;text-transform:lowercase}
 .simplify .go b{font-weight:500;color:#E6FB3C}
 @media (max-width:800px){.door.simplify{min-height:330px}}
-/* What if: a peculiar little blob floating in space */
-.whatif{background:radial-gradient(120% 90% at 80% 20%,#1d1442 0%,#0a0718 55%,#05040c 100%);color:#f4ede4;border-color:rgba(244,237,228,.14);overflow:hidden}
-.whatif:hover{border-color:#9b7bff}
-.whatif::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(40% 50% at 15% 85%,rgba(255,79,160,.22),transparent 70%),radial-gradient(45% 55% at 70% 30%,rgba(31,181,201,.18),transparent 70%)}
-.whatif .qm{position:absolute;font:800 28px/1 "Syne",sans-serif;color:rgba(156,196,255,.22);pointer-events:none;animation:qrise 9s linear infinite}
-@keyframes qrise{from{transform:translateY(60px) rotate(-10deg);opacity:0}20%{opacity:1}to{transform:translateY(-320px) rotate(20deg);opacity:0}}
-.whatif .shoot{position:absolute;top:18%;left:-20%;width:120px;height:2px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(18deg);animation:shoot 5s ease-in 2s infinite;pointer-events:none}
-@keyframes shoot{0%{translate:0 0;opacity:0}5%{opacity:1}22%{translate:900px 290px;opacity:0}100%{opacity:0;translate:900px 290px}}
-.whatif .stars{position:absolute;inset:0;pointer-events:none}
-.whatif .stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
-@keyframes tw{50%{opacity:.2}}
-.whatif>*:not(.stars):not(.mon):not(.qm):not(.shoot){position:relative;z-index:1}
-.whatif .kicker{color:#c7b6ff;font-family:"DM Mono",monospace;text-transform:lowercase;letter-spacing:.04em}
-.whatif h2{font-family:"Syne","Arial Black",sans-serif;font-weight:800;max-width:60%}
+/* What if: a real Cassini photo of Saturn, backlit by the Sun */
+.whatif{background:#000 url('https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/PIA17218_%E2%80%93_A_Farewell_to_Saturn%2C_Brightened_Version.jpg/1920px-PIA17218_%E2%80%93_A_Farewell_to_Saturn%2C_Brightened_Version.jpg') 62% 50%/cover no-repeat;color:#f4ede4;border-color:rgba(244,237,228,.14);overflow:hidden;transition:background-size 1.2s ease,border-color .3s,transform .2s}
+.whatif:hover{border-color:rgba(255,179,107,.7);background-size:112%}
+.whatif::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.45) 55%,rgba(0,0,0,0) 100%);pointer-events:none}
+.whatif>*{position:relative}
+.whatif .kicker{color:#ffb36b;font-family:"DM Mono",monospace;text-transform:lowercase;letter-spacing:.04em}
+.whatif h2{font-family:"Syne","Arial Black",sans-serif;font-weight:800}
 .whatif h2 span{color:#ffb36b}
-.whatif p{color:rgba(244,237,228,.72);font-family:"IBM Plex Sans",sans-serif;max-width:30ch}
+.whatif p{color:rgba(244,237,228,.8);font-family:"IBM Plex Sans",sans-serif;max-width:30ch}
 .whatif .go{color:#ffb36b;font-family:"DM Mono",monospace;font-size:13px;text-transform:lowercase}
-.mon{position:absolute;right:clamp(-10px,2vw,30px);top:50%;width:clamp(190px,25vw,300px);aspect-ratio:1;margin-top:calc(clamp(190px,25vw,300px) / -2);pointer-events:none;animation:bob 3.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-14px) rotate(3deg)}}
-.mon svg{width:100%;height:100%;overflow:visible}
-.mon .say{position:absolute;left:58%;top:6%;font:500 12px/1.2 "DM Mono",monospace;background:#fff;color:#0a0718;padding:7px 10px;border-radius:14px 14px 14px 2px;opacity:0;transform:scale(.6) rotate(-6deg);transform-origin:0 100%;transition:all .25s cubic-bezier(.3,1.8,.5,1);white-space:nowrap}
-.whatif:hover .mon .say{opacity:1;transform:rotate(6deg)}
-@media (max-width:800px){.mon{width:118px;margin-top:-59px;top:30%;right:-6px}.whatif h2{max-width:62%}.mon .say{display:none}}
-@media (prefers-reduced-motion:reduce){.mon,.whatif .stars i{animation:none}}
+.whatif .credit,.daily .credit{position:absolute!important;right:14px;bottom:10px;font:400 10px/1.2 "DM Mono",monospace;color:rgba(255,255,255,.6);text-transform:none}
+@media (max-width:800px){.whatif{background-position:70% 50%}.whatif::before{background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.3))}}
 .thoughts{background:#ffe9d6;color:#16140f;overflow:hidden;font-family:Archivo,sans-serif}
 .thoughts:hover{border-color:#ff4a12}
 .thoughts>*{position:relative}
@@ -101,44 +89,20 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
 .thoughts:hover .eye i{--p:calc(var(--s) * .56)}
 @media (prefers-reduced-motion:reduce){.thoughts h2 .q{animation:none}}
 @media (max-width:800px){.thoughts .eye:nth-of-type(5){display:none}}
-/* A Problem a Day: a tiny landscape where today's seed sprouts when you come close */
-.daily{background:linear-gradient(180deg,#8fd0f0 0%,#cdebf5 55%,#cdebf5 100%);color:#1d2a1f;font-family:"IBM Plex Sans",sans-serif;overflow:hidden;border-color:transparent}
-.daily:hover{border-color:#2f6e3a}
-.daily>*:not(.land){position:relative;z-index:2}
-.daily .kicker{font-family:"DM Mono",monospace;color:#2f6e3a;text-transform:lowercase;letter-spacing:.04em;background:rgba(255,255,255,.7);align-self:flex-start;padding:6px 10px;border-radius:99px}
-.daily h2{font-family:"Bricolage Grotesque","Avenir Next",sans-serif;font-weight:800;font-variation-settings:"wdth" 82,"opsz" 96;color:#123d20}
-.daily h2 em{font-style:normal;color:#2f8a3e}
-.daily p{color:#1d2a1f;max-width:28ch;font-weight:500}
-.daily .go{font-family:"DM Mono",monospace;font-size:13px;text-transform:lowercase;color:#1d2a1f;background:#fff;align-self:flex-start;padding:9px 13px;border-radius:99px;box-shadow:0 3px 0 #2f6e3a}
-.land{position:absolute;inset:0;pointer-events:none;z-index:1}
-.land svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
-.land .sun{position:absolute;right:12%;top:12%;width:70px;height:70px;border-radius:50%;background:#ffc93c;box-shadow:0 0 0 16px rgba(255,201,60,.25),0 0 0 32px rgba(255,201,60,.12);animation:glow 4s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 0 22px rgba(255,201,60,.25),0 0 0 44px rgba(255,201,60,.1)}}
-.land .cloud{position:absolute;width:90px;height:28px;border-radius:30px;background:#fff;animation:drift 26s linear infinite}
-.land .cloud::before,.land .cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
-.land .cloud::before{width:40px;height:40px;left:14px;top:-20px}.land .cloud::after{width:30px;height:30px;left:46px;top:-14px}
-@keyframes drift{from{transform:translateX(-140px)}to{transform:translateX(900px)}}
-.sprout{position:absolute;right:22%;bottom:30%;width:120px;height:170px;transform-origin:50% 100%;animation:sway 3s ease-in-out infinite}
-@keyframes sway{50%{transform:rotate(3deg)}}
-.sprout .stem{transform-origin:60px 168px;transform:scaleY(.25);transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
-.sprout .lf{transform-box:fill-box;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.8,.5,1)}
-.sprout .lf.l1{transform-origin:100% 100%}.sprout .lf.l2{transform-origin:0 100%}.sprout .lf.l3{transform-origin:100% 100%}.sprout .lf.l4{transform-origin:0 100%}
-.sprout .fl{transform-box:fill-box;transform-origin:50% 50%;transform:scale(0) rotate(-90deg);transition:transform .6s cubic-bezier(.3,1.8,.5,1) .45s}
-.daily:hover .sprout .stem,.daily.grow .sprout .stem{transform:none}
-.daily:hover .sprout .lf,.daily.grow .sprout .lf{transform:scale(1)}
-.daily:hover .lf.l1,.daily.grow .lf.l1{transition-delay:.15s}.daily:hover .lf.l2,.daily.grow .lf.l2{transition-delay:.25s}.daily:hover .lf.l3,.daily.grow .lf.l3{transition-delay:.35s}.daily:hover .lf.l4,.daily.grow .lf.l4{transition-delay:.45s}
-.daily:hover .sprout .fl,.daily.grow .sprout .fl{transform:scale(1) rotate(0)}
-.sign{position:absolute;right:6%;bottom:22%;z-index:1;transform:rotate(4deg)}
-.sign b{display:block;background:#b9844f;color:#fff8e6;font:800 26px/1 "Bricolage Grotesque",sans-serif;padding:10px 14px 8px;border-radius:6px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15),0 3px 0 #7a5634}
-.sign i{display:block;width:8px;height:46px;margin:0 auto;background:#7a5634}
-.bfly{position:absolute;left:30%;top:30%;width:16px;height:12px;z-index:2;opacity:0;transition:opacity .4s .8s;animation:flutter 5s ease-in-out infinite}
-.bfly::before,.bfly::after{content:"";position:absolute;top:0;width:8px;height:12px;border-radius:60% 60% 40% 40%;background:#ff7aa8;animation:wing .18s ease-in-out infinite alternate}
-.bfly::before{left:0;transform-origin:100% 50%}.bfly::after{right:0;transform-origin:0 50%;background:#ff9cc0}
-@keyframes wing{to{transform:scaleX(.25)}}
-@keyframes flutter{25%{translate:60px -20px}50%{translate:120px 10px}75%{translate:40px 30px}}
-.daily:hover .bfly,.daily.grow .bfly{opacity:1}
-@media (max-width:800px){.sprout{right:6%;width:90px;height:128px}.sign{display:none}.land .sun{width:48px;height:48px;right:8%;top:8%}}
-@media (prefers-reduced-motion:reduce){.sprout,.land .sun,.land .cloud,.bfly{animation:none}}
+/* A Problem a Day: a real Texas Hill Country field that wakes up into colour on hover */
+.daily{position:relative;background:#2a3a2a;color:#fff;font-family:"IBM Plex Sans",sans-serif;overflow:hidden;border-color:transparent}
+.daily:hover{border-color:#cfe8b8}
+.daily .ph{position:absolute;inset:0;border-radius:inherit;background:url('https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Field_of_bluebonnets_in_the_Texas_Hill_Country%2C_near_Burnet_LCCN2014633101.tif/lossy-page1-1920px-Field_of_bluebonnets_in_the_Texas_Hill_Country%2C_near_Burnet_LCCN2014633101.tif.jpg') center 62%/cover no-repeat;filter:saturate(.15) brightness(.8);transition:filter 1.2s ease,transform 1.4s ease}
+.daily:hover .ph,.daily.grow .ph{filter:saturate(1.2) brightness(1);transform:scale(1.06)}
+.daily::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;background:linear-gradient(90deg,rgba(10,20,12,.8) 0%,rgba(10,20,12,.35) 60%,rgba(10,20,12,0) 100%);pointer-events:none}
+.daily>*:not(.ph){position:relative;z-index:2}
+.daily .kicker{font-family:"DM Mono",monospace;color:#cfe8b8;text-transform:lowercase;letter-spacing:.04em}
+.daily h2{font-family:"Bricolage Grotesque","Avenir Next",sans-serif;font-weight:800;font-variation-settings:"wdth" 82,"opsz" 96}
+.daily h2 em{font-style:normal;color:#cfe8b8}
+.daily p{color:rgba(255,255,255,.85);max-width:28ch}
+.daily .go{font-family:"DM Mono",monospace;font-size:13px;text-transform:lowercase;color:#cfe8b8}
+.daily .num{position:absolute!important;top:clamp(22px,4vw,40px);right:clamp(22px,4vw,40px);font:500 13px/1 "DM Mono",monospace;background:rgba(255,255,255,.9);color:#1d2a1f;border-radius:999px;padding:6px 11px}
+@media (max-width:800px){.daily::before{background:linear-gradient(0deg,rgba(10,20,12,.85),rgba(10,20,12,.3))}}
 @media (max-width:800px){
   .doors{grid-template-columns:1fr}
   .door{min-height:240px}
@@ -160,26 +124,12 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
       <p>Hard ideas, turned down until they’re obvious.</p>
       <span class="go">move over it to simplify · <b>go in →</b></span>
     </a>
-    <a class="door whatif" href="what-if.html" id="whatif">
-      <span class="stars" aria-hidden="true" id="stars"></span><span class="shoot" aria-hidden="true"></span><span class="qm" aria-hidden="true" style="left:18%;bottom:0;animation-delay:-2s">?</span><span class="qm" aria-hidden="true" style="left:52%;bottom:0;animation-delay:-6s;font-size:20px">?</span><span class="qm" aria-hidden="true" style="left:80%;bottom:0;animation-delay:-4s;font-size:36px">?</span>
-      <span class="mon" aria-hidden="true">
-        <span class="say">wanna go in?</span>
-        <svg viewBox="-120 -130 240 250">
-          <defs><radialGradient id="mg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#c3a8ff"/><stop offset=".6" stop-color="#8a5cff"/><stop offset="1" stop-color="#5a2fd6"/></radialGradient></defs>
-          <g id="ant"><path id="antL" d="M0 0" stroke="#5a2fd6" stroke-width="5" fill="none" stroke-linecap="round"/><circle id="antB" r="10" fill="#ffb36b"/></g>
-          <ellipse cx="-38" cy="96" rx="20" ry="11" fill="#5a2fd6"/><ellipse cx="38" cy="96" rx="20" ry="11" fill="#5a2fd6"/>
-          <path id="blob" fill="url(#mg)" stroke="#2a1470" stroke-width="4"/>
-          <circle cx="-52" cy="40" r="7" fill="#b393ff" opacity=".6"/><circle cx="58" cy="18" r="5" fill="#b393ff" opacity=".6"/><circle cx="40" cy="58" r="9" fill="#b393ff" opacity=".5"/>
-          <g class="me" data-r="30" transform="translate(-26 -14)"><circle r="30" fill="#fff" stroke="#2a1470" stroke-width="4"/><circle class="pp" r="13" fill="#0a0718"/><rect class="lid" x="-34" y="-34" width="68" height="0" fill="#7a4cf0"/></g>
-          <g class="me" data-r="19" transform="translate(34 -30)"><circle r="19" fill="#fff" stroke="#2a1470" stroke-width="4"/><circle class="pp" r="8" fill="#0a0718"/><rect class="lid" x="-22" y="-22" width="44" height="0" fill="#7a4cf0"/></g>
-          <g class="me" data-r="12" transform="translate(30 6)"><circle r="12" fill="#fff" stroke="#2a1470" stroke-width="3.5"/><circle class="pp" r="5" fill="#0a0718"/><rect class="lid" x="-14" y="-14" width="28" height="0" fill="#7a4cf0"/></g>
-          <path id="mouth" fill="#2a1470"/>
-        </svg>
-      </span>
+    <a class="door whatif" href="what-if.html">
       <span class="kicker">it’s weirder than you think</span>
       <h2>What if<span>…</span></h2>
-      <p>Impossible situations, simulated in 3D. Real physics and real history. Look around, walk, and change the variables.</p>
+      <p>Impossible situations, simulated with real physics. Step inside and change the universe.</p>
       <span class="go">go poke the universe →</span>
+      <span class="credit">Saturn, backlit · NASA/JPL-Caltech/SSI (Cassini)</span>
     </a>
     <a class="door thoughts" href="thoughts.html">
       <span class="eye" aria-hidden="true" style="--s:clamp(70px,9vw,118px);--p:calc(var(--s)*.42);top:22px;right:clamp(84px,11vw,150px)"><i></i></span>
@@ -194,30 +144,13 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
       <span class="go">go take a peek →</span>
     </a>
     <a class="door daily" href="problem.html" id="daily">
-      <span class="land" aria-hidden="true">
-        <span class="sun"></span>
-        <span class="cloud" style="top:16%;animation-delay:-6s"></span><span class="cloud" style="top:34%;animation-delay:-17s;transform:scale(.7)"></span>
-        <svg viewBox="0 0 600 400" preserveAspectRatio="none">
-          <path d="M0 250 C120 215 220 270 340 240 S520 210 600 235 L600 400 L0 400Z" fill="#8cc47a"/>
-          <path d="M0 290 C140 260 260 310 380 285 S540 265 600 280 L600 400 L0 400Z" fill="#6aaf5c"/>
-          <path d="M0 330 C160 310 300 345 440 325 S560 315 600 322 L600 400 L0 400Z" fill="#4d9a4f"/>
-        </svg>
-        <span class="sprout"><svg viewBox="0 0 120 170" width="100%" height="100%" style="overflow:visible">
-          <ellipse cx="60" cy="168" rx="34" ry="9" fill="#7a5634"/>
-          <path class="stem" d="M60 168 C58 130 64 100 60 52" stroke="#2f6e3a" stroke-width="7" fill="none" stroke-linecap="round"/>
-          <ellipse class="lf l1" cx="40" cy="130" rx="22" ry="9" fill="#3fae5a" transform="rotate(-25 40 130)"/>
-          <ellipse class="lf l2" cx="81" cy="116" rx="22" ry="9" fill="#f2bd2c"/>
-          <ellipse class="lf l3" cx="42" cy="92" rx="20" ry="8" fill="#3fae5a"/>
-          <ellipse class="lf l4" cx="79" cy="78" rx="18" ry="8" fill="#3fae5a"/>
-          <g class="fl"><g fill="#ff7aa8"><ellipse cx="60" cy="34" rx="9" ry="15"/><ellipse cx="60" cy="70" rx="9" ry="15"/><ellipse cx="42" cy="52" rx="15" ry="9"/><ellipse cx="78" cy="52" rx="15" ry="9"/></g><circle cx="60" cy="52" r="10" fill="#ffc93c"/></g>
-        </svg></span>
-        <span class="sign"><b id="pnum">#1</b><i></i></span>
-        <span class="bfly"></span>
-      </span>
-      <span class="kicker">one a day, grown fresh</span>
+      <span class="ph" aria-hidden="true"></span>
+      <span class="num" id="pnum">#1</span>
+      <span class="kicker">one a day, every day</span>
       <h2>A Problem<br><em>a Day</em></h2>
-      <p>Plant a guess. Every guess grows it. Get it right and it blooms.</p>
-      <span class="go">go grow today’s →</span>
+      <p>One real-world problem. Six guesses. The closer you get, the more the field comes alive.</p>
+      <span class="go">wake today’s field →</span>
+      <span class="credit">Texas Hill Country · Carol M. Highsmith, LOC</span>
     </a>
   </main>
   <script>(function(){var d=new Date(),t=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),n=Math.max(1,t-Date.UTC(2026,9,18)/864e5+1);document.getElementById('pnum').textContent='#'+n})();</script>
@@ -266,28 +199,7 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
   var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(build,150)});
 })();</script>
   <script>(function(){
-  /* What if: a wobbly three-eyed blob that watches you */
-  var red=matchMedia('(prefers-reduced-motion: reduce)').matches,card=document.getElementById('whatif'),svg=card.querySelector('.mon svg');
-  var st=document.getElementById('stars');for(var i=0;i<38;i++){var e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.top=Math.random()*100+'%';e.style.opacity=.3+Math.random()*.7;e.style.animationDelay=(Math.random()*3)+'s';if(Math.random()<.15){e.style.width=e.style.height='3px'}st.appendChild(e)}
-  var blob=document.getElementById('blob'),mouth=document.getElementById('mouth'),antL=document.getElementById('antL'),antB=document.getElementById('antB');
-  var eyes=[].slice.call(card.querySelectorAll('.me')),hover=0,hv=0,mx=0,my=0,has=false,t=0;
-  card.addEventListener('pointerenter',function(){hover=1});card.addEventListener('pointerleave',function(){hover=0});
-  addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY;has=true},{passive:true});
-  function frame(){t+=.03;hv+=(hover-hv)*.12;
-    var d='',N=40;for(var k=0;k<=N;k++){var a=k/N*Math.PI*2,r=82*(1+.06*Math.sin(3*a+t)+.04*Math.sin(5*a-t*1.4)+.03*Math.sin(2*a+t*.7))+hv*6;
-      var x=Math.cos(a)*r*1.05,y=Math.sin(a)*r*.92+8;d+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
-    blob.setAttribute('d',d+'Z');
-    var mw=16+hv*6,mh=4+hv*16,my0=46;mouth.setAttribute('d','M'+(-mw)+' '+my0+' Q0 '+(my0+mh+6)+' '+mw+' '+my0+' Q0 '+(my0+mh*.4)+' '+(-mw)+' '+my0+'Z');
-    var sw=Math.sin(t*1.3)*14+hv*Math.sin(t*6)*10,tx=sw,ty=-118;antL.setAttribute('d','M0 -66 Q'+(sw*.4)+' -96 '+tx+' '+ty);antB.setAttribute('cx',tx);antB.setAttribute('cy',ty);
-    var b=svg.getBoundingClientRect(),sc=b.width/240;
-    eyes.forEach(function(g){var m=g.getAttribute('transform').match(/-?[\d.]+/g),ex=b.left+(+m[0]+120)*sc,ey=b.top+(+m[1]+130)*sc,R=+g.dataset.r,dx=has?mx-ex:Math.cos(t*.5)*50,dy=has?my-ey:Math.sin(t*.4)*30,dd=Math.hypot(dx,dy)||1,k=Math.min(1,dd/120)*R*.45;
-      var p=g.querySelector('.pp');p.setAttribute('cx',(dx/dd*k).toFixed(1));p.setAttribute('cy',(dy/dd*k).toFixed(1));p.setAttribute('r',(R*.43*(1+hv*.25)).toFixed(1))});
-    if(!red)requestAnimationFrame(frame)}
-  function blink(){var g=eyes[Math.random()*eyes.length|0],l=g.querySelector('.lid'),R=+g.dataset.r;l.setAttribute('height',2*R+8);setTimeout(function(){l.setAttribute('height',0)},120);setTimeout(blink,900+Math.random()*2600)}
-  frame();if(!red)setTimeout(blink,1200);
-})();</script>
-  <script>(function(){
-  /* phones can't hover, so the sprout grows when the card scrolls into view */
+  /* phones can't hover, so the field wakes up when the card scrolls into view */
   var d=document.getElementById('daily');if(!matchMedia('(hover: none)').matches||!('IntersectionObserver' in window))return;
   new IntersectionObserver(function(es){es.forEach(function(e){d.classList.toggle('grow',e.isIntersecting)})},{threshold:.6}).observe(d);
 })();</script>
