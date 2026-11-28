@@ -62,10 +62,15 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
 /* What if: a peculiar little blob floating in space */
 .whatif{background:radial-gradient(120% 90% at 80% 20%,#1d1442 0%,#0a0718 55%,#05040c 100%);color:#f4ede4;border-color:rgba(244,237,228,.14);overflow:hidden}
 .whatif:hover{border-color:#9b7bff}
+.whatif::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(40% 50% at 15% 85%,rgba(255,79,160,.22),transparent 70%),radial-gradient(45% 55% at 70% 30%,rgba(31,181,201,.18),transparent 70%)}
+.whatif .qm{position:absolute;font:800 28px/1 "Syne",sans-serif;color:rgba(156,196,255,.22);pointer-events:none;animation:qrise 9s linear infinite}
+@keyframes qrise{from{transform:translateY(60px) rotate(-10deg);opacity:0}20%{opacity:1}to{transform:translateY(-320px) rotate(20deg);opacity:0}}
+.whatif .shoot{position:absolute;top:18%;left:-20%;width:120px;height:2px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(18deg);animation:shoot 5s ease-in 2s infinite;pointer-events:none}
+@keyframes shoot{0%{translate:0 0;opacity:0}5%{opacity:1}22%{translate:900px 290px;opacity:0}100%{opacity:0;translate:900px 290px}}
 .whatif .stars{position:absolute;inset:0;pointer-events:none}
 .whatif .stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
 @keyframes tw{50%{opacity:.2}}
-.whatif>*:not(.stars):not(.mon){position:relative}
+.whatif>*:not(.stars):not(.mon):not(.qm):not(.shoot){position:relative;z-index:1}
 .whatif .kicker{color:#c7b6ff;font-family:"DM Mono",monospace;text-transform:lowercase;letter-spacing:.04em}
 .whatif h2{font-family:"Syne","Arial Black",sans-serif;font-weight:800;max-width:60%}
 .whatif h2 span{color:#ffb36b}
@@ -101,9 +106,9 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
 .daily:hover{border-color:#2f6e3a}
 .daily>*:not(.land){position:relative;z-index:2}
 .daily .kicker{font-family:"DM Mono",monospace;color:#2f6e3a;text-transform:lowercase;letter-spacing:.04em;background:rgba(255,255,255,.7);align-self:flex-start;padding:6px 10px;border-radius:99px}
-.daily h2{font-family:"Bricolage Grotesque","Avenir Next",sans-serif;font-weight:800;font-variation-settings:"wdth" 82,"opsz" 96;color:#fff;text-shadow:0 3px 0 rgba(29,42,31,.25)}
-.daily h2 em{font-style:normal;color:#ffe066}
-.daily p{color:#fff;max-width:28ch;text-shadow:0 1px 2px rgba(29,42,31,.4)}
+.daily h2{font-family:"Bricolage Grotesque","Avenir Next",sans-serif;font-weight:800;font-variation-settings:"wdth" 82,"opsz" 96;color:#123d20}
+.daily h2 em{font-style:normal;color:#2f8a3e}
+.daily p{color:#1d2a1f;max-width:28ch;font-weight:500}
 .daily .go{font-family:"DM Mono",monospace;font-size:13px;text-transform:lowercase;color:#1d2a1f;background:#fff;align-self:flex-start;padding:9px 13px;border-radius:99px;box-shadow:0 3px 0 #2f6e3a}
 .land{position:absolute;inset:0;pointer-events:none;z-index:1}
 .land svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
@@ -156,7 +161,7 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
       <span class="go">move over it to simplify · <b>go in →</b></span>
     </a>
     <a class="door whatif" href="what-if.html" id="whatif">
-      <span class="stars" aria-hidden="true" id="stars"></span>
+      <span class="stars" aria-hidden="true" id="stars"></span><span class="shoot" aria-hidden="true"></span><span class="qm" aria-hidden="true" style="left:18%;bottom:0;animation-delay:-2s">?</span><span class="qm" aria-hidden="true" style="left:52%;bottom:0;animation-delay:-6s;font-size:20px">?</span><span class="qm" aria-hidden="true" style="left:80%;bottom:0;animation-delay:-4s;font-size:36px">?</span>
       <span class="mon" aria-hidden="true">
         <span class="say">wanna go in?</span>
         <svg viewBox="-120 -130 240 250">
