@@ -56,6 +56,14 @@ a.row:hover .go{background:var(--lime);color:#111;border-color:var(--lime)}
 
 footer{max-width:1180px;margin:0 auto;padding:0 24px 70px;font:500 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
 
+/* loader */
+#ld{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:clip-path .9s cubic-bezier(.8,0,.2,1)}
+#ld.out{clip-path:inset(0 0 100% 0)}
+#ld .big{font:800 clamp(90px,18vw,240px)/.8 var(--display);font-variation-settings:"wdth" 75,"opsz" 96;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#ld .big small{font-size:.32em;color:var(--lime);vertical-align:top}
+#ld .eq{font:500 clamp(14px,1.6vw,20px)/1 var(--mono);color:var(--dim);white-space:nowrap;letter-spacing:.08em;min-height:1em}
+#ld .lab{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+#ld .lab b{color:var(--lime);font-weight:500}
 @media (max-width:700px){
   .cue{bottom:56px}
   .row{grid-template-columns:1fr;gap:10px}
@@ -65,6 +73,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 24px 70px;font:500 11px/1.5 var(
 </style>
 </head>
 <body>
+<div id="ld" aria-hidden="true"><span class="lab">complexity</span><div class="big"><span id="ldn">100</span><small>%</small></div><div class="eq" id="ldq"></div><span class="lab" id="ldl">simplifying…</span></div>
 <div class="c tl"><a href="simplify.html">Simplify/It</a><br><span style="opacity:.6">by Rehan</span></div>
 <div class="c tr"><span id="clock">Texas</span><br><a href="index.html">← Provolve</a></div>
 <div class="c bl"><span class="dot"></span><span id="live">writing issue 01</span></div>
@@ -185,9 +194,28 @@ if(matchMedia('(hover: none)').matches&&!reduce)setInterval(()=>waves.push({x:Ma
 (document.fonts?document.fonts.load('800 40px "Bricolage Grotesque"').catch(()=>{}):Promise.resolve()).then(()=>{
   build();
   if(reduce)scrollK=.7;
-  setTimeout(()=>waves.push({x:W/2,y:H/2,t0:performance.now()}),700);   /* one wave on arrival */
   requestAnimationFrame(frame);
+  loader().then(()=>setTimeout(()=>waves.push({x:W/2,y:H/2,t0:performance.now()}),200));   /* one wave on arrival */
 });
+
+/* ═══════ loader: a long messy equation loses a symbol at a time until it reads "simple" ═══════ */
+function loader(){
+  const ld=$('#ld'),n=$('#ldn'),q=$('#ldq'),l=$('#ldl');
+  if(reduce){ld.remove();return Promise.resolve()}
+  let eq='∮∇×E·dA=−∂Φ/∂t+∑ψλ∫e^{iπ}ħΩ⊗∂²μν'.split('');const goal='simple';
+  return new Promise(res=>{
+    const t0=performance.now(),dur=1700;
+    (function step(now){
+      const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,2);
+      n.textContent=Math.round(100*(1-e));
+      const keep=Math.max(0,Math.round(eq.length*(1-e)));
+      if(p<.85){const shown=eq.slice(0,keep).map(c=>Math.random()<.15?'∂∇∑ψλΩ'[Math.random()*6|0]:c).join('');q.textContent=shown}
+      else q.textContent=goal.slice(0,Math.round((p-.85)/.15*goal.length));
+      if(p<1)requestAnimationFrame(step);
+      else{q.textContent=goal;l.innerHTML='<b>done.</b>';setTimeout(()=>{ld.classList.add('out');setTimeout(()=>{ld.remove();res()},900)},350)}
+    })(t0);
+  });
+}
 
 /* ═══════ the paragraph lights up word by word as you scroll ═══════ */
 const ab=$('#about'),KEY=/^(obvious\.?|play|clicks\.|you\.?)$/i;
