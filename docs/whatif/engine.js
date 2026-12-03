@@ -24,6 +24,14 @@ const ASSETS={
   reactor:['8/87','IAEA_02790015_(5613115146).jpg',1328],
   copter:['6/6b','IAEA_02790036_(5613126700).jpg',3536],
   pripyat:['d/d4','Центр_города_Припять_на_фоне_4_энергоблокаа_ЧАЭС.jpg',3852],
+  astronaut:['9/91','Bruce_McCandless_II_during_EVA_in_1984.jpg',3072],
+  aldrin:['9/98','Aldrin_Apollo_11_original.jpg',3912],
+  earth17:['9/97','The_Earth_seen_from_Apollo_17.jpg',3000],
+  m87:['4/4f','Black_hole_-_Messier_87_crop_max_res.jpg',4320],
+  field:['c/c4','Field_Hamois_Belgium_Luc_Viatour.jpg',2000],
+  marsGround:['8/80','Curiosity_Sends_a_Postcard_From_Mount_Sharp’s_Boxwork_Region_(PIA26680).jpg',3840],
+  blackMarble:['a/af','BlackMarble20161km.jpg',43200],
+  pillars:['6/68','Pillars_of_creation_2014_HST_WFC3-UVIS_full-res_denoised.jpg',6780],
   cliffs:['4/44','NASA’s_Webb_Reveals_Cosmic_Cliffs,_Glittering_Landscape_of_Star_Birth.jpg',14575]
 };
 const LOCAL={earthDay:'earth-day',earthNight:'earth-night',moon:'moon'};   // kept on this site, so they always load
@@ -198,10 +206,18 @@ function play(id,step){
     ready(){$('#load').classList.add('done');setTimeout(()=>sim.classList.add('on'),200);},
     get chapter(){return S.ch;}};
   S.ctx=ctx;
+  // first person / third person
+  const vb=$('#views');vb.innerHTML='';vb.hidden=!f.views;S.view=0;
+  ctx.view=0;ctx.setView=i=>{S.view=ctx.view=i;[...vb.children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));};
+  if(f.views)f.views.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.onclick=()=>{ctx.setView(i);if(S.inst&&S.inst.view)S.inst.view(i);compact();};vb.appendChild(b);});
+  ctx.setView(f.defaultView||0);
+  sim.classList.remove('compact');clearTimeout(S.ct);S.ct=setTimeout(compact,4200);
+  $('#chap').classList.toggle('min',localStorage.getItem('wi-min')==='1');$('#fold').textContent=$('#chap').classList.contains('min')?'Show text':'Hide text';
   S.inst=f.start(ctx);
   S.t0=performance.now();S.chT=S.t0;
   showChapter(true);
   if(S.inst.chapter)S.inst.chapter(S.ch,-1);
+  if(S.inst.view)S.inst.view(S.view);
   setTimeout(()=>{if(S.film===f){$('#load').classList.add('done');sim.classList.add('on');}},6000);  // never hang on a slow picture
   ORDER.forEach(o=>{if(o!==id&&Math.abs(ORDER.indexOf(o)-ORDER.indexOf(id))===1)setTimeout(()=>loadFilm(o),2500);});
 }
@@ -224,9 +240,10 @@ function showChapter(first){
   const h=location.hash.replace('#','').split('/')[0];
   if(h===f.id)history.replaceState(null,'','#'+f.id+(S.ch?'/'+S.ch:''));
 }
+function compact(){sim.classList.add('compact');}
 function chapter(i){
   if(!S.film)return;i=clamp(i,0,S.film.chapters.length-1);if(i===S.ch)return;
-  const prev=S.ch;S.ch=i;S.chT=performance.now();showChapter(false);
+  compact();const prev=S.ch;S.ch=i;S.chT=performance.now();showChapter(false);
   if(S.inst&&S.inst.chapter)S.inst.chapter(i,prev);
 }
 function film(d){const i=ORDER.indexOf(S.film?S.film.id:ORDER[0]);location.hash=ORDER[(i+d+ORDER.length)%ORDER.length];}
@@ -245,7 +262,7 @@ canvas.addEventListener('pointerdown',e=>{P.down=true;P.x=e.clientX;P.y=e.client
 canvas.addEventListener('pointermove',e=>{
   if(S.inst&&S.inst.hover)S.inst.hover(e.clientX/innerWidth,e.clientY/innerHeight);
   if(!P.down)return;const dx=e.clientX-P.x,dy=e.clientY-P.y;P.x=e.clientX;P.y=e.clientY;P.moved+=Math.abs(dx)+Math.abs(dy);
-  if(P.moved>5)canvas.classList.add('drag');
+  if(P.moved>5){canvas.classList.add('drag');compact();}
   if(S.inst&&S.inst.drag)S.inst.drag(dx,dy);
 });
 const up=e=>{if(!P.down)return;P.down=false;canvas.classList.remove('drag');
@@ -268,6 +285,7 @@ addEventListener('keydown',e=>{
 });
 $('#prevF').onclick=()=>film(-1);$('#nextF').onclick=()=>film(1);
 $('#back').onclick=e=>{e.preventDefault();location.hash='';};
+$('#fold').onclick=()=>{const c=$('#chap'),m=!c.classList.contains('min');c.classList.toggle('min',m);$('#fold').textContent=m?'Show text':'Hide text';try{localStorage.setItem('wi-min',m?'1':'0');}catch(e){}};
 $('#deeper').onclick=()=>{const m=$('#cm');m.hidden=!m.hidden;$('#deeper').textContent=m.hidden?'Go deeper':'Less';};
 $('#nextc').onclick=e=>{const f=e.currentTarget.dataset.film;if(f)location.hash=f;else chapter(S.ch+1);};
 addEventListener('resize',()=>{applySize();if(S.inst&&S.inst.resize)S.inst.resize(innerWidth,innerHeight);});

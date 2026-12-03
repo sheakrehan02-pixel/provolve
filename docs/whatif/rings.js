@@ -30,6 +30,7 @@ void main(){
  gl_FragColor=vec4(pow(c,vec3(1./2.2)),a);
 }`;
 WI.register({
+  views:['First person','Third person'],defaultView:1,
   id:'rings',q:'What if Earth had rings like Saturn?',t1:'A sky',t2:'with rings',pixel:1,
   hint:'Drag to look around · scroll for the next chapter',
   credit:'Earth: Solar System Scope, from NASA data (CC BY 4.0) · Milky Way: ESO / S. Brunier (CC BY 4.0) · rings scaled from Saturn’s, 1,900 to 8,300 km up',
@@ -78,8 +79,12 @@ WI.register({
     const from={p:new THREE.Vector3(),q:new THREE.Quaternion()},to={p:new THREE.Vector3(),q:new THREE.Quaternion()};
     const sunNow=new THREE.Vector3(-1,.05,.45).normalize(),sunTo=sunNow.clone();
     const m4=new THREE.Matrix4(),tmp=new THREE.Vector3(),up=new THREE.Vector3();
+    let over=null;   // the view the person picked for this chapter
     function pose(i,out){
-      const s=SH[i],sm=innerWidth<760,sun=new THREE.Vector3(...s.sun).normalize();
+      let s=SH[i];const nat=s.k==='ground'?0:1,v=over==null?nat:over;
+      if(v===1&&s.k==='ground')s={k:'space',sun:s.sun};
+      if(v===0&&s.k!=='ground')s={k:'ground',sun:s.sun,lat:40.7,ha:s.k==='space2'?.25:.75,el:.3};
+      const sm=innerWidth<760,sun=new THREE.Vector3(...s.sun).normalize();
       if(s.k==='space'||s.k==='space2'){
         const p=s.k==='space'?new THREE.Vector3(sm?.4:1.2,2.2,7.4):new THREE.Vector3(5.4,1.1,4.8);
         const look=s.k==='space'?new THREE.Vector3(sm?.4:-1.5,sm?0:-.1,0):new THREE.Vector3(sm?.2:-1,0,0);
@@ -102,7 +107,8 @@ WI.register({
     }
     go(0,true);
     return{
-      chapter(i,prev){ch=i;go(i,prev<0);},
+      chapter(i,prev){ch=i;over=null;ctx.setView(SH[i].k==='ground'?0:1);go(i,prev<0);},
+      view(v){over=v;go(ch,false);},
       drag(dx,dy){vy-=dx*.003;vp-=dy*.003;},
       resize(){pose(ch,to);if(tr>=1){cam.position.copy(to.p);cam.quaternion.copy(to.q);}},
       frame(t,dt){
@@ -127,8 +133,8 @@ WI.register({
         RU.uSunL.value.copy(sunNow).transformDirection(new THREE.Matrix4().copy(tilt.matrixWorld).invert());
         K.sun.visible=!onGround;
         K.frame(t);
-        const s=SH[ch];
-        ctx.reads(s.k==='ground'?[['Where you are',s.lat<5?'The equator':s.lat>60?'68° N, the Arctic':'New York, 40.7° N'],['Local time',s.ha>2?'Midnight':s.lat<5?'Morning':'3 PM']]
+        const s=SH[ch],gv=cam.position.length()<1.02;
+        ctx.reads(gv&&s.k==='ground'?[['Where you are',s.lat<5?'The equator':s.lat>60?'68° N, the Arctic':'New York, 40.7° N'],['Local time',s.ha>2?'Midnight':s.lat<5?'Morning':'3 PM']]
           :[['Ring width','6,400 km'],['Ring thickness','about 10 m']]);
       },
       stop(){earth.material=earthMat;groundMat.dispose();K.dispose();}
