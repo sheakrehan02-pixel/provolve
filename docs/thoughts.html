@@ -4,114 +4,159 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rehan’s Thoughts</title>
-<meta name="description" content="Rehan’s Thoughts. A swarm of ideas. The winning one pulls itself together.">
+<meta name="description" content="Rehan’s Thoughts. A glowing brain where every neuron is an idea. The newest one burns at the front.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eeeae0;--ink:#16140f;--dim:#8b8578;--hot:#ff4a12;--mono:"DM Mono",ui-monospace,Menlo,monospace;--sans:Archivo,"Helvetica Neue",Arial,sans-serif}
+:root{--night:#04050a;--glow:#7fb4ff;--paper:#eeeae0;--ink:#16140f;--dim:#8b8578;--hot:#ff4a12;
+  --mono:"DM Mono",ui-monospace,Menlo,monospace;--sans:Archivo,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{background:var(--bg)}
-body{margin:0;color:var(--ink);font-family:var(--sans);background:var(--bg)}
+html,body{margin:0;height:100%;background:var(--night);color:#e9eef8;font-family:var(--sans);overflow:hidden}
 a{color:inherit}
 button{font:inherit;color:inherit}
 ::selection{background:var(--hot);color:#fff}
 :focus-visible{outline:2px solid var(--hot);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+/* the brain */
+.stage{position:fixed;inset:0;overflow:hidden;cursor:grab;touch-action:none;
+  background:radial-gradient(ellipse 55% 60% at 50% 50%,rgba(38,82,190,.22),rgba(10,18,48,.12) 55%,transparent 75%),var(--night)}
+.stage.drag{cursor:grabbing}
+.stage.point{cursor:pointer}
+#brain{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.65))}
+
 /* corners */
-.corner{position:absolute;z-index:20;font:500 11px/1.35 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:18px 20px;mix-blend-mode:multiply}
+.corner{position:fixed;z-index:20;font:500 11px/1.45 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:18px 20px;color:#e9eef8}
 .tl{top:0;left:0}.tr{top:0;right:0;text-align:right}.bl{bottom:0;left:0}.br{bottom:0;right:0;text-align:right}
 .corner a,.corner button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .corner a:hover,.corner button:hover{color:var(--hot)}
-.corner .dim{color:var(--dim)}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--hot);margin-right:6px;vertical-align:0}
+.corner .dim{color:rgba(233,238,248,.45)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--hot);box-shadow:0 0 10px var(--hot);margin-right:6px;vertical-align:0;animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{0%,100%{opacity:1}50%{opacity:.35}}
 
-/* the swarm */
-.hero{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;cursor:crosshair;touch-action:pan-y}
-#swarm{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hint{position:absolute;left:0;right:0;bottom:56px;text-align:center;font:500 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);pointer-events:none;transition:opacity .6s}
-.hint b{color:var(--ink);font-weight:500}
-.waiting{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font:500 12px/1.6 var(--mono);letter-spacing:.06em;text-transform:uppercase;pointer-events:none;background:var(--bg);padding:10px 16px}
+/* labels that ride on the neurons */
+#labels{position:absolute;inset:0;pointer-events:none;z-index:5}
+.lab{all:unset;position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;will-change:transform,opacity;
+  font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,214,196,.9)}
+.lab .in{display:flex;align-items:center;gap:8px;transform:translate(14px,-50%)}
+.lab.flip .in{flex-direction:row-reverse;transform:translate(calc(-100% - 14px),-50%)}
+.lab .ln{width:18px;height:1px;background:currentColor;opacity:.6;transition:width .35s cubic-bezier(.2,.9,.2,1)}
+.lab b{font:900 0/1 var(--sans);letter-spacing:-.02em;text-transform:none;color:#fff;opacity:0;transition:font-size .35s cubic-bezier(.2,.9,.2,1),opacity .25s;text-shadow:0 0 18px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.9)}
+.lab:hover b,.lab.hov b,.lab:focus-visible b{font-size:22px;opacity:1}
+.lab:hover .ln,.lab.hov .ln{width:34px}
+.lab.new{color:var(--hot)}
+.lab.new b{display:block;font-size:clamp(20px,2.3vw,32px);opacity:1;max-width:min(32vw,420px);white-space:normal;line-height:1}
+.lab.new.flip b{text-align:right}
+.lab.new.flip .tag{text-align:right}
+#newest{all:unset;position:fixed;left:14px;right:14px;bottom:96px;z-index:6;cursor:pointer;font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--hot);transition:opacity .5s}
+#newest b{display:block;margin-top:8px;font:900 26px/1 var(--sans);letter-spacing:-.02em;text-transform:none;color:#fff}
+@media (min-width:701px){#newest{display:none}}
+.lab.new .tag{display:block;margin-bottom:6px}
+.lab.new .ln{width:44px}
+.lab.draft{color:#fff}
+.reading .lab.new:not(.act){visibility:hidden}
+.reading .lab.new b{font-size:0;opacity:0}
+.lab.act{color:var(--hot)}
+.lab.act .ln{width:34px}
+.lab.draft b{font-size:clamp(20px,2.3vw,32px);opacity:1}
 
-/* the reading */
-.read{position:relative;z-index:5;background:var(--bg);padding:90px 20px 40px}
-.col{max-width:660px;margin:0 auto}
-.kick{font:500 11px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:26px}
+.hint{position:fixed;left:0;right:0;bottom:22px;text-align:center;z-index:6;font:500 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:rgba(233,238,248,.42);pointer-events:none;transition:opacity .6s}
+.empty{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:6;text-align:center;font:500 11px/1.7 var(--mono);letter-spacing:.06em;text-transform:uppercase;pointer-events:none;color:#e9eef8}
+.empty span{color:rgba(233,238,248,.45)}
+.fallback{position:fixed;inset:0;display:grid;place-items:center;text-align:center;font:500 12px/1.7 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:rgba(233,238,248,.6)}
+
+/* the page you read on, slides over the brain */
+.panel{position:fixed;top:0;right:0;bottom:0;z-index:30;width:min(640px,100vw);background:var(--paper);color:var(--ink);
+  overflow-y:auto;overscroll-behavior:contain;transform:translateX(104%);transition:transform .75s cubic-bezier(.75,0,.2,1);
+  box-shadow:-30px 0 80px rgba(0,0,0,.45)}
+.panel.open{transform:none}
+.panel::before{content:"";position:fixed;top:0;bottom:0;left:0;width:3px;background:var(--hot);box-shadow:0 0 24px var(--hot)}
+.bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:16px 26px;background:var(--paper);font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.bar button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.bar button:hover{color:var(--hot)}
+.bar span{color:var(--dim)}
+.pin{padding:40px 26px 70px}
+.kick{font:500 11px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:24px}
 .kick span:first-child{color:var(--hot)}
-h2.title{margin:0 0 34px;font:900 clamp(40px,7vw,76px)/.95 var(--sans);letter-spacing:-.035em}
-.body{font:400 19px/1.62 var(--sans)}
+h2.title{margin:0 0 32px;font:900 clamp(38px,6vw,64px)/.95 var(--sans);letter-spacing:-.035em}
+.body{font:400 18.5px/1.62 var(--sans)}
 .body p{margin:0 0 1.05em}
 .body em{font-style:italic}
 .body strong{font-weight:500;background:linear-gradient(transparent 62%,rgba(255,74,18,.32) 62%)}
-.body blockquote{margin:1.4em 0;padding-left:22px;border-left:3px solid var(--hot);font:900 clamp(24px,3.4vw,32px)/1.15 var(--sans);letter-spacing:-.02em}
+.body blockquote{margin:1.4em 0;padding-left:22px;border-left:3px solid var(--hot);font:900 clamp(23px,3vw,30px)/1.15 var(--sans);letter-spacing:-.02em}
 .body a{color:var(--hot);text-underline-offset:3px}
 .tools{margin-top:26px;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;display:flex;gap:18px}
 .tools a,.tools button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .tools a:hover,.tools button:hover{color:var(--hot)}
-
-/* everything else in the swarm */
-.others{margin-top:110px}
+.others{margin-top:80px}
 .others h3{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin:0 0 14px;display:flex;justify-content:space-between;gap:10px}
 .others h3 span{color:var(--dim)}
 .idea{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:28px 1fr auto;gap:14px;align-items:baseline;width:100%;padding:14px 0;border-top:1px solid rgba(22,20,15,.16)}
 .idea:last-child{border-bottom:1px solid rgba(22,20,15,.16)}
 .idea i{font:500 11px/1 var(--mono);font-style:normal;color:var(--dim)}
-.idea b{font:900 clamp(20px,2.6vw,26px)/1.1 var(--sans);letter-spacing:-.02em;transition:color .15s,transform .2s}
+.idea b{font:900 clamp(19px,2.4vw,24px)/1.1 var(--sans);letter-spacing:-.02em;transition:color .15s,transform .2s}
 .idea span{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim);white-space:nowrap}
 .idea:hover b,.idea:focus-visible b{color:var(--hot);transform:translateX(6px)}
 .idea.on b{color:var(--hot)}
 .idea.on i::before{content:"● ";color:var(--hot)}
 
-/* write */
-.write{max-width:660px;margin:0 auto}
 .write input,.write textarea{display:block;width:100%;border:0;border-bottom:1px solid var(--ink);background:transparent;color:var(--ink);outline:none;resize:none;padding:8px 0;margin:0 0 28px}
-.write input{font:900 clamp(32px,6vw,60px)/1 var(--sans);letter-spacing:-.03em}
-.write textarea{font:400 19px/1.62 var(--sans);min-height:300px;border:1px solid rgba(22,20,15,.3);padding:14px}
+.write input{font:900 clamp(30px,5vw,52px)/1 var(--sans);letter-spacing:-.03em}
+.write textarea{font:400 18px/1.62 var(--sans);min-height:300px;border:1px solid rgba(22,20,15,.3);padding:14px}
 .write input:focus,.write textarea:focus{border-color:var(--hot)}
 .write label{display:block;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
 .write .row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .write .hint2{font:400 12px/1.5 var(--mono);color:var(--dim)}
-.send{all:unset;cursor:pointer;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:999px}
+.send{all:unset;cursor:pointer;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:14px 18px;border-radius:999px}
 .send:hover{background:var(--hot)}
 .send[disabled]{opacity:.4;pointer-events:none}
 .err{font:400 12px/1.5 var(--mono);color:var(--hot)}
+.foot{margin-top:70px;font:500 11px/1.6 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 
-footer{position:relative;z-index:5;background:var(--bg);padding:90px 20px 90px;text-align:center;font:500 11px/1.6 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-footer a{color:var(--ink)}
-
-@media (max-width:640px){
-  .corner{padding:14px 14px;font-size:10px}
-  .hint{bottom:64px;padding:0 30px}
+@media (max-width:700px){
+  .corner{padding:14px;font-size:10px}
+  .hint{bottom:58px;padding:0 30px}
+  .lab.new b,.lab.new .tag{display:none}
+  .lab.new .in::after{content:"new";font:500 10px/1 var(--mono)}
+  .reading #newest{opacity:0;pointer-events:none}
   .idea{grid-template-columns:22px 1fr}
   .idea span{display:none}
+  .bar{padding:14px 20px}.pin{padding:30px 20px 60px}
 }
+@media (prefers-reduced-motion:reduce){.panel{transition:none}.dot{animation:none}}
 </style>
 </head>
 <body>
-<section class="hero" id="hero">
-<div class="corner tl"><a href="/thoughts" id="name" style="text-decoration:none">Rehan’s Thoughts</a><br><span class="dim" id="sub">A swarm of ideas</span></div>
-<div class="corner tr"><span id="clock"></span><br><a href="/">Provolve</a></div>
+<h1 class="sr" id="h1">Rehan’s Thoughts</h1>
+
+<section class="stage" id="stage" aria-label="A brain made of ideas. Each glowing orange neuron is a thought.">
+  <canvas id="brain" aria-hidden="true"></canvas>
+  <div id="labels"></div>
+</section>
+
+<div class="corner tl"><a href="/thoughts" id="name" style="text-decoration:none">Rehan’s Thoughts</a><br><span class="dim" id="sub">Made in Texas</span></div>
+<div class="corner tr"><span id="clock"></span><br><a href="/">← Provolve</a></div>
 <div class="corner bl" id="status"></div>
 <div class="corner br" id="me"></div>
 
-  <h1 class="sr" id="h1">Rehan’s Thoughts</h1>
-  <canvas id="swarm" aria-hidden="true"></canvas>
-  <div class="waiting" id="waiting" hidden>No idea has won yet.<br><span style="color:var(--dim)">The swarm is waiting.</span></div>
-  <div class="hint" id="hint">Move through it <b>·</b> click to shake it <b>·</b> scroll to read</div>
-</section>
+<div class="hint" id="hint">Drag to turn it · <span class="tap">click</span> a glowing neuron</div>
+<button type="button" id="newest" hidden></button>
+<div class="empty" id="empty" hidden>No thoughts yet.<br><span>The brain is warming up.</span></div>
+<noscript><div class="fallback">This brain needs JavaScript to think.</div></noscript>
 
-<main class="read" id="read" hidden></main>
+<aside class="panel" id="panel" aria-hidden="true" aria-label="Thought">
+  <div class="bar"><button type="button" id="close">← Back to the brain</button><span id="pcount"></span></div>
+  <div class="pin" id="pbody"></div>
+</aside>
 
-<footer>Made by Rehan in Texas.<br>Every thought starts in the swarm. The newest one pulls itself together.<br><br><a href="/">← Provolve</a></footer>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script type="module">
 /* ─────────────────────────────────────────────────────────────────────
-   Firebase settings. Paste the config from:
-   Firebase console → Project settings → Your apps → Web app → Config.
-   See THOUGHTS-SETUP.md in the repo for the full steps.
+   Firebase settings. See THOUGHTS-SETUP.md in the repo for the steps.
    ───────────────────────────────────────────────────────────────────── */
 const firebaseConfig = {
   apiKey: "AIzaSyApwBoBGzbxo9OL92WwKi9EM6d_xrsoKmg",
@@ -123,13 +168,14 @@ const firebaseConfig = {
 const V = "10.12.2";
 const $ = id => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small = matchMedia('(max-width: 700px)').matches;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const days = (a, b) => Math.max(0, Math.round((b - a) / 864e5));
 const ago = d => { const n = days(d, new Date()); return n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; };
 const fmt = d => d.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
 const mins = s => Math.max(1, Math.round(String(s).split(/\s+/).length / 220));
+const pad = n => String(n).padStart(2, '0');
 
-/* ───────── little human bits ───────── */
 const tick = () => $('clock').textContent = 'Texas ' + new Date().toLocaleTimeString('en-US', {timeZone:'America/Chicago', hour:'numeric', minute:'2-digit'});
 tick(); setInterval(tick, 15000);
 
@@ -143,103 +189,443 @@ function scramble(el, text, ms = 900){
   })(t0);
 }
 
-/* ───────── the swarm ───────── */
-const cv = $('swarm'), cx = cv.getContext('2d'), hero = $('hero');
-let W = 0, H = 0, DPR = 1, P = [], mouse = {x: -1e4, y: -1e4}, t = 0, goal = null;
+/* ════════════════════════════════════════════════════════════════════
+   THE BRAIN
+   Built from scratch: a cortex whose folds come from the zero-lines of
+   3D noise, a ribbed cerebellum, a brainstem, and a web of neurons
+   inside with signals running along it. Every thought is a neuron.
+   ════════════════════════════════════════════════════════════════════ */
+const T = window.THREE;
+const stage = $('stage'), canvas = $('brain'), labelsEl = $('labels');
+let W = innerWidth, H = innerHeight;
 
-function size(){
-  DPR = Math.min(2, devicePixelRatio || 1);
-  W = hero.clientWidth; H = hero.clientHeight;
-  cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+/* seeded random so the brain has the same folds every visit */
+let seedN = 20260611;
+const rnd = () => (seedN = (seedN * 16807) % 2147483647) / 2147483647;
+
+/* Perlin noise */
+const PERM = new Uint8Array(512);
+(() => { const p = [...Array(256).keys()]; for (let i = 255; i > 0; i--){ const j = rnd() * (i + 1) | 0; [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) PERM[i] = p[i & 255]; })();
+const fade = t => t * t * t * (t * (t * 6 - 15) + 10), lerp = (a, b, t) => a + t * (b - a);
+const grad = (h, x, y, z) => { h &= 15; const u = h < 8 ? x : y, v = h < 4 ? y : (h === 12 || h === 14) ? x : z; return ((h & 1) ? -u : u) + ((h & 2) ? -v : v); };
+function noise(x, y, z){
+  let X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); x -= X; y -= Y; z -= Z; X &= 255; Y &= 255; Z &= 255;
+  const u = fade(x), v = fade(y), w = fade(z), P = PERM;
+  const A = P[X] + Y, AA = P[A] + Z, AB = P[A + 1] + Z, B = P[X + 1] + Y, BA = P[B] + Z, BB = P[B + 1] + Z;
+  return lerp(lerp(lerp(grad(P[AA], x, y, z), grad(P[BA], x - 1, y, z), u), lerp(grad(P[AB], x, y - 1, z), grad(P[BB], x - 1, y - 1, z), u), v),
+              lerp(lerp(grad(P[AA + 1], x, y, z - 1), grad(P[BA + 1], x - 1, y, z - 1), u), lerp(grad(P[AB + 1], x, y - 1, z - 1), grad(P[BB + 1], x - 1, y - 1, z - 1), u), v), w);
 }
 
-/* Draw the title off-screen, then read back every lit pixel on a grid. Those are the spots the winners fly to. */
-function pointsFor(text){
-  const step = W < 640 ? 4 : 5, maxW = W * (W < 640 ? .86 : .78), maxH = H * .56;
-  const oc = document.createElement('canvas'); oc.width = W; oc.height = H;
-  const o = oc.getContext('2d');
-  const words = String(text).split(/\s+/).filter(Boolean);
-  let fs = Math.min(W < 640 ? 84 : 170, W / 4), lines = [];
-  for (; fs > 18; fs -= 4){
-    o.font = `900 ${fs}px Archivo, "Helvetica Neue", Arial, sans-serif`;
-    lines = []; let cur = '';
-    for (const w of words){
-      const tryL = cur ? cur + ' ' + w : w;
-      if (o.measureText(tryL).width > maxW && cur){ lines.push(cur); cur = w; } else cur = tryL;
-    }
-    lines.push(cur);
-    if (lines.length * fs * .92 <= maxH && lines.every(l => o.measureText(l).width <= maxW)) break;
+/* shape. +z is the front of the head, +y is up. */
+const C0 = [0, .06, .02];                         // cerebrum centre
+function cortexR(x, y, z){                         // radius along a unit direction
+  const a = .70 * (1 - .09 * z), b = y > 0 ? .64 - .06 * z : .44, c = .96;
+  let r = 1 / Math.sqrt((x / a) ** 2 + (y / b) ** 2 + (z / c) ** 2);
+  r += .085 * Math.abs(x) * Math.exp(-(((y + .40) / .26) ** 2 + ((z - .10) / .42) ** 2));   // temporal lobes
+  r *= 1 - .17 * Math.exp(-((x / .055) ** 2)) * Math.max(0, y + .35);                         // the split down the middle
+  if (y < -.1 && z > .25) r *= 1 - .5 * (-y - .1) * (z - .25);                                // tuck under the frontal lobe
+  return r;
+}
+function insideCortex(px, py, pz, k = .985){
+  const dx = px - C0[0], dy = py - C0[1], dz = pz - C0[2], l = Math.hypot(dx, dy, dz) || 1;
+  return l < cortexR(dx / l, dy / l, dz / l) * k;
+}
+function randDir(){ const u = rnd() * 2 - 1, th = rnd() * 6.2832, s = Math.sqrt(1 - u * u); return [s * Math.cos(th), u, s * Math.sin(th)]; }
+const fold = (x, y, z) => {                         // 1 along the folds, 0 between them
+  const k = 4.3, w = noise(x * 2.1 + 7.1, y * 2.1, z * 2.1) * .55;
+  return 1 - Math.abs(noise(x * k + w, y * k - w, z * k + w * .7) * 1.6 + noise(x * 9.5, y * 9.5, z * 9.5) * .18);
+};
+
+function buildBrain(){
+  const q = small ? .55 : 1;
+  const pos = [], col = [], siz = [], bri = [], sed = [];
+  const add = (x, y, z, b, s, tint) => {
+    pos.push(x, y, z); bri.push(b); siz.push(s); sed.push(rnd());
+    const c = tint || [.22 + .55 * b * b, .48 + .42 * b * b, 1];
+    col.push(c[0], c[1], c[2]);
+  };
+  // cortex: dense along the folds, a faint fill between them
+  let n = 0, want = 17000 * q;
+  while (n < want){
+    const [x, y, z] = randDir(), r0 = cortexR(x, y, z);
+    if (Math.abs(x) < .035 && y > -.2) continue;
+    const qx = x * r0, qy = y * r0, qz = z * r0, f = Math.max(0, Math.min(1, fold(qx, qy, qz)));
+    const ridge = f ** 10;
+    if (rnd() > ridge * .95 + .07) continue;
+    const r = r0 * (1 + .05 * (f - .55)) + (rnd() - .5) * .012;
+    add(C0[0] + x * r, C0[1] + y * r, C0[2] + z * r, .2 + .95 * ridge, .011 + .007 * ridge); n++;
   }
-  o.fillStyle = '#000'; o.textAlign = 'center'; o.textBaseline = 'middle';
-  const lh = fs * .92, y0 = H * .47 - (lines.length - 1) * lh / 2;
-  lines.forEach((l, i) => o.fillText(l, W / 2, y0 + i * lh));
-  const data = o.getImageData(0, 0, W, H).data, pts = [];
-  for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (data[(y * W + x) * 4 + 3] > 140) pts.push([x, y]);
-  for (let i = pts.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [pts[i], pts[j]] = [pts[j], pts[i]]; }
-  return pts;
+  // cerebellum: fine parallel ribs at the back
+  const C1 = [0, -.36, -.56], R1 = [.5, .25, .33];
+  n = 0; want = 3800 * q;
+  while (n < want){
+    const [x, y, z] = randDir(), px = C1[0] + x * R1[0], py = C1[1] + y * R1[1], pz = C1[2] + z * R1[2];
+    if (insideCortex(px, py, pz)) continue;
+    const f = 1 - Math.abs(Math.sin(py * 74 + noise(px * 3, py * 3, pz * 3) * 2.2 + Math.abs(px) * 6));
+    const ridge = f ** 7;
+    if (rnd() > ridge * .9 + .06) continue;
+    add(px, py, pz, .15 + .75 * ridge, .009 + .004 * ridge, [.28 + .5 * ridge, .62 + .3 * ridge, 1]); n++;
+  }
+  // brainstem
+  n = 0; want = 1100 * q;
+  while (n < want){
+    const h = rnd(), th = rnd() * 6.2832, rad = .12 - .035 * h;
+    const px = Math.cos(th) * rad * 1.1, py = -.26 - .76 * h, pz = -.2 - .16 * h + Math.sin(th) * rad;
+    if (insideCortex(px, py, pz)) continue;
+    const f = (1 - Math.abs(Math.sin(th * 7))) ** 6;
+    if (rnd() > f * .85 + .1) continue;
+    add(px, py, pz, (.12 + .6 * f) * (1 - h * .6), .009, [.3, .6, 1]); n++;
+  }
+
+  // the neurons inside, and the web between them
+  const nodes = [];
+  for (let i = 0; i < (small ? 380 : 640); i++){
+    let p;
+    if (i % 7 === 6){ const [x, y, z] = randDir(); p = [C1[0] + x * R1[0] * .8, C1[1] + y * R1[1] * .8, C1[2] + z * R1[2] * .8]; }
+    else { const [x, y, z] = randDir(), r = cortexR(x, y, z) * (.5 + .48 * Math.sqrt(rnd())); p = [C0[0] + x * r, C0[1] + y * r, C0[2] + z * r]; }
+    nodes.push(p);
+  }
+  const adj = nodes.map(() => []), seg = [];
+  const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+  nodes.forEach((a, i) => {
+    const near = nodes.map((b, j) => [d2(a, b), j]).filter(e => e[1] !== i && e[0] < .09).sort((u, v) => u[0] - v[0]).slice(0, 3);
+    for (const [, j] of near){ if (adj[i].includes(j)) continue; adj[i].push(j); adj[j].push(i); seg.push(i, j); }
+  });
+  nodes.forEach(p => add(p[0], p[1], p[2], .55 + rnd() * .35, .02 + rnd() * .012, [.55, .78, 1]));
+  return { pos, col, siz, bri, sed, nodes, adj, seg };
 }
 
-function seed(){
-  const n = Math.round(W * H / (W < 640 ? 260 : 330));
-  P = Array.from({length: n}, () => ({x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, tx: null, ty: null, heat: 0, s: .7 + Math.random() * 1.1}));
+const VERT = `
+attribute float size; attribute float bright; attribute float seed; attribute vec3 from; attribute vec3 color;
+uniform float uTime, uPix, uIntro, uDist, uExcite;
+varying vec3 vC; varying float vB;
+void main(){
+  float k = smoothstep(seed * .55, seed * .55 + .45, uIntro);
+  vec3 p = mix(from, position, k);
+  vec4 mv = modelViewMatrix * vec4(p, 1.);
+  float depth = -mv.z;
+  float tw = .78 + .22 * sin(uTime * (1.2 + seed * 2.) + seed * 60.);
+  vB = bright * tw * mix(.28, 1., 1. - smoothstep(uDist - .8, uDist + 1.1, depth)) * (1. + uExcite * .6);
+  vC = color;
+  gl_PointSize = size * uPix / depth;
+  gl_Position = projectionMatrix * mv;
+}`;
+const FRAG = `
+varying vec3 vC; varying float vB;
+void main(){
+  float d = length(gl_PointCoord - .5);
+  if (d > .5) discard;
+  float a = exp(-d * d * 22.) * .75 + exp(-d * d * 120.) * .9;
+  gl_FragColor = vec4(vC * vB * a, 1.);
+}`;
+function pointsMaterial(){
+  return glow(new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false,
+    uniforms: { uTime: {value: 0}, uPix: {value: 1}, uIntro: {value: reduce ? 1 : 0}, uDist: {value: 4}, uExcite: {value: 0} } }));
+}
+/* add light without touching the canvas alpha, so the glow sits on the page's own blue haze */
+function glow(m){
+  m.blending = T.CustomBlending; m.blendEquation = T.AddEquation;
+  m.blendSrc = T.SrcAlphaFactor; m.blendDst = T.OneFactor;
+  m.blendSrcAlpha = T.ZeroFactor; m.blendDstAlpha = T.OneFactor;
+  return m;
+}
+function pointsGeometry(pos, col, siz, bri, sed, from){
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  g.setAttribute('size', new T.Float32BufferAttribute(siz, 1));
+  g.setAttribute('bright', new T.Float32BufferAttribute(bri, 1));
+  g.setAttribute('seed', new T.Float32BufferAttribute(sed, 1));
+  g.setAttribute('from', new T.Float32BufferAttribute(from || pos, 3));
+  return g;
 }
 
-/* Hand the winning title to the swarm. Extra dots join if the title needs more than we have. */
-function form(text, instant){
-  goal = text;
-  P.forEach(p => { p.tx = null; p.delay = 0; });
-  if (!text) return;
-  const pts = pointsFor(text);
-  while (P.length < pts.length + Math.round(W * H / 900)) P.push({x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, tx: null, ty: null, heat: 0, s: .7 + Math.random() * 1.1});
-  const order = [...P].sort(() => Math.random() - .5);
-  pts.forEach((pt, i) => { const p = order[i]; p.tx = pt[0]; p.ty = pt[1]; p.delay = instant || reduce ? 0 : performance.now() + Math.random() * 1100; });
+let renderer, scene, cam, group, dustMat, pulseMat, ideaMat, webLines, ideaLines, B, pulses, pulseGeo, ideaGeo;
+let ideas = [];               // {i (node index), p:[x,y,z], b brightness, el}
+let draft = null;             // live preview while writing
+const N_PULSE = small ? 130 : 240;
+let yaw = -(Math.PI / 2 - .45), pitch = .16, vyaw = 0, vpitch = 0, shiftX = 0, aimYaw = null;
+let introT0 = 0, hovered = -1, excite = 0;
+
+function setupBrain(){
+  renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  scene = new T.Scene();
+  cam = new T.PerspectiveCamera(34, 1, .1, 60);
+  group = new T.Group(); scene.add(group);
+
+  B = buildBrain();
+  const from = B.pos.map((v, k) => { const s = k % 3; return v * (3.2 + (k * 7919 % 97) / 30) + (s === 1 ? 1.5 : 0); });
+  dustMat = pointsMaterial();
+  group.add(new T.Points(pointsGeometry(B.pos, B.col, B.siz, B.bri, B.sed, from), dustMat));
+
+  // the web
+  const lp = [], lc = [];
+  for (let k = 0; k < B.seg.length; k += 2){
+    const a = B.nodes[B.seg[k]], b = B.nodes[B.seg[k + 1]];
+    lp.push(...a, ...b); lc.push(.12, .26, .62, .12, .26, .62);
+  }
+  const lg = new T.BufferGeometry();
+  lg.setAttribute('position', new T.Float32BufferAttribute(lp, 3));
+  lg.setAttribute('color', new T.Float32BufferAttribute(lc, 3));
+  webLines = new T.LineSegments(lg, glow(new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false })));
+  group.add(webLines);
+
+  // signals
+  pulseMat = pointsMaterial(); pulseMat.uniforms.uIntro.value = 1;
+  const z = new Array(N_PULSE * 3).fill(0);
+  pulseGeo = pointsGeometry(z, new Array(N_PULSE * 3).fill(1), new Array(N_PULSE).fill(.05), new Array(N_PULSE).fill(1), Array.from({length: N_PULSE}, rnd), z);
+  pulseGeo.mesh = new T.Points(pulseGeo, pulseMat); pulseGeo.mesh.visible = false; group.add(pulseGeo.mesh);
+  pulses = Array.from({length: N_PULSE}, () => spawn({}));
+
+  // thought neurons
+  ideaMat = pointsMaterial(); ideaMat.uniforms.uIntro.value = 1;
+  ideaLines = new T.LineSegments(new T.BufferGeometry(), glow(new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .55, depthWrite: false })));
+  group.add(ideaLines);
+
+  resize(); addEventListener('resize', resize);
+  bindInput();
+  introT0 = performance.now();
+  requestAnimationFrame(loop);
 }
 
-function shake(x, y){
-  P.forEach(p => {
-    const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1, f = Math.min(26, 5200 / d);
-    p.vx += dx / d * f * (.6 + Math.random() * .8); p.vy += dy / d * f * (.6 + Math.random() * .8);
-    if (p.tx != null) p.delay = performance.now() + 250 + Math.random() * 700;
+function resize(){
+  W = innerWidth; H = innerHeight;
+  renderer.setSize(W, H, false);
+  cam.aspect = W / H;
+  const t = Math.tan(cam.fov * Math.PI / 360), need = small ? 1.02 : 1.32;
+  const dist = Math.max(need / t, need / (t * cam.aspect)) * (W < 700 ? 1.05 : 1.08);
+  cam.position.set(0, 0, dist); cam.updateProjectionMatrix();
+  const pix = H / 2 / t * renderer.getPixelRatio();
+  for (const m of [dustMat, pulseMat, ideaMat]) if (m){ m.uniforms.uPix.value = pix; m.uniforms.uDist.value = dist; }
+}
+
+/* signals: travel node to node; orange ones leave from thoughts */
+function adjOf(i){ return i < B.nodes.length ? B.adj[i].concat(ideaLinks[i] || []) : (ideaLinks[i] || []); }
+let ideaLinks = {};
+function nodePos(i){ return i < B.nodes.length ? B.nodes[i] : ideas[i - B.nodes.length]?.p || B.nodes[0]; }
+function spawn(p, at, hot){
+  const total = B.nodes.length + ideas.length;
+  p.a = at ?? (hot && ideas.length ? B.nodes.length + Math.floor(Math.pow(rnd(), 2.2) * ideas.length) : rnd() * B.nodes.length | 0);
+  if (p.a >= total) p.a = 0;
+  const nb = adjOf(p.a); p.b = nb.length ? nb[rnd() * nb.length | 0] : p.a;
+  p.t = rnd() * (at == null ? 1 : .2); p.v = .5 + rnd() * .9; p.hot = !!hot; p.life = 3 + rnd() * 8;
+  return p;
+}
+function stepPulses(dt){
+  const P = pulseGeo.attributes.position.array, C = pulseGeo.attributes.color.array, S = pulseGeo.attributes.size.array;
+  pulses.forEach((p, k) => {
+    const a = nodePos(p.a), b = nodePos(p.b), len = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) || .1;
+    p.t += p.v * dt / len * .55; p.life -= dt;
+    if (p.t >= 1){
+      if (p.life < 0) spawn(p, undefined, k < N_PULSE * .3 && ideas.length > 0);
+      else { const back = p.a; p.a = p.b; const nb = adjOf(p.a).filter(j => j !== back); const all = nb.length ? nb : adjOf(p.a); p.b = all.length ? all[rnd() * all.length | 0] : p.a; p.t = 0; }
+    }
+    const A = nodePos(p.a), Bq = nodePos(p.b), t = Math.min(1, p.t);
+    P[k * 3] = A[0] + (Bq[0] - A[0]) * t; P[k * 3 + 1] = A[1] + (Bq[1] - A[1]) * t; P[k * 3 + 2] = A[2] + (Bq[2] - A[2]) * t;
+    if (p.hot){ C[k * 3] = 1; C[k * 3 + 1] = .45; C[k * 3 + 2] = .18; } else { C[k * 3] = .7; C[k * 3 + 1] = .88; C[k * 3 + 2] = 1; }
+    S[k] = p.hot ? .06 : .045;
+  });
+  pulseGeo.attributes.position.needsUpdate = pulseGeo.attributes.color.needsUpdate = pulseGeo.attributes.size.needsUpdate = true;
+}
+function burst(idx, n = 26){
+  for (let k = 0; k < n; k++){ const p = pulses[rnd() * N_PULSE | 0]; spawn(p, B.nodes.length + idx, true); p.v = 1 + rnd() * 1.4; }
+  excite = Math.min(1, excite + .5);
+}
+
+/* where thoughts live: the newest sits at the front of the mind, older ones drift back */
+function slots(n){
+  const cand = [];
+  for (let i = 0; i < 700; i++){
+    const y = 1 - (i + .5) / 700 * 2, r = Math.sqrt(1 - y * y), th = i * 2.39996;
+    const d = [Math.cos(th) * r, y, Math.sin(th) * r];
+    if (d[1] < -.18 || Math.abs(d[0]) < .16) continue;
+    const R = cortexR(...d) * 1.015;
+    cand.push([C0[0] + d[0] * R, C0[1] + d[1] * R, C0[2] + d[2] * R]);
+  }
+  const start = [.24, .5, .78];
+  cand.sort((a, b) => Math.hypot(a[0] - start[0], a[1] - start[1], a[2] - start[2]) - Math.hypot(b[0] - start[0], b[1] - start[1], b[2] - start[2]));
+  for (let sep = .34; sep > .05; sep *= .85){
+    const out = [];
+    for (const c of cand){ if (out.every(o => Math.hypot(o[0] - c[0], o[1] - c[1], o[2] - c[2]) >= sep)) out.push(c); if (out.length >= n) return out; }
+  }
+  return cand.slice(0, n);
+}
+
+function placeIdeas(){
+  if (!group) return;
+  const list = thoughts.map((t, k) => ({ t, k }));
+  const sp = slots(list.length + 1);
+  ideas = list.map(({ t, k }) => ({ id: t.id, title: t.title, k, p: sp[k], b: k === 0 ? 1 : Math.max(.45, .85 - k * .05) }));
+  const draftSlot = sp[list.length] || [-.3, .6, .4];
+  draft = draft ? { ...draft, p: thoughts.length ? draftSlot : sp[0] } : null;
+
+  // wire each thought into its nearest neurons
+  ideaLinks = {}; const lp = [], lc = [];
+  const all = draft ? ideas.concat([{ ...draft, k: ideas.length, b: 1, isDraft: true }]) : ideas;
+  all.forEach((d, k) => {
+    const gi = B.nodes.length + k;
+    const near = B.nodes.map((q, j) => [Math.hypot(q[0] - d.p[0], q[1] - d.p[1], q[2] - d.p[2]), j]).sort((a, b) => a[0] - b[0]).slice(0, k === 0 && !d.isDraft ? 12 : 7);
+    ideaLinks[gi] = near.map(e => e[1]);
+    near.forEach(([, j]) => { (ideaLinks[j] = ideaLinks[j] || []).push(gi); lp.push(...d.p, ...B.nodes[j]); const c = d.isDraft ? [.9, .9, 1] : [1 * d.b, .32 * d.b, .1 * d.b]; lc.push(...c, c[0] * .15, c[1] * .15, c[2] * .15); });
+  });
+  ideaLines.geometry.dispose();
+  const lg = new T.BufferGeometry();
+  lg.setAttribute('position', new T.Float32BufferAttribute(lp, 3));
+  lg.setAttribute('color', new T.Float32BufferAttribute(lc, 3));
+  ideaLines.geometry = lg;
+
+  // the glowing thought neurons themselves: halo + hot core
+  const pos = [], col = [], siz = [], bri = [], sed = [];
+  all.forEach(d => {
+    const hot = d.isDraft ? [1, 1, 1] : [1, .36, .1];
+    pos.push(...d.p, ...d.p); col.push(...hot, 1, .9, .8);
+    siz.push(d.k === 0 || d.isDraft ? .42 : .26, d.k === 0 || d.isDraft ? .1 : .07);
+    bri.push(.55 * d.b, 1.2 * d.b); sed.push(rnd(), rnd());
+  });
+  if (ideaGeo){ group.remove(ideaGeo.mesh); ideaGeo.dispose(); }
+  ideaGeo = pointsGeometry(pos, col, siz, bri, sed);
+  ideaGeo.mesh = new T.Points(ideaGeo, ideaMat);
+  group.add(ideaGeo.mesh);
+
+  // labels
+  labelsEl.innerHTML = '';
+  all.forEach((d, k) => {
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'lab' + (d.isDraft ? ' draft' : k === 0 ? ' new' : '');
+    el.innerHTML = d.isDraft
+      ? `<span class="in"><span class="ln"></span><span><span class="tag">Being written</span><b>${esc(d.title || '…')}</b></span></span>`
+      : k === 0
+        ? `<span class="in"><span class="ln"></span><span><span class="tag">● Newest · ${esc(ago(thoughts[0].at))}</span><b>${esc(d.title)}</b></span></span>`
+        : `<span class="in"><span class="ln"></span><span>${pad(thoughts.length - k)}</span><b>${esc(d.title)}</b></span>`;
+    if (!d.isDraft){ el.dataset.pick = d.id; el.setAttribute('aria-label', d.title); }
+    else el.tabIndex = -1;
+    labelsEl.appendChild(el); d.el = el;
+  });
+  if (draft) draft.el = all[all.length - 1].el;
+  for (const p of pulses) if (p.a >= B.nodes.length + all.length || p.b >= B.nodes.length + all.length) spawn(p);
+  ideasAll = all;
+}
+let ideasAll = [];
+
+/* input: drag to turn, hover to wake a thought, click to read */
+const ptr = { x: -1e4, y: -1e4, down: false, sx: 0, sy: 0, lx: 0, ly: 0, moved: 0, id: null };
+function bindInput(){
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('.lab')) return;
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.down = true; ptr.sx = ptr.lx = e.clientX; ptr.sy = ptr.ly = e.clientY; ptr.moved = 0; ptr.id = e.pointerId;
+    stage.setPointerCapture(e.pointerId); aimYaw = null;
+  });
+  stage.addEventListener('pointermove', e => {
+    ptr.x = e.clientX; ptr.y = e.clientY;
+    if (!ptr.down) return;
+    const dx = e.clientX - ptr.lx, dy = e.clientY - ptr.ly; ptr.lx = e.clientX; ptr.ly = e.clientY;
+    ptr.moved += Math.abs(dx) + Math.abs(dy);
+    if (ptr.moved > 6) stage.classList.add('drag');
+    vyaw = dx * .006; vpitch = dy * .004;
+    yaw += vyaw; pitch = Math.max(-.7, Math.min(.8, pitch + vpitch));
+  });
+  const up = e => {
+    if (!ptr.down) return; ptr.down = false; stage.classList.remove('drag');
+    if (ptr.moved < 7){ const k = pickAt(e.clientX, e.clientY); if (k >= 0) go(ideasAll[k].id); }
+    if (e.pointerType !== 'mouse'){ ptr.x = ptr.y = -1e4; }
+  };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  stage.addEventListener('pointerleave', () => { if (!ptr.down){ ptr.x = ptr.y = -1e4; } });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('panel').classList.contains('open')) close();
+    if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === 'ArrowLeft') vyaw = -.05; if (e.key === 'ArrowRight') vyaw = .05;
   });
 }
 
-function frame(now){
-  t += .004;
-  cx.clearRect(0, 0, W, H);
-  const R = W < 640 ? 70 : 110, R2 = R * R;
-  for (const p of P){
-    const pulled = p.tx != null && now >= p.delay;
-    if (pulled){
-      p.vx += (p.tx - p.x) * .045; p.vy += (p.ty - p.y) * .045;
-      p.vx *= .8; p.vy *= .8;
-      p.heat += (1 - p.heat) * .06;
-    } else {
-      const a = Math.sin(p.x * .0042 + t * 3) * 2.1 + Math.cos(p.y * .0047 - t * 2) * 2.1;   // a lazy current the loose ideas drift in
-      p.vx += Math.cos(a) * .045; p.vy += Math.sin(a) * .045;
-      p.vx *= .965; p.vy *= .965;
-      p.heat += (0 - p.heat) * .04;
-    }
-    const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
-    if (d2 < R2){ const d = Math.sqrt(d2) || 1, f = (1 - d / R) * 3.2; p.vx += dx / d * f; p.vy += dy / d * f; }
-    p.x += p.vx; p.y += p.vy;
-    if (!pulled){ if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10; if (p.y < -10) p.y = H + 10; else if (p.y > H + 10) p.y = -10; }
-  }
-  // loose ideas: ink, faint
-  cx.fillStyle = 'rgba(22,20,15,.34)';
-  for (const p of P) if (p.heat < .5){ const s = p.s * 1.6; cx.fillRect(p.x, p.y, s, s); }
-  // the winner: hot
-  cx.fillStyle = '#ff4a12';
-  for (const p of P) if (p.heat >= .5){ const s = 1.3 + p.heat * 1.9; cx.fillRect(p.x - s / 2, p.y - s / 2, s, s); }
-  requestAnimationFrame(frame);
+const v3 = () => new T.Vector3();
+const tmp = v3(), tmpN = v3(), camDir = v3();
+function project(p){
+  tmp.set(p[0], p[1], p[2]).applyMatrix4(group.matrixWorld);
+  tmpN.set(p[0] - C0[0], p[1] - C0[1], p[2] - C0[2]).normalize().transformDirection(group.matrixWorld);
+  camDir.copy(cam.position).sub(tmp).normalize();
+  const facing = tmpN.dot(camDir);
+  tmp.project(cam);
+  return { x: (tmp.x * .5 + .5) * W, y: (-tmp.y * .5 + .5) * H, facing };
 }
 
-hero.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
-hero.addEventListener('pointerleave', () => { mouse.x = mouse.y = -1e4; });
-hero.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); shake(e.clientX - r.left, e.clientY - r.top); });
-let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { const g = goal; size(); seed(); form(g, true); }, 150); });
+function pickAt(x, y){
+  let best = -1, bestD = small ? 44 : 32;
+  ideasAll.forEach((d, k) => { if (d.isDraft) return; const s = project(d.p); if (s.facing < -.05) return; const dd = Math.hypot(s.x - x, s.y - y); if (dd < bestD){ bestD = dd; best = k; } });
+  return best;
+}
 
-/* ───────── content ───────── */
-let thoughts = [], current = 0, isOwner = false, signedIn = null, fb = null;
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const intro = reduce ? 1 : Math.min(1, (now - introT0) / 2600), ie = 1 - Math.pow(1 - intro, 3);
+  dustMat.uniforms.uIntro.value = ie;
+  webLines.material.opacity = Math.max(0, (ie - .55) / .45) * .42;
+  ideaLines.material.opacity = Math.max(0, (ie - .7) / .3) * .6;
+  for (const m of [dustMat, pulseMat, ideaMat]) m.uniforms.uTime.value = now / 1000;
+  ideaMat.uniforms.uIntro.value = Math.max(0, (ie - .6) / .4);
+  pulseGeo.mesh.visible = ie > .7;
+
+  // motion
+  if (!ptr.down){
+    if (aimYaw != null){
+      let d = aimYaw - yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      yaw += d * Math.min(1, dt * 3.2); pitch += (.12 - pitch) * Math.min(1, dt * 3);
+      if (Math.abs(d) < .002) aimYaw = null;
+    } else {
+      vyaw *= .94; vpitch *= .9;
+      yaw += vyaw + (reduce || panelOpen ? 0 : dt * .07);
+      pitch += (.16 - pitch) * dt * .4;
+    }
+  }
+  const panelW = panelOpen && W > 900 ? Math.min(640, W) : 0;
+  const t = Math.tan(cam.fov * Math.PI / 360), upp = 2 * cam.position.z * t / H;
+  shiftX += (-(panelW / 2) * upp - shiftX) * Math.min(1, dt * 4);
+  group.position.x = shiftX;
+  group.rotation.set(pitch, yaw, 0, 'XYZ');
+  group.updateMatrixWorld();
+
+  excite *= Math.pow(.25, dt);
+  dustMat.uniforms.uExcite.value = excite * .5;
+  if (intro > .65) stepPulses(dt);
+
+  // labels + hover
+  let best = -1, bestD = small ? 40 : 30;
+  const mid = project(C0).x;
+  ideasAll.forEach((d, k) => {
+    const s = project(d.p);
+    const vis = Math.max(0, Math.min(1, (s.facing + .12) * 3.2)) * Math.max(0, (ie - .75) / .25);
+    const big = d.isDraft || (k === 0);
+    d.el.style.transform = `translate3d(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px,0)`;
+    d.el.style.opacity = (big ? vis : vis * (k === hovered ? 1 : .8)).toFixed(3);
+    const under = panelW && s.x > W - panelW - 20;
+    if (under) d.el.style.opacity = 0;
+    d.el.style.pointerEvents = vis > .4 && !under ? 'auto' : 'none';
+    d.el.classList.toggle('act', !d.isDraft && d.id === activeId);
+    d.el.classList.toggle('flip', small ? s.x > W * .55 : s.x < mid);   // text points away from the brain
+    if (k === 0 && !d.isDraft && !small){ const b = d.el.querySelector('b'); if (b) b.style.maxWidth = Math.max(160, Math.min(W * .32, 420, (s.x < mid ? s.x : W - s.x) - 80)) + 'px'; }
+    if (vis > .4 && !d.isDraft){ const dd = Math.hypot(s.x - ptr.x, s.y - ptr.y); if (dd < bestD){ bestD = dd; best = k; } }
+  });
+  if (best !== hovered){
+    if (hovered >= 0 && ideasAll[hovered]) ideasAll[hovered].el.classList.remove('hov');
+    hovered = best;
+    if (best >= 0){ ideasAll[best].el.classList.add('hov'); burst(best, 10); }
+  }
+  stage.classList.toggle('point', hovered >= 0 && !ptr.down);
+
+  // a stray thought now and then
+  if (!reduce && ideas.length && rnd() < dt * .5) burst(Math.floor(Math.pow(rnd(), 2) * ideas.length), 8);
+
+  renderer.render(scene, cam);
+  requestAnimationFrame(loop);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   CONTENT
+   ════════════════════════════════════════════════════════════════════ */
+let activeId = null;
+let thoughts = [], isOwner = false, signedIn = null, fb = null, panelOpen = false;
 
 function render(src){
   return String(src || '').trim().split(/\n\s*\n/).map(block => {
@@ -255,61 +641,107 @@ function render(src){
 
 function status(){
   $('status').innerHTML = thoughts.length
-    ? `<span class="dot"></span>${current === 0 ? 'Winning idea' : 'Old winner'} · won ${ago(thoughts[current].at)}<br><span class="dim">${thoughts.length} idea${thoughts.length === 1 ? '' : 's'} in the swarm</span>`
-    : `No winner yet<br><span class="dim">0 ideas in the swarm</span>`;
+    ? `<span class="dot"></span>${thoughts.length} thought${thoughts.length === 1 ? '' : 's'} firing<br><button type="button" id="all">See them all</button>`
+    : `<span class="dim">0 thoughts yet</span>`;
+  const a = $('all'); if (a) a.onclick = () => go('all');
+  $('empty').hidden = !!thoughts.length || panelOpen;
+  $('hint').hidden = !thoughts.length;
+  const nw = $('newest');
+  nw.hidden = !thoughts.length;
+  if (thoughts.length){ nw.dataset.pick = thoughts[0].id; nw.innerHTML = `● Newest · ${esc(ago(thoughts[0].at))}<b>${esc(thoughts[0].title)}</b>`; }
 }
 
-function show(){
-  const read = $('read');
+function openPanel(html, count){
+  const p = $('panel');
+  $('pbody').innerHTML = html; $('pcount').textContent = count || '';
+  p.scrollTop = 0;
+  document.body.classList.add('reading');
+  if (!panelOpen){ panelOpen = true; p.classList.add('open'); p.setAttribute('aria-hidden', 'false'); }
+  $('hint').style.opacity = 0; status();
+}
+function closePanel(){
+  panelOpen = false; const p = $('panel');
+  p.classList.remove('open'); p.setAttribute('aria-hidden', 'true');
+  activeId = null; document.body.classList.remove('reading');
+  $('hint').style.opacity = 1; document.title = 'Rehan’s Thoughts'; status();
+  if (draft){ draft = null; placeIdeas(); }
+}
+function go(id){
+  if (id) history.pushState(null, '', '#' + id); else history.pushState(null, '', location.pathname);
+  route();
+}
+function close(){ go(null); }
+
+function aimAt(k){
+  const d = ideasAll[k]; if (!d) return;
+  aimYaw = Math.atan2(-(d.p[0] - C0[0]), d.p[2] - C0[2]) + (W > 900 ? .35 : 0);
+  burst(k, 30);
+}
+
+function listHTML(activeIdx){
+  return `<div class="others"><h3>Everything in the brain <span>newest first</span></h3>
+    ${thoughts.map((x, k) => `<button class="idea${k === activeIdx ? ' on' : ''}" type="button" data-pick="${esc(x.id)}"><i>${pad(thoughts.length - k)}</i><b>${esc(x.title)}</b><span>${k === 0 ? 'newest' : fmt(x.at)}</span></button>`).join('')}
+  </div>`;
+}
+
+function route(){
   const id = decodeURIComponent(location.hash.slice(1));
+  if (!id){ if (panelOpen) closePanel(); return; }
+  if ((id === 'write' || id.startsWith('edit/')) && !isOwner) return;   // wait for sign-in
   if (id === 'write' && isOwner) return writer();
   if (id.startsWith('edit/') && isOwner){ const t = thoughts.find(x => x.id === id.slice(5)); if (t) return writer(t); }
-  if (!thoughts.length){
-    read.hidden = true; $('waiting').hidden = false; $('hint').innerHTML = 'Move through it <b>·</b> click to shake it';
-    form(null); status(); return;
+  if (draft){ draft = null; placeIdeas(); }
+  if (id === 'all'){
+    if (!thoughts.length) return close();
+    openPanel(`<div class="kick"><span>● Rehan’s Thoughts</span><span>Made in Texas</span></div>
+      <h2 class="title">Every thought in here.</h2>${listHTML(-1).replace('class="others"', 'class="others" style="margin-top:0"')}
+      <p class="foot">Made by Rehan in Texas.</p>`, `${thoughts.length} thought${thoughts.length === 1 ? '' : 's'}`);
+    return;
   }
-  $('waiting').hidden = true; $('hint').innerHTML = 'Move through it <b>·</b> click to shake it <b>·</b> scroll to read';
-  const i = Math.max(0, thoughts.findIndex(t => t.id === id));
-  current = i;
-  const th = thoughts[i], beat = thoughts[i - 1];
-  form(th.title);
-  $('h1').textContent = th.title;
-  document.title = (i ? th.title + ' · ' : '') + 'Rehan’s Thoughts';
-  read.hidden = false;
-  read.innerHTML = `<div class="col">
-      <div class="kick"><span>${i === 0 ? '● The winning idea' : `Old winner · held it ${days(th.at, beat.at) || 1}d`}</span><span>${fmt(th.at)}</span><span>${mins(th.body)} min read</span></div>
+  const i = thoughts.findIndex(t => t.id === id);
+  if (i < 0) return close();
+  const th = thoughts[i];
+  activeId = th.id; aimAt(i);
+  document.title = th.title + ' · Rehan’s Thoughts';
+  const newer = thoughts[i - 1], older = thoughts[i + 1];
+  openPanel(`<article>
+      <div class="kick"><span>● ${i === 0 ? 'Newest thought' : 'Thought ' + pad(thoughts.length - i)}</span><span>${fmt(th.at)}</span><span>${mins(th.body)} min read</span></div>
       <h2 class="title">${esc(th.title)}</h2>
       <div class="body">${render(th.body)}</div>
       ${isOwner ? `<div class="tools"><a href="#edit/${esc(th.id)}">Edit</a><button type="button" data-del="${esc(th.id)}">Delete</button></div>` : ''}
-      ${thoughts.length > 1 ? `<div class="others"><h3>Everything in the swarm <span>pick one, it’ll pull itself together</span></h3>
-        ${thoughts.map((x, k) => `<button class="idea${k === i ? ' on' : ''}" type="button" data-pick="${esc(x.id)}"><i>${String(thoughts.length - k).padStart(2, '0')}</i><b>${esc(x.title)}</b><span>${k === 0 ? 'winning now' : fmt(x.at)}</span></button>`).join('')}
-      </div>` : ''}
-    </div>`;
-  status();
+      ${thoughts.length > 1 ? `<div class="tools" style="margin-top:46px">${newer ? `<button type="button" data-pick="${esc(newer.id)}">← Newer</button>` : ''}${older ? `<button type="button" data-pick="${esc(older.id)}">Older →</button>` : ''}</div>` : ''}
+      ${thoughts.length > 1 ? listHTML(i) : ''}
+      <p class="foot">Made by Rehan in Texas.</p>
+    </article>`, `${pad(thoughts.length - i)} / ${pad(thoughts.length)}`);
 }
 
 function writer(t){
-  form(t ? t.title : null);
-  const read = $('read'); read.hidden = false; $('waiting').hidden = true;
-  read.innerHTML = `<form class="write" id="write">
-      <div class="kick"><span>● ${t ? 'Editing' : 'New idea. Publishing makes it the winner.'}</span></div>
+  draft = { title: t ? t.title : '' };
+  if (t){ draft = null; const k = thoughts.indexOf(t); if (k >= 0) aimAt(k); }
+  placeIdeas();
+  if (draft) { const k = ideasAll.length - 1; aimAt(k); }
+  openPanel(`<form class="write" id="write">
+      <div class="kick"><span>● ${t ? 'Editing a thought' : 'A new thought. It becomes the newest neuron.'}</span></div>
       <label for="wt">Title</label>
       <input id="wt" name="title" maxlength="140" required value="${esc(t?.title)}" autocomplete="off" placeholder="The idea">
       <label for="wb">The thought</label>
       <textarea id="wb" name="body" required>${esc(t?.body)}</textarea>
       <div class="row">
-        <button class="send" type="submit">${t ? 'Save' : 'Release it into the swarm'}</button>
-        <a href="#" class="hint2">cancel</a>
-        <span class="hint2">blank line = new paragraph · *italic* · **highlight** · [link](url) · &gt; big pull quote</span>
+        <button class="send" type="submit">${t ? 'Save' : 'Fire it'}</button>
+        <a href="#" class="hint2" id="cancel">cancel</a>
       </div>
+      <p class="hint2">blank line = new paragraph · *italic* · **highlight** · [link](url) · &gt; big pull quote</p>
       <p class="err" id="werr"></p>
-    </form>`;
+    </form>`, t ? 'Editing' : 'Writing');
   const ta = $('wb'), ti = $('wt');
   const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.max(300, ta.scrollHeight + 6) + 'px'; };
   ta.addEventListener('input', grow); grow();
-  let ft; ti.addEventListener('input', () => { clearTimeout(ft); ft = setTimeout(() => form(ti.value.trim() || null), 350); });  // the swarm spells it as you type
-  read.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'});
-  ti.focus({preventScroll: true});
+  $('cancel').onclick = e => { e.preventDefault(); close(); };
+  ti.addEventListener('input', () => {        // the new neuron shows its name as you type
+    if (!draft || !draft.el) return;
+    draft.title = ti.value; draft.el.querySelector('b').textContent = ti.value.trim() || '…';
+  });
+  ti.focus({ preventScroll: true });
   $('write').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target, btn = f.querySelector('.send'), err = $('werr');
@@ -318,33 +750,29 @@ function writer(t){
     btn.disabled = true; err.textContent = '';
     try {
       const { addDoc, updateDoc, doc, collection, serverTimestamp } = fb.fs;
+      let id = t?.id;
       if (t) await updateDoc(doc(fb.db, 'thoughts', t.id), { title, body, updatedAt: serverTimestamp() });
-      else await addDoc(collection(fb.db, 'thoughts'), { title, body, createdAt: serverTimestamp() });
-      await load();
-      history.replaceState(null, '', location.pathname);
-      scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'});
-      show(); shake(W / 2, H / 2);
+      else id = (await addDoc(collection(fb.db, 'thoughts'), { title, body, createdAt: serverTimestamp() })).id;
+      draft = null;
+      await load(); placeIdeas();
+      history.replaceState(null, '', '#' + id); route();
+      const k = thoughts.findIndex(x => x.id === id); if (k >= 0) burst(k, 60);
     } catch (x) { btn.disabled = false; err.textContent = 'Couldn’t save: ' + (x.code || x.message); }
   });
 }
 
 document.addEventListener('click', async e => {
   const pick = e.target.closest('[data-pick]');
-  if (pick){
-    const id = pick.dataset.pick, k = thoughts.findIndex(x => x.id === id);
-    history.replaceState(null, '', k === 0 ? location.pathname : '#' + id);
-    scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'});
-    shake(W / 2, H / 2); show();
-    return;
-  }
+  if (pick){ e.preventDefault(); go(pick.dataset.pick); return; }
   const del = e.target.closest('[data-del]');
   if (!del || !isOwner) return;
   const th = thoughts.find(x => x.id === del.dataset.del);
   if (!th || !confirm(`Delete “${th.title}”? This can’t be undone.`)) return;
-  try { await fb.fs.deleteDoc(fb.fs.doc(fb.db, 'thoughts', th.id)); await load(); history.replaceState(null, '', location.pathname); show(); }
+  try { await fb.fs.deleteDoc(fb.fs.doc(fb.db, 'thoughts', th.id)); await load(); placeIdeas(); close(); }
   catch (x) { alert('Couldn’t delete: ' + (x.code || x.message)); }
 });
-addEventListener('hashchange', show);
+$('close').onclick = close;
+addEventListener('popstate', route);
 
 /* ───────── data + sign-in ───────── */
 let authClick = () => alert('Sign-in isn’t set up yet. See THOUGHTS-SETUP.md in the repo.');
@@ -359,41 +787,41 @@ function paintMe(){
   const me = $('me');
   if (!signedIn){ me.innerHTML = `<button type="button" id="si">Sign in</button>`; $('si').onclick = () => authClick(); return; }
   me.innerHTML = isOwner
-    ? `<span class="dot"></span>Rehan<br><a href="#write">New idea</a> · <button type="button" id="so">Sign out</button>`
+    ? `<span class="dot"></span>Rehan<br><a href="#write">New thought</a> · <button type="button" id="so">Sign out</button>`
     : `Not the owner<br><button type="button" id="so">Sign out</button>`;
   $('so').onclick = () => fb.signOut(fb.auth);
 }
 
 async function start(){
-  size(); seed(); requestAnimationFrame(frame);
   scramble($('name'), 'Rehan’s Thoughts', 1100);
-  setTimeout(() => scramble($('sub'), 'A swarm of ideas', 900), 300);
   paintMe(); status();
-  const fontsReady = document.fonts ? document.fonts.load('900 80px Archivo').catch(() => {}) : Promise.resolve();
+  if (T){ try { setupBrain(); } catch (x) { console.error(x); } }
+  if (!T || !renderer) $('hint').textContent = 'Use “See them all” to read';
 
-  if (!firebaseConfig.projectId){ await fontsReady; setTimeout(show, reduce ? 0 : 700); return; }
-
-  const app = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-  const auth = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
-  const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
-  const a = app.initializeApp(firebaseConfig);
-  fb = { fs, db: fs.getFirestore(a), auth: auth.getAuth(a), signOut: auth.signOut };
-  authClick = () => auth.signInWithPopup(fb.auth, new auth.GoogleAuthProvider())
-    .catch(x => x.code !== 'auth/popup-closed-by-user' && alert('Sign-in failed: ' + x.code));
-
-  try { await load(); } catch (x) { console.error(x); }
-  await fontsReady; show();
-
-  auth.onAuthStateChanged(fb.auth, async user => {
-    signedIn = user; isOwner = false;
-    if (user){
-      // Only owner accounts may read owner/check (see firestore.rules),
-      // so the owner emails never appear in this public page.
-      try { await fs.getDoc(fs.doc(fb.db, 'owner', 'check')); isOwner = true; } catch { isOwner = false; }
-    }
-    paintMe(); show();
-  });
+  if (!firebaseConfig.projectId){ thoughts = window.__demoThoughts || []; placeIdeas(); status(); route(); return; }
+  try {
+    const app = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+    const auth = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+    const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+    const a = app.initializeApp(firebaseConfig);
+    fb = { fs, db: fs.getFirestore(a), auth: auth.getAuth(a), signOut: auth.signOut };
+    authClick = () => auth.signInWithPopup(fb.auth, new auth.GoogleAuthProvider())
+      .catch(x => x.code !== 'auth/popup-closed-by-user' && alert('Sign-in failed: ' + x.code));
+    try { await load(); } catch (x) { console.error(x); }
+    placeIdeas(); status(); route();
+    auth.onAuthStateChanged(fb.auth, async user => {
+      signedIn = user; isOwner = false;
+      if (user){
+        // Only owner accounts may read owner/check (see firestore.rules),
+        // so the owner emails never appear in this public page.
+        try { await fs.getDoc(fs.doc(fb.db, 'owner', 'check')); isOwner = true; } catch { isOwner = false; }
+      }
+      paintMe(); if (/^#(write|edit\/)/.test(location.hash)) route();
+      else if (panelOpen && location.hash) route();
+    });
+  } catch (x) { console.error(x); placeIdeas(); status(); }
 }
+if (matchMedia('(hover: none)').matches) document.querySelectorAll('.tap').forEach(e => e.textContent = 'tap');
 start();
 </script>
 </body>

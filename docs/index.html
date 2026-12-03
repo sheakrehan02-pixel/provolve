@@ -49,15 +49,15 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
 .door p{margin:0;max-width:34ch;font-size:clamp(16px,1.5vw,19px);line-height:1.5}
 .go{margin-top:8px;font-weight:500;font-size:15px}
 /* Simplify It: the title is made of math symbols that turn into clean pixels under the cursor */
-.simplify{background:#0d0e13;color:#f2f0ea;border-color:rgba(242,240,234,.14);overflow:hidden;cursor:crosshair}
-.simplify:hover{border-color:#E6FB3C}
+.simplify{background:#eeeae0;color:#16140f;border-color:rgba(22,20,15,.16);overflow:hidden;cursor:crosshair}
+.simplify:hover{border-color:#ff4a12}
 .simplify canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
 .simplify>*:not(canvas){position:relative}
-.simplify .kicker{font-family:"DM Mono",monospace;color:#E6FB3C;text-transform:lowercase;letter-spacing:.04em}
+.simplify .kicker{font-family:"DM Mono",monospace;color:#ff4a12;text-transform:lowercase;letter-spacing:.04em}
 .simplify h2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.simplify p{color:rgba(242,240,234,.65);font-family:"IBM Plex Sans",sans-serif;max-width:32ch}
-.simplify .go{font-family:"DM Mono",monospace;font-size:13px;color:#f2f0ea;text-transform:lowercase}
-.simplify .go b{font-weight:500;color:#E6FB3C}
+.simplify p{color:rgba(22,20,15,.62);font-family:"IBM Plex Sans",sans-serif;max-width:32ch}
+.simplify .go{font-family:"DM Mono",monospace;font-size:13px;color:#16140f;text-transform:lowercase}
+.simplify .go b{font-weight:500;color:#ff4a12}
 @media (max-width:800px){.door.simplify{min-height:330px}}
 /* What if: a real Cassini photo of Saturn, backlit by the Sun */
 .whatif{background:#000 url('https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/PIA17218_%E2%80%93_A_Farewell_to_Saturn%2C_Brightened_Version.jpg/1920px-PIA17218_%E2%80%93_A_Farewell_to_Saturn%2C_Brightened_Version.jpg') 62% 50%/cover no-repeat;color:#f4ede4;border-color:rgba(244,237,228,.14);overflow:hidden;transition:background-size 1.2s ease,border-color .3s,transform .2s}
@@ -187,8 +187,8 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
     for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){var i=y*cols+x,px=x*cell+cell/2,py=y*cell+cell/2,s=0,d=Math.hypot(px-mx,py-my);
       if(d<R)s=1-d/R;for(var k=0;k<waves.length;k++){var w=waves[k],dd=Math.abs(Math.hypot(px-w.x,py-w.y)-(now-w.t)*.7);if(dd<50)s=Math.max(s,(1-dd/50)*(1-(now-w.t)/1600))}
       cx[i]+=((1-s)-cx[i])*.14;var kk=cx[i];
-      if(!mask[i]){if(kk<.5||(x*7+y*13)%6)continue;g.globalAlpha=.12*kk;g.fillStyle='#f2f0ea';g.fillText(M[gl[i]],px,py);continue}
-      var col=it[i]?'#E6FB3C':'#f2f0ea';
+      if(!mask[i]){if(kk<.5||(x*7+y*13)%6)continue;g.globalAlpha=.12*kk;g.fillStyle='#16140f';g.fillText(M[gl[i]],px,py);continue}
+      var col=it[i]?'#ff4a12':'#16140f';
       if(kk>.45){if(Math.random()<.04)gl[i]=Math.random()*M.length|0;g.globalAlpha=.09;g.fillStyle=col;g.fillRect(px-cell/2,py-cell/2,cell,cell);g.globalAlpha=.55+kk*.45;g.fillText(M[gl[i]],px,py)}
       else{var sz=cell*(.6+(.45-kk)*.9);g.globalAlpha=1;g.fillStyle=col;g.fillRect(px-sz/2,py-sz/2,sz,sz)}}
     g.globalAlpha=1;if(!red)requestAnimationFrame(frame)}

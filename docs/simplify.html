@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Mono:wght@400;500&display=swap">
 <style>
-:root{--bg:#0d0e13;--fg:#f2f0ea;--dim:rgba(242,240,234,.5);--line:rgba(242,240,234,.14);--lime:#E6FB3C;--hot:#ff5a36;
+:root{--bg:#eeeae0;--fg:#16140f;--dim:rgba(22,20,15,.45);--line:rgba(22,20,15,.16);--lime:#ff4a12;--hot:#ff4a12;
   --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg)}
@@ -21,7 +21,7 @@ a{color:inherit}
 :focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 
 /* corners, tiny */
-.c{position:fixed;z-index:5;font:500 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:18px 20px;mix-blend-mode:difference;color:#fff}
+.c{position:fixed;z-index:5;font:500 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:18px 20px;mix-blend-mode:multiply;color:var(--fg)}
 .tl{top:0;left:0}.tr{top:0;right:0;text-align:right}.bl{bottom:0;left:0}.br{bottom:0;right:0;text-align:right}
 .c a{text-decoration:none}.c a:hover{text-decoration:underline}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--hot);margin-right:6px;animation:blink 1.6s steps(1) infinite}
@@ -51,12 +51,12 @@ a{color:inherit}
 .row p{margin:0;font:500 12px/1.5 var(--mono);color:var(--dim);text-transform:lowercase}
 .row .go{font:500 12px/1 var(--mono);text-transform:lowercase;border:1px solid var(--line);border-radius:99px;padding:10px 14px;transition:background .2s,color .2s}
 a.row:hover .n i{clip-path:inset(0 0 0 0)}
-a.row:hover .go{background:var(--lime);color:#111;border-color:var(--lime)}
+a.row:hover .go{background:var(--lime);color:#fff;border-color:var(--lime)}
 .row.wip .n i{animation:fill 4.5s cubic-bezier(.6,0,.4,1) infinite}
 @keyframes fill{0%,100%{clip-path:inset(100% 0 0 0)}55%,75%{clip-path:inset(40% 0 0 0)}}
 .row.wip .go{border-style:dashed;color:var(--dim)}
 
-footer{max-width:1180px;margin:0 auto;padding:0 24px 70px;font:500 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+footer{max-width:1180px;margin:0 auto;padding:0 24px 90px;font:500 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
 
 /* loader: a tornado of math collapses into one dot, which opens the page */
 #ld{position:fixed;inset:0;z-index:50;pointer-events:none}
@@ -176,10 +176,10 @@ function frame(now){
       if(!inWord){
         if(k<.5||((x*7+y*13)%5))continue;      /* background: sparse faint math that vanishes when simple */
         if(Math.random()<.004)glyph[i]=Math.random()*MESSY.length|0;
-        g.globalAlpha=.13*k;g.fillStyle='#f2f0ea';g.fillText(MESSY[glyph[i]],px,py);continue;
+        g.globalAlpha=.13*k;g.fillStyle='#16140f';g.fillText(MESSY[glyph[i]],px,py);continue;
       }
       sum+=k;n++;
-      const col=isIT[i]?'#E6FB3C':'#f2f0ea';
+      const col=isIT[i]?'#ff4a12':'#16140f';
       if(k>.45){
         if(Math.random()<.05*k)glyph[i]=Math.random()*MESSY.length|0;   /* complicated: flickering symbols */
         g.globalAlpha=.09;g.fillStyle=col;g.fillRect(px-cell/2,py-cell/2,cell,cell);   /* faint body so the letters read */
@@ -224,7 +224,7 @@ function loader(){
     (function step(now){
       const t=now-t0;x.clearRect(0,0,Wl,Hl);
       if(t<T2){
-        x.fillStyle='#0d0e13';x.fillRect(0,0,Wl,Hl);
+        x.fillStyle='#eeeae0';x.fillRect(0,0,Wl,Hl);
         const p=Math.min(1,t/T1),pull=t<T1?Math.pow(p,2.2):1+(t-T1)/(T2-T1)*0; /* spiral in */
         n.textContent=Math.round(100*(1-Math.min(1,t/T2)));
         x.textAlign='center';x.textBaseline='middle';
@@ -233,19 +233,19 @@ function loader(){
           const rr=t<T1?q.r*(1-pull*.92):q.r*.08*(1-(t-T1)/(T2-T1));
           const px=cxl+Math.cos(q.a)*rr,py=cyl+Math.sin(q.a)*rr*.82;
           x.globalAlpha=t<T1?.35+.65*p:1-(t-T1)/(T2-T1)*.6;
-          x.fillStyle=q.lime?'#E6FB3C':'#f2f0ea';x.font=`500 ${q.s*(1-p*.55)}px "DM Mono",monospace`;
+          x.fillStyle=q.lime?'#ff4a12':'#16140f';x.font=`500 ${q.s*(1-p*.55)}px "DM Mono",monospace`;
           x.save();x.translate(px,py);x.rotate(q.rot+t*.004*q.sp);x.fillText(q.g,0,0);x.restore();
         }
         x.globalAlpha=1;
-        if(t>T1-200){const k=Math.min(1,(t-T1+200)/400);x.fillStyle='#E6FB3C';x.beginPath();x.arc(cxl,cyl,4+k*10,0,7);x.fill()}
+        if(t>T1-200){const k=Math.min(1,(t-T1+200)/400);x.fillStyle='#ff4a12';x.beginPath();x.arc(cxl,cyl,4+k*10,0,7);x.fill()}
       }else{
         /* one simple dot, then it opens up into the page */
         const p=Math.min(1,(t-T2)/(T3-T2)),e=p<.25?0:Math.pow((p-.25)/.75,2.4);
         tx.innerHTML='<b>●</b> = simple';n.textContent='0';
-        x.fillStyle='#0d0e13';x.fillRect(0,0,Wl,Hl);
+        x.fillStyle='#eeeae0';x.fillRect(0,0,Wl,Hl);
         const pulse=14+Math.sin(p*20)*2*(1-e);
         x.globalCompositeOperation='destination-out';x.beginPath();x.arc(cxl,cyl,e*maxR*1.05,0,7);x.fill();x.globalCompositeOperation='source-over';
-        if(e<1){x.strokeStyle='#E6FB3C';x.lineWidth=3;x.beginPath();x.arc(cxl,cyl,Math.max(pulse,e*maxR*1.05),0,7);if(e>0)x.stroke();else{x.fillStyle='#E6FB3C';x.fill()}}
+        if(e<1){x.strokeStyle='#ff4a12';x.lineWidth=3;x.beginPath();x.arc(cxl,cyl,Math.max(pulse,e*maxR*1.05),0,7);if(e>0)x.stroke();else{x.fillStyle='#ff4a12';x.fill()}}
         if(p>.3){tx.style.opacity=0;$('#ld .pct').style.opacity=0}
       }
       if(t<T3)requestAnimationFrame(step);else{ld.remove();res()}
