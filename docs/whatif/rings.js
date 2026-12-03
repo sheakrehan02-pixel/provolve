@@ -31,7 +31,7 @@ void main(){
 }`;
 WI.register({
   views:['First person','Third person'],defaultView:1,
-  id:'rings',q:'What if Earth had rings like Saturn?',t1:'A sky',t2:'with rings',pixel:1,
+  id:'rings',q:'What if Earth had rings like Saturn?',t1:'A sky',t2:'with rings',pixel:.8,
   hint:'Drag to look around · scroll for the next chapter',
   credit:'Earth: Solar System Scope, from NASA data (CC BY 4.0) · Milky Way: ESO / S. Brunier (CC BY 4.0) · rings scaled from Saturn’s, 1,900 to 8,300 km up',
   chapters:[
@@ -62,6 +62,7 @@ WI.register({
     dome.renderOrder=-1;scene.add(dome);
     // in ground views the planet under your feet is drawn as dark land
     const groundMat=new THREE.MeshBasicMaterial({color:0x07080a});
+    const TR=WI_TERRAIN,T=TR.terrain(ctx);T.use('earth',9.1);const EP=TR.presets.earth;let gfade=0;
     const earthMat=earth.material;
     K.load().then(()=>ctx.ready());
     cam.near=.00005;cam.updateProjectionMatrix();
@@ -99,6 +100,9 @@ WI.register({
       const fwdL=(s.lat<5?east:south).clone().multiplyScalar(Math.cos(s.el)).addScaledVector(pl,Math.sin(s.el));
       const pw=pl.clone().multiplyScalar(1.00012).applyMatrix4(tilt.matrixWorld),fw=fwdL.transformDirection(tilt.matrixWorld),uw=pl.clone().transformDirection(tilt.matrixWorld);
       out.p.copy(pw);m4.lookAt(pw,pw.clone().add(fw),uw);out.q.setFromRotationMatrix(m4);out.ground=true;out.up=uw;
+      // the same place as a local frame for the ground view: x east, y up, z south
+      const loc=v=>new THREE.Vector3(v.dot(east),v.dot(pl),v.dot(south));
+      out.g={sun:loc(sl).normalize(),axis:loc(new THREE.Vector3(0,1,0)).normalize(),fwd:s.lat<5?new THREE.Vector3(Math.cos(s.el),Math.sin(s.el),0):new THREE.Vector3(0,Math.sin(s.el),Math.cos(s.el)),north:s.lat>=0};
     }
     function go(i,instant){
       from.p.copy(cam.position);from.q.copy(cam.quaternion);pose(i,to);sunTo.set(...SH[i].sun).normalize();
@@ -132,12 +136,26 @@ WI.register({
         RU.uSun.value.copy(sunNow);tilt.updateMatrixWorld();
         RU.uSunL.value.copy(sunNow).transformDirection(new THREE.Matrix4().copy(tilt.matrixWorld).invert());
         K.sun.visible=!onGround;
-        K.frame(t);
+        const landed=to.ground&&tr>=1&&to.g;
+        gfade=landed?Math.min(1,gfade+dt*1.2):0;
+        if(landed){   // standing on a generated landscape, with the rings computed in the sky
+          const G=to.g,U=T.U,sun=G.sun,day=WI.smooth(-.12,.12,sun.y);
+          U.uSun.value.copy(sun);U.uSunI.value=WI.smooth(-.02,.08,sun.y);U.uAxis.value.copy(G.axis);U.uRings.value=1;
+          U.uRingLit.value=Math.sign(sun.dot(G.axis))===(G.north?1:-1)?1:.35;
+          const k=Math.max(day,.015);
+          U.uSkyZ.value.set(...EP.skyZ.map(v=>v*k));U.uSkyH.value.set(...EP.skyH.map(v=>v*k));U.uFog.value.set(...EP.fog.map(v=>v*k));
+          U.uStars.value=1-day;U.uClouds.value=.55*day;U.uExpo.value=(1+(1-day)*2.2)*gfade;
+          const f=G.fwd.clone(),fw=new THREE.Vector3();
+          fw.copy(f).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);const pa=Math.asin(WI.clamp(fw.y,-1,1))+pitch;const hz=Math.hypot(fw.x,fw.z)||1;
+          const dir=new THREE.Vector3(fw.x/hz*Math.cos(pa),Math.sin(pa),fw.z/hz*Math.cos(pa));
+          const eye=new THREE.Vector3(0,1.7,0);T.view(eye,eye.clone().add(dir),innerWidth<760?78:64);T.render(t);
+        }
+        else K.frame(t);
         const s=SH[ch],gv=cam.position.length()<1.02;
         ctx.reads(gv&&s.k==='ground'?[['Where you are',s.lat<5?'The equator':s.lat>60?'68° N, the Arctic':'New York, 40.7° N'],['Local time',s.ha>2?'Midnight':s.lat<5?'Morning':'3 PM']]
           :[['Ring width','6,400 km'],['Ring thickness','about 10 m']]);
       },
-      stop(){earth.material=earthMat;groundMat.dispose();K.dispose();}
+      stop(){earth.material=earthMat;groundMat.dispose();T.dispose();K.dispose();}
     };
   }
 });
