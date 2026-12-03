@@ -274,14 +274,15 @@ sim.addEventListener('wheel',e=>{if(!S.film)return;e.preventDefault();const now=
 let ty=null;
 sim.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;},{passive:true});
 sim.addEventListener('touchend',e=>{if(ty==null)return;const d=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(d)>70&&P.moved<70)chapter(S.ch+(d>0?1:-1));},{passive:true});
+addEventListener('keyup',e=>{if(S.inst&&S.inst.keyup)S.inst.keyup(e);});
 addEventListener('keydown',e=>{
   if(!S.film)return;
+  if(S.inst&&S.inst.key&&S.inst.key(e)===true){e.preventDefault();return;}
   if(e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();chapter(S.ch+1);}
   else if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();chapter(S.ch-1);}
   else if(e.key==='ArrowRight')film(1);
   else if(e.key==='ArrowLeft')film(-1);
   else if(e.key==='Escape')location.hash='';
-  else if(S.inst&&S.inst.key)S.inst.key(e);
 });
 $('#prevF').onclick=()=>film(-1);$('#nextF').onclick=()=>film(1);
 $('#back').onclick=e=>{e.preventDefault();location.hash='';};
