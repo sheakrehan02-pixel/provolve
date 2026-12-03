@@ -79,7 +79,8 @@
   #rail button.on i{width:22px}
   #chap{bottom:clamp(110px,15vh,140px)}
   #reads{top:auto;bottom:auto;top:clamp(16px,3vh,30px);display:flex;gap:16px}
-  #reads div:nth-child(n+3){display:none}
+  #reads div:nth-child(n+2){display:none}
+  #reads div{margin:0}
   #reads b{font-size:17px}
   #hint{display:none}
   #pager{gap:10px;bottom:30px}

@@ -26,9 +26,12 @@ const ASSETS={
   pripyat:['d/d4','Центр_города_Припять_на_фоне_4_энергоблокаа_ЧАЭС.jpg',3852],
   cliffs:['4/44','NASA’s_Webb_Reveals_Cosmic_Cliffs,_Glittering_Landscape_of_Star_Birth.jpg',14575]
 };
+const LOCAL={earthDay:'earth-day',earthNight:'earth-night',moon:'moon'};   // kept on this site, so they always load
 function assetURLs(key,want){
   if(window.__WI_LOCAL&&__WI_LOCAL[key])return[__WI_LOCAL[key]];
-  const [h,n,ow]=ASSETS[key],e=encodeURIComponent(n).replace(/\(/g,'%28').replace(/\)/g,'%29'),out=[];
+  const out=[];
+  if(LOCAL[key])out.push('whatif/img/'+LOCAL[key]+(want>=3840&&key!=='moon'?'-4k':'-2k')+'.jpg');
+  const [h,n,ow]=ASSETS[key],e=encodeURIComponent(n).replace(/\(/g,'%28').replace(/\)/g,'%29');
   const w=want>=3840?3840:want>=1920?1920:1280;
   if(w<ow){out.push(`https://upload.wikimedia.org/wikipedia/commons/thumb/${h}/${e}/${w}px-${e}`);out.push(`https://thumb.wikimedia.org/wikipedia/commons/thumb/${h}/${e}/${w}px-${e}`);}
   if(ow<=8192)out.push(`https://upload.wikimedia.org/wikipedia/commons/${h}/${e}`);
@@ -56,10 +59,99 @@ try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'hig
 let pixel=1;
 function applySize(){if(!renderer)return;renderer.setPixelRatio(Math.min(2,devicePixelRatio||1)*pixel);renderer.setSize(innerWidth,innerHeight,false);}
 
+
+/* ---------- a shared kit for scenes in space: a real Earth, its air, the Sun, the Milky Way ---------- */
+const EARTH_VS=`varying vec3 vN,vW,vO;varying vec2 vUv;
+void main(){vUv=uv;vO=normalize(position);vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const EARTH_FS=`
+varying vec3 vN,vW,vO;varying vec2 vUv;
+uniform sampler2D uDay,uNight,uClouds;uniform float uHasDay,uHasNight,uHasClouds;
+uniform vec3 uSun,uSunO;uniform float uSunAmt,uAmb,uIce,uOceanIce,uLights,uRing,uCircle,uTri,uDiam,uDiamLon,uTime,uSpin;
+float ringDens(float r){if(r<1.3||r>2.3)return 0.;float d=smoothstep(1.3,1.36,r)*(1.-smoothstep(2.24,2.3,r));
+ d*=1.-.92*(smoothstep(1.9,1.93,r)*(1.-smoothstep(1.99,2.02,r)));d*=r<1.55?.45:1.;d*=.78+.22*sin(r*97.)*sin(r*41.);return d;}
+float line(float d,float w){float f=fwidth(d)*1.2+w;return 1.-smoothstep(0.,f,abs(d));}
+void main(){
+ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),L=normalize(uSun);
+ vec3 tex=uHasDay>.5?texture2D(uDay,vUv).rgb:mix(vec3(.04,.12,.32),vec3(.25,.35,.18),step(.15,sin(vUv.x*31.)*sin(vUv.y*17.)));
+ float oc=smoothstep(.03,.12,tex.b-tex.r*1.05);
+ vec3 day=pow(tex,vec3(2.2));
+ day=mix(day,vec3(.78,.82,.88),uIce*(1.-oc)*smoothstep(.0,.5,uIce+abs(vO.y)*.6));
+ day=mix(day,vec3(.62,.72,.82),uOceanIce*oc);
+ float l=dot(N,L),lit=smoothstep(-.06,.28,l)*uSunAmt;
+ if(uRing>0.&&uSunO.y*vO.y<0.){float t=-vO.y/uSunO.y;vec3 q=vO+uSunO*t;lit*=1.-ringDens(length(q.xz))*.82*uRing;}
+ vec3 col=day*(lit*1.25+uAmb);
+ if(uHasClouds>.5){float c=texture2D(uClouds,vUv+vec2(uTime*.0015,0.)).r;col=mix(col,vec3(1.)*(lit*1.15+uAmb*.8),c*.85);}
+ vec3 R=reflect(-L,N);col+=vec3(1.,.93,.8)*pow(max(dot(R,V),0.),60.)*oc*lit*.3*(1.-uOceanIce);
+ if(uHasNight>.5){vec3 n=pow(texture2D(uNight,vUv).rgb,vec3(2.2));float lum=max(n.r-n.b*.7,0.);col+=lum*vec3(1.,.72,.4)*(1.-smoothstep(0.,.25,lit))*uLights*2.2;}
+ float fr=pow(1.-max(dot(N,V),0.),2.6);col+=vec3(.25,.5,1.)*fr*(lit*.9+uAmb*.4);
+ if(uCircle>0.){float colat=acos(clamp(vO.y,-1.,1.)),lon=atan(vO.z,vO.x);
+  col+=vec3(1.,.6,.25)*line(colat-uCircle,.002)*2.2;
+  if(uDiam>0.){float dl=sin(colat)*sin(lon-uDiamLon);col+=vec3(.45,.75,1.)*line(dl,.0015)*step(colat,uCircle)*2.*uDiam;}
+ }
+ if(uTri>0.){float colat=acos(clamp(vO.y,-1.,1.)),lon=atan(vO.z,vO.x);
+  float a=line(sin(colat)*sin(lon),.002)*step(0.,cos(lon))*step(colat,1.5708);
+  float b=line(sin(colat)*cos(lon),.002)*step(0.,sin(lon))*step(colat,1.5708);
+  float c=line(colat-1.5708,.002)*step(0.,cos(lon))*step(0.,sin(lon));
+  col+=vec3(.55,1.,.6)*max(a,max(b,c))*2.2*uTri;}
+ col=1.-exp(-col*1.35);
+ gl_FragColor=vec4(pow(col,vec3(1./2.2)),1.);
+}`;
+const ATMO_FS=`varying vec3 vN,vW;uniform vec3 uSun;uniform float uSunAmt,uAmb;
+void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);float k=pow(clamp(.74-dot(-N,V)*-1.,0.,1.),1.)*0.;
+ float rim=pow(1.-abs(dot(N,V)),5.);float l=smoothstep(-.35,.5,dot(N,normalize(uSun)));
+ vec3 c=vec3(.3,.58,1.)*rim*(l*uSunAmt*1.6+uAmb*.6);gl_FragColor=vec4(c,1.);}`;
+function glowTex(stops){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),gr=g.createRadialGradient(128,128,0,128,128,128);
+  stops.forEach(s=>gr.addColorStop(s[0],s[1]));g.fillStyle=gr;g.fillRect(0,0,256,256);const t=new THREE.CanvasTexture(c);return t;}
+function addBlend(m){m.blending=THREE.CustomBlending;m.blendEquation=THREE.AddEquation;m.blendSrc=THREE.OneFactor;m.blendDst=THREE.OneFactor;m.transparent=true;m.depthWrite=false;return m;}
+function space(opt){
+  opt=opt||{};
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(opt.fov||34,innerWidth/innerHeight,.001,400);
+  const EU={uDay:{value:null},uNight:{value:null},uClouds:{value:null},uHasDay:{value:0},uHasNight:{value:0},uHasClouds:{value:0},
+    uSun:{value:new THREE.Vector3(1,.2,.4).normalize()},uSunO:{value:new THREE.Vector3(1,0,0)},uSunAmt:{value:1},uAmb:{value:.02},uIce:{value:0},uOceanIce:{value:0},
+    uLights:{value:1},uRing:{value:0},uCircle:{value:0},uTri:{value:0},uDiam:{value:0},uDiamLon:{value:0},uTime:{value:0},uSpin:{value:0}};
+  const earth=new THREE.Mesh(new THREE.SphereGeometry(1,128,96),new THREE.ShaderMaterial({uniforms:EU,vertexShader:EARTH_VS,fragmentShader:EARTH_FS,extensions:{derivatives:true}}));
+  const tilt=new THREE.Group();tilt.add(earth);scene.add(tilt);
+  const AU={uSun:EU.uSun,uSunAmt:EU.uSunAmt,uAmb:EU.uAmb};
+  const atmo=new THREE.Mesh(new THREE.SphereGeometry(1.035,96,64),addBlend(new THREE.ShaderMaterial({uniforms:AU,vertexShader:'varying vec3 vN,vW;void main(){vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:ATMO_FS,side:THREE.FrontSide})));
+  tilt.add(atmo);
+  // the Milky Way all around
+  const SU={uSky:{value:null},uHas:{value:0},uBright:{value:.55}};
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(200,64,32),new THREE.ShaderMaterial({uniforms:SU,side:THREE.BackSide,depthWrite:false,
+    vertexShader:'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec3 vD;uniform sampler2D uSky;uniform float uHas,uBright;
+      float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+      void main(){vec3 d=normalize(vD);vec3 c;
+       if(uHas>.5){float u=atan(d.z,d.x)/6.2831853+.5,v=asin(clamp(d.y,-1.,1.))/3.14159265+.5;c=texture2D(uSky,vec2(u,v)).rgb;c*=c;}
+       else{vec3 p=d*420.,id=floor(p);float r=h(id);c=r>.994?vec3(1.)*pow(max(0.,1.-length(fract(p)-.5)*2.4),3.)*2.5:vec3(0.);
+        c+=vec3(.05,.045,.06)*exp(-pow(dot(d,normalize(vec3(.2,.9,.35)))*3.,2.));}
+       gl_FragColor=vec4(pow(c*uBright,vec3(1./2.2)),1.);}`}));
+  sky.rotation.set(.9,.3,.5);scene.add(sky);
+  const sun=new THREE.Sprite(addBlend(new THREE.SpriteMaterial({map:glowTex([[0,'rgba(255,255,255,1)'],[.06,'rgba(255,250,235,1)'],[.12,'rgba(255,214,150,.55)'],[.35,'rgba(255,170,90,.12)'],[1,'rgba(0,0,0,0)']]),color:0xffffff})));
+  sun.scale.set(30,30,1);scene.add(sun);
+  const k={scene,cam,earth,tilt,atmo,sky,sun,EU,SU,
+    load(){
+      return Promise.all([
+        tex('earthDay').then(t=>{if(t){EU.uDay.value=t;EU.uHasDay.value=1;}}),
+        tex('earthNight').then(t=>{if(t){EU.uNight.value=t;EU.uHasNight.value=1;}}),
+        tex('milkyway').then(t=>{if(t){t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;SU.uSky.value=t;SU.uHas.value=1;}}),
+        opt.clouds===false?null:tex('earthClouds',2048).then(t=>{if(t){t.wrapS=THREE.RepeatWrapping;EU.uClouds.value=t;EU.uHasClouds.value=1;}})
+      ]);
+    },
+    setSun(dir,amt){dir=dir.clone().normalize();EU.uSun.value.copy(dir);if(amt!=null)EU.uSunAmt.value=amt;
+      sun.position.copy(dir).multiplyScalar(150);sun.material.opacity=EU.uSunAmt.value;sun.visible=EU.uSunAmt.value>.01;
+      earth.updateMatrixWorld();const inv=new THREE.Matrix3().setFromMatrix4(earth.matrixWorld).invert();EU.uSunO.value.copy(dir).applyMatrix3(inv).normalize();},
+    frame(t){EU.uTime.value=t;cam.aspect=innerWidth/innerHeight;
+      if(small())cam.setViewOffset(innerWidth,innerHeight,0,-innerHeight*.13,innerWidth,innerHeight);else cam.clearViewOffset();   // keep the planet below the title on phones
+      cam.updateProjectionMatrix();renderer.render(scene,cam);},
+    dispose(){scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
+  };
+  return k;
+}
+
 /* ---------- the films ---------- */
 const ORDER=['blackhole','chernobyl','sun','rings','worlds','pi','fourd'];
 const FILMS={};
-window.WI={register(f){FILMS[f.id]=f;if(waiting&&waiting.id===f.id){const w=waiting;waiting=null;play(w.id,w.step);}},tex,img,clamp,reduce,small,
+window.WI={space,glowTex,addBlend,register(f){FILMS[f.id]=f;if(waiting&&waiting.id===f.id){const w=waiting;waiting=null;play(w.id,w.step);}},tex,img,clamp,reduce,small,
   ease:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,
   lerp:(a,b,t)=>a+(b-a)*t,smooth:(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);}};
 let waiting=null;
