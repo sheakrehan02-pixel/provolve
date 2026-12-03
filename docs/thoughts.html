@@ -324,9 +324,7 @@ function pointsMaterial(){
 }
 /* add light without touching the canvas alpha, so the glow sits on the page's own blue haze */
 function glow(m){
-  m.blending = T.CustomBlending; m.blendEquation = T.AddEquation;
-  m.blendSrc = T.SrcAlphaFactor; m.blendDst = T.OneFactor;
-  m.blendSrcAlpha = T.ZeroFactor; m.blendDstAlpha = T.OneFactor;
+  m.blending = T.AdditiveBlending;
   return m;
 }
 function pointsGeometry(pos, col, siz, bri, sed, from){
@@ -348,11 +346,19 @@ let yaw = -(Math.PI / 2 - .45), pitch = .16, vyaw = 0, vpitch = 0, shiftX = 0, a
 let introT0 = 0, hovered = -1, excite = 0;
 
 function setupBrain(){
-  renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  renderer.setClearColor(0x04050a, 1);
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   scene = new T.Scene();
   cam = new T.PerspectiveCamera(34, 1, .1, 60);
   group = new T.Group(); scene.add(group);
+  // the soft blue haze behind the brain (drawn in the scene, so the canvas can stay opaque on every GPU)
+  const hc = document.createElement('canvas'); hc.width = hc.height = 256;
+  const hg = hc.getContext('2d'), grd = hg.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grd.addColorStop(0, 'rgba(38,82,190,.42)'); grd.addColorStop(.55, 'rgba(14,26,70,.18)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+  hg.fillStyle = grd; hg.fillRect(0, 0, 256, 256);
+  const haze = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(hc), blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
+  haze.scale.set(7, 6, 1); haze.position.z = -2; haze.renderOrder = -1; scene.add(haze);
 
   B = buildBrain();
   const from = B.pos.map((v, k) => { const s = k % 3; return v * (3.2 + (k * 7919 % 97) / 30) + (s === 1 ? 1.5 : 0); });
