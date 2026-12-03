@@ -19,9 +19,10 @@ const W=[
 const V0=Math.sqrt(2*9.81*.5);
 const FIG='<svg viewBox="0 0 40 100" aria-hidden="true"><circle cx="20" cy="9" r="8"/><path d="M11 20q9-4 18 0l3 30q-3 2-5 0l-2-18-1 26 3 38q-3 3-6 0l-3-30-3 30q-3 3-6 0l3-38-1-26-2 18q-2 2-5 0z"/></svg>';
 WI.register({
+  views:['First person','Third person'],defaultView:1,
   id:'worlds',q:'What if you could jump on other worlds?',t1:'How high',t2:'could you jump?',pixel:1,
   hint:'Click or press J to jump · scroll for the next world',
-  credit:'Planet maps: Solar System Scope, from NASA data (CC BY 4.0) · Milky Way: ESO / S. Brunier (CC BY 4.0) · same 3.1 m/s takeoff on every world, no air',
+  credit:'Photos: NASA (Apollo 11; Mars from the Curiosity rover), Luc Viatour (CC BY-SA 3.0) · planet maps: Solar System Scope, from NASA data (CC BY 4.0) · Milky Way: ESO / S. Brunier (CC BY 4.0) · same 3.1 m/s takeoff on every world, no air',
   chapters:W.map(w=>({h:w.h,p:w.p,more:w.more})),
   start(ctx){
     const renderer=ctx.renderer;
@@ -69,20 +70,27 @@ WI.register({
       return{x,base,ppm,h,T:2*V0/w.g};
     }
     let L=layout();
+    // first person: real photographs where people (or rovers) have stood; elsewhere, the planet's own horizon
+    const PHOTO={0:['field','center 70%'],1:['aldrin','center 62%'],2:['marsGround','center 60%']};
+    const fpv=document.createElement('div');fpv.style.cssText='position:absolute;inset:0;opacity:0;transition:opacity .9s;overflow:hidden';
+    fpv.innerHTML='<div style="position:absolute;left:-4%;right:-4%;top:-30%;bottom:-6%;background-size:cover;will-change:transform"></div>';
+    ctx.fx.insertBefore(fpv,box);const fph=fpv.firstChild;let view=1;
+    function fpPhoto(){const p=PHOTO[ch];if(p){fph.style.backgroundImage='url("'+WI.img(p[0],1920)[0]+'")';fph.style.backgroundPosition=p[1];}}
     function jump(){if(jt<0||(performance.now()/1000-jt)>L.T+.2||W[ch].g<.01){jt=performance.now()/1000;peak=0;}}
     function show(i){const w=W[i],h=Math.pow(V0,2)/(2*w.g);
       big.innerHTML=w.g<.01?'Forever<small>you never come down</small>':(h<1?h.toFixed(2):h.toFixed(1))+' m<small>your jump on '+w.n.replace('The ','the ')+'</small>';}
     show(0);
     return{
       chapter(i,prev){ch=i;if(prev>=0)setPlanet(i);else{const m=P[cur];const w=W[i];const FB=[0x6b8fb8,0x8a8a8a,0xb35a35,0x8c8378,0xd8c08a,0xc9a27a];m.material.color.set(FB[i]||0x888888);const go=()=>{const t=texs[w.tex];if(t){m.material.map=t;m.material.color.set(0xffffff);m.material.needsUpdate=true;}};go();setTimeout(go,1500);setTimeout(go,4000);mix=1;}
-        L=layout();show(i);jt=-1;autoJ=1;},
+        L=layout();show(i);jt=-1;autoJ=1;this.view(view);},
       click(){jump();},
+      view(i){view=i;const has=!!PHOTO[ch];fpv.style.opacity=i===0&&has?1:0;pole.style.opacity=fig.style.opacity=i===0?0:1;box.querySelectorAll('.tk,.gr').forEach(e=>e.style.opacity=i===0?0:1);fpPhoto();},
       key(e){if(e.key==='j'||e.key==='J')jump();},
       drag(dx){vy+=dx*.004;},
       resize(){L=layout();},
       frame(t,dt){
         const sm=innerWidth<760,w=W[ch];
-        cam.aspect=innerWidth/innerHeight;cam.position.set(0,0,sm?9:7.2);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
+        cam.aspect=innerWidth/innerHeight;cam.fov=30;cam.position.set(0,0,sm?9:7.2);cam.lookAt(0,0,0);cam.updateProjectionMatrix();
         mix=Math.min(1,mix+dt*.8);const e=WI.ease(mix);
         const px=sm?0:2.1,py=sm?-1.9:0,R=sm?1.7:1.75;
         const isComet=w.g<.01;
@@ -104,7 +112,16 @@ WI.register({
         const tt=jt>=0?performance.now()/1000-jt:0;
         ctx.reads([['Gravity',w.g<.01?'about 1/50,000 of Earth':(w.g/9.81).toFixed(2)+' × Earth'],['Time in the air',isComet?'forever':(2*V0/w.g).toFixed(2)+' s'],
           ['Height right now',(isComet?y:Math.max(0,y)).toFixed(2)+' m']]);
-        renderer.render(scene,cam);
+        if(view===0){
+          const fy=isComet?y:y;const lift=Math.min(fy/Math.max(L.h,.3),isComet?50:1);
+          if(PHOTO[ch]){fph.style.transform=`translateY(${(lift*innerHeight*.32).toFixed(1)}px) scale(1.02)`;}
+          else{ // standing on the planet: eye height, rising with the jump
+            const up=new THREE.Vector3(0,1,0),c=new THREE.Vector3(px,py,0),rr=(isComet?R*.42:R);
+            cam.position.copy(c).addScaledVector(up,rr*(1.012+.06*Math.min(lift,isComet?40:1)));
+            cam.lookAt(c.x,c.y+rr*.8,-rr*2.2);cam.fov=60;cam.updateProjectionMatrix();
+          }
+        }
+        if(!(view===0&&PHOTO[ch]))renderer.render(scene,cam);
       },
       stop(){box.remove();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
     };

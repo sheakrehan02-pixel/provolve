@@ -71,20 +71,21 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
 .whatif .go{color:#ffb36b;font-family:"DM Mono",monospace;font-size:13px;text-transform:lowercase}
 .whatif .credit,.daily .credit{position:absolute!important;right:14px;bottom:10px;font:400 10px/1.2 "DM Mono",monospace;color:rgba(255,255,255,.6);text-transform:none}
 @media (max-width:800px){.whatif{background-position:70% 50%}.whatif::before{background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.3))}}
-.thoughts{background:#ffe9d6;color:#16140f;overflow:hidden;font-family:Archivo,sans-serif}
+.thoughts{background:radial-gradient(ellipse 80% 90% at 70% 40%,#10204a 0%,#070b1a 55%,#04050a 100%);color:#e9eef8;overflow:hidden;font-family:Archivo,sans-serif;border-color:rgba(127,180,255,.18)}
+.thoughts canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .thoughts:hover{border-color:#ff4a12}
-.thoughts>*{position:relative}
+.thoughts>*:not(.eye):not(canvas){position:relative;z-index:1}
 .thoughts .kicker{font:500 12px/1 "DM Mono",monospace;letter-spacing:.06em;color:#ff4a12;text-transform:lowercase}
 .thoughts h2{font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-.045em;transform:rotate(-2deg);transform-origin:left;transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
 .thoughts:hover h2{transform:rotate(1deg) scale(1.03)}
 .thoughts h2 .q{display:inline-block;color:#ff4a12;transform-origin:50% 90%;animation:huh 2.6s ease-in-out infinite}
 @keyframes huh{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(-16deg)}76%{transform:rotate(12deg)}84%{transform:rotate(-6deg)}}
-.thoughts p{color:#4a3f35;max-width:28ch}
-.thoughts .go{font:500 13px/1 "DM Mono",monospace;text-transform:lowercase;letter-spacing:.04em;color:#16140f;background:#fff;border:2px solid #16140f;border-radius:999px;padding:9px 14px;align-self:flex-start;box-shadow:3px 3px 0 #16140f;transition:transform .15s}
+.thoughts p{color:rgba(233,238,248,.72);max-width:28ch}
+.thoughts .go{font:500 13px/1 "DM Mono",monospace;text-transform:lowercase;letter-spacing:.04em;color:#e9eef8;background:rgba(255,74,18,.12);border:1px solid #ff4a12;border-radius:999px;padding:9px 14px;align-self:flex-start;box-shadow:0 0 18px rgba(255,74,18,.35);transition:transform .2s}
 .thoughts:hover .go{transform:translate(-2px,-2px) rotate(-2deg)}
-.eye{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff;border:3px solid #16140f;box-shadow:inset -4px -5px 0 rgba(0,0,0,.08);transition:transform .09s ease-in;z-index:0}
+.eye{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 38% 32%,#25386e,#0a1024 70%);border:2px solid rgba(143,188,255,.75);box-shadow:0 0 22px rgba(80,140,255,.45),inset 0 0 14px rgba(120,170,255,.35);transition:transform .09s ease-in;z-index:0}
 .eye.blink{transform:scaleY(.08)}
-.eye i{position:absolute;left:50%;top:50%;width:var(--p);height:var(--p);margin:calc(var(--p) / -2) 0 0 calc(var(--p) / -2);border-radius:50%;background:#16140f;transition:width .2s,height .2s,margin .2s}
+.eye i{position:absolute;left:50%;top:50%;width:var(--p);height:var(--p);margin:calc(var(--p) / -2) 0 0 calc(var(--p) / -2);border-radius:50%;background:radial-gradient(circle,#ffd2b8 0%,#ff4a12 45%,#7a1c04 100%);box-shadow:0 0 16px #ff4a12;transition:width .2s,height .2s,margin .2s}
 .eye i::after{content:"";position:absolute;width:30%;height:30%;left:22%;top:18%;border-radius:50%;background:#fff}
 .thoughts:hover .eye i{--p:calc(var(--s) * .56)}
 @media (prefers-reduced-motion:reduce){.thoughts h2 .q{animation:none}}
@@ -132,6 +133,7 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
       <span class="credit">Saturn, backlit · NASA/JPL-Caltech/SSI (Cassini)</span>
     </a>
     <a class="door thoughts" href="/thoughts">
+      <canvas id="thWeb" aria-hidden="true"></canvas>
       <span class="eye" aria-hidden="true" style="--s:clamp(70px,9vw,118px);--p:calc(var(--s)*.42);top:22px;right:clamp(84px,11vw,150px)"><i></i></span>
       <span class="eye" aria-hidden="true" style="--s:clamp(58px,7.4vw,96px);--p:calc(var(--s)*.42);top:46px;right:clamp(18px,3vw,44px)"><i></i></span>
       <span class="eye" aria-hidden="true" style="--s:44px;--p:18px;bottom:24%;right:16%"><i></i></span>
@@ -166,6 +168,23 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
   function blink(e){if(red)return;e.classList.add('blink');setTimeout(function(){e.classList.remove('blink')},130);setTimeout(function(){blink(e)},2200+Math.random()*5200)}
   eyes.forEach(function(e,i){setTimeout(function(){blink(e)},600+i*700+Math.random()*1500)});
   look();
+})();</script>
+  <script>(function(){
+  /* Rehan's Thoughts card: the eyes are neurons, wired together by little glowing axons */
+  var card=document.querySelector('.thoughts'),cv=document.getElementById('thWeb');if(!card||!cv)return;
+  var g=cv.getContext('2d'),red=matchMedia('(prefers-reduced-motion: reduce)').matches,W,H,N=[],E=[],P=[];
+  function build(){var d=Math.min(2,devicePixelRatio||1);W=card.clientWidth;H=card.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+    var cr=card.getBoundingClientRect();N=[].slice.call(card.querySelectorAll('.eye')).map(function(e){var r=e.getBoundingClientRect();return{x:r.left-cr.left+r.width/2,y:r.top-cr.top+r.height/2,hub:1}});
+    for(var i=0;i<46;i++)N.push({x:W*(.35+Math.random()*.65),y:Math.random()*H,hub:0});
+    E=[];N.forEach(function(a,i){N.map(function(b,j){return[(a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y),j]}).sort(function(p,q){return p[0]-q[0]}).slice(1,a.hub?4:3).forEach(function(k){E.push([i,k[1]])})});}
+  function frame(){g.clearRect(0,0,W,H);g.lineWidth=1;
+    E.forEach(function(e){var a=N[e[0]],b=N[e[1]];g.strokeStyle='rgba(110,160,255,.16)';g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()});
+    N.forEach(function(n){if(!n.hub){g.fillStyle='rgba(170,205,255,.55)';g.fillRect(n.x-1,n.y-1,2,2)}});
+    if(!red&&P.length<22&&Math.random()<.3){var e=E[Math.random()*E.length|0];P.push({e:e,t:0,v:.008+Math.random()*.02,hot:N[e[0]].hub||N[e[1]].hub})}
+    P=P.filter(function(p){p.t+=p.v;return p.t<1});
+    P.forEach(function(p){var a=N[p.e[0]],b=N[p.e[1]],x=a.x+(b.x-a.x)*p.t,y=a.y+(b.y-a.y)*p.t;g.fillStyle=p.hot?'rgba(255,120,60,.95)':'rgba(190,220,255,.9)';g.beginPath();g.arc(x,y,1.8,0,7);g.fill()});
+    requestAnimationFrame(frame)}
+  build();addEventListener('resize',build);requestAnimationFrame(frame);
 })();</script>
   <script>(function(){
   /* Simplify It card: same trick as the Simplify page, small */

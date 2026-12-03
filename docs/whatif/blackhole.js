@@ -81,9 +81,10 @@ function km(v){if(v>=1e9)return (v/1e9).toFixed(2)+' billion km';if(v>=1e6)retur
 function dur(s){if(s<1)return (s*1000).toFixed(0)+' ms';if(s<120)return s.toFixed(1)+' s';if(s<7200)return (s/60).toFixed(1)+' min';return (s/3600).toFixed(1)+' h';}
 
 WI.register({
+  views:['First person','Third person'],
   id:'blackhole',q:'What if you fell into a black hole?',t1:'Beyond the',t2:'event horizon',pixel:.72,
   hint:'Click to switch the lens off · drag to orbit · scroll for the next chapter',
-  credit:'Milky Way: ESO / S. Brunier (CC BY 4.0) · light bending traced live around a non-spinning black hole the size of Sagittarius A*',
+  credit:'Milky Way: ESO / S. Brunier (CC BY 4.0) · astronaut: NASA · light bending traced live around a non-spinning black hole the size of Sagittarius A*',
   chapters:[
     {h:'The approach',p:'A black disc ringed with fire. The shadow is 2.6 times wider than the horizon itself, because light that comes too close is bent inward and swallowed.',
      more:'This one has the mass of Sagittarius A*, the black hole at the center of our galaxy: 4.3 million Suns, a horizon about 25 million km across. The Event Horizon Telescope photographed its shadow in 2022. Click to switch gravity’s lens off and see how much it bends the sky behind it.'},
@@ -111,6 +112,10 @@ WI.register({
     quad.frustumCulled=false;scene.add(quad);
     WI.tex('milkyway').then(t=>{if(t){t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.wrapS=THREE.RepeatWrapping;U.uSky.value=t;U.uHasSky.value=1;}ctx.ready();});
 
+    // third person: a real astronaut (Bruce McCandless, 1984) falling ahead of you; black space in the photo blends away
+    const astro=document.createElement('div');   // only the top of the photo: below his boots is the Earth
+    astro.style.cssText='position:absolute;left:0;top:0;width:min(30vw,340px);aspect-ratio:1/.54;background:url("'+WI.img('astronaut',1920)[0]+'") center top/100% auto no-repeat;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,#000 82%,transparent 100%);mix-blend-mode:screen;opacity:0;transition:opacity 1.2s;will-change:transform;pointer-events:none';
+    ctx.fx.appendChild(astro);let view=0;
     let D=DIST[0]*1.6,yaw=.5,pitch=.09,vy=0,vp=0,lens=1,lensT=1,fade=0,end=0,ch=0,wasIn=false;
     const look=new THREE.Matrix4(),eye=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),tgt=new THREE.Vector3();
     function resize(){const s=renderer.getDrawingBufferSize(new THREE.Vector2());U.uRes.value.copy(s);
@@ -119,6 +124,7 @@ WI.register({
     return{
       chapter(i,prev){ch=i;if(i>=4)lensT=1;if(prev<0)D=DIST[i]*(i>=4?1.25:1.6);},
       click(){if(ch<4){lensT=lensT>.5?0:1;}},
+      view(i){view=i;astro.style.opacity=i?1:0;},
       drag(dx,dy){vy=-dx*.004;vp=dy*.003;yaw+=vy;pitch=WI.clamp(pitch+vp,-1.2,1.2);},
       resize,
       frame(t,dt,ct){
@@ -145,12 +151,19 @@ WI.register({
         end=ch===6?Math.min(1,end+dt*.25):Math.max(0,end-dt);U.uEnd.value=WI.smooth(.55,1,end)*.85;
         U.uFade.value=fade*(ch===6?1-WI.smooth(.9,1,end)*.95:1);
         renderer.render(scene,cam);
+        if(view){ // tumble slowly; in the last chapters the tide stretches the astronaut out
+          const sm=innerWidth<760,st=ch===5?1+2.4*WI.smooth(0,8,ct):ch===6?3.4:1,w=Math.min(innerWidth*.3,340);
+          const x=(sm?.5:.6)*innerWidth-w/2+Math.sin(t*.3)*12,y=innerHeight*(sm?.52:.5)-w*.27+Math.cos(t*.23)*10;
+          const glow=ch>=4?'sepia(.6) hue-rotate(-20deg) brightness(.9)':'contrast(1.15) brightness(1.05) sepia(.15)';
+          astro.style.filter=glow;astro.style.transform=`translate(${x}px,${y}px) rotate(${(t*6)%360}deg) scale(${1/Math.sqrt(st)},${st})`;
+          astro.style.opacity=ch===6?Math.max(0,1-end*1.4):1;
+        }
         const x=D,sp=x>=1?(Math.sqrt(1/x)*100).toFixed(1)+'% of light':'faster than light';
         const tid=1.14e-4/(x*x*x);
         ctx.reads([['Distance to center',km(x*RS)],['Your speed',sp],['Your time left',dur((2/3)*(RS/C)*Math.pow(x,1.5))],
           ['Stretch, head to toe',tid<.01?'none you’d feel':tid<1e3?tid.toFixed(tid<10?2:0)+' g':'fatal']]);
       },
-      stop(){quad.geometry.dispose();quad.material.dispose();}
+      stop(){astro.remove();quad.geometry.dispose();quad.material.dispose();}
     };
   }
 });
