@@ -6,8 +6,8 @@ void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);float f=pow(1.-a
 const GLASS_VS='varying vec3 vN,vW;void main(){vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
 WI.register({
   id:'fourd',q:'What if we were 4D beings?',t1:'Beings from',t2:'the fourth dimension',pixel:1,
-  hint:'Drag to turn it · scroll for the next chapter',
-  credit:'Milky Way: ESO / S. Brunier (CC BY 4.0) · 4D shapes drawn as their real 3D slices and projections',
+  hint:'Drag to walk around it · scroll for the next chapter',
+  credit:'A studio built live · 4D shapes drawn as their real 3D slices and projections',
   chapters:[
     {h:'Life in Flatland',p:'Picture beings living on a flat sheet with no up. When a ball passes through their world, they see a circle appear from nothing, grow, shrink and vanish.',
      more:'Edwin Abbott wrote about this in his 1884 novel Flatland. A Flatlander can only ever see slices of the ball, never the ball itself.'},
@@ -24,87 +24,110 @@ WI.register({
   ],
   start(ctx){
     const renderer=ctx.renderer;
-    const K=WI.space({clouds:false}),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,.01,500);
-    scene.add(K.sky);K.SU.uBright.value=.7;K.load().then(()=>ctx.ready());
+    renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+    const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,.05,200);
+    scene.background=new THREE.Color(0x0d0c0b);scene.fog=new THREE.Fog(0x0d0c0b,14,34);
+    // a quiet studio: soft reflections from big light panels
+    const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();
+    es.add(new THREE.Mesh(new THREE.SphereGeometry(20,32,16),new THREE.MeshBasicMaterial({color:0x151311,side:THREE.BackSide})));
+    [[0,9,0,14,14,1.6],[-9,4,4,6,9,1.1],[9,4,-3,6,9,.7]].forEach(([x,y,z,w,h,k])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(k,k*.96,k*.9),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,1,0);es.add(m);});
+    const env=pm.fromScene(es,.04).texture;scene.environment=env;
+    // floor that curves up into the back wall, like a photo studio
+    const floor=new THREE.Mesh(new THREE.CircleGeometry(30,96),new THREE.MeshStandardMaterial({color:0x121110,roughness:.38,metalness:0}));
+    floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+    const cove=new THREE.Mesh(new THREE.CylinderGeometry(16,16,24,96,1,true,Math.PI*.15,Math.PI*1.7),new THREE.MeshStandardMaterial({color:0x1a1816,roughness:.9,side:THREE.BackSide}));
+    cove.position.y=12;cove.receiveShadow=true;scene.add(cove);
+    const key=new THREE.SpotLight(0xfff1e0,2.1,40,.6,.75,1);key.position.set(5,9,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0003;key.shadow.radius=6;scene.add(key,key.target);
+    const rim=new THREE.SpotLight(0x9fc0ff,1.3,40,.6,.8,1);rim.position.set(-6,6,-6);scene.add(rim,rim.target);
+    scene.add(new THREE.HemisphereLight(0x2a2a30,0x0b0a09,.35));renderer.toneMappingExposure=.85;
     const root=new THREE.Group();scene.add(root);
-    const add=m=>{root.add(m);return m;};
-    const glow=(c,o)=>WI.addBlend(new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o==null?1:o}));
-    const glass=c=>{const m=new THREE.ShaderMaterial({uniforms:{uCol:{value:new THREE.Color(c)},uA:{value:1}},vertexShader:GLASS_VS,fragmentShader:GLASS_FS});return WI.addBlend(m);};
+    const glassM=c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.05,metalness:0,transmission:.92,thickness:.6,ior:1.45,transparent:true,envMapIntensity:1.3,clearcoat:1});
+    const glowM=(c,k)=>new THREE.MeshStandardMaterial({color:0x111111,emissive:c,emissiveIntensity:k==null?2.4:k,roughness:.4});
     const G={};
-    // 0. Flatland
+    // 0. Flatland is the floor itself: a ball passes down through it
     G.flat=new THREE.Group();
-    const grid=new THREE.GridHelper(8,32,0x4466aa,0x223355);grid.material.transparent=true;grid.material.opacity=.45;G.flat.add(grid);
-    const sheet=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshBasicMaterial({color:0x0a1430,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));sheet.rotation.x=-Math.PI/2;G.flat.add(sheet);
-    const ball=new THREE.Mesh(new THREE.SphereGeometry(1,64,48),glass(0x88bbff));G.flat.add(ball);
-    const ringF=new THREE.Mesh(new THREE.TorusGeometry(1,.025,12,128),glow(0xffa860));ringF.rotation.x=Math.PI/2;G.flat.add(ringF);
-    const disc=new THREE.Mesh(new THREE.CircleGeometry(1,96),glow(0xff7a30,.25));disc.rotation.x=-Math.PI/2;G.flat.add(disc);
-    add(G.flat);
-    // 1. the 4D ball
-    G.hyper=new THREE.Group();const hs=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),glass(0xffb070));G.hyper.add(hs);
-    const core=new THREE.Mesh(new THREE.SphereGeometry(.3,32,24),glow(0xffd0a0,.25));G.hyper.add(core);add(G.hyper);
-    // 2. tesseract
+    const sheet=new THREE.Mesh(new THREE.CircleGeometry(3.4,96),new THREE.MeshStandardMaterial({color:0x0c1626,roughness:.3,metalness:.1,emissive:0x071226,emissiveIntensity:.5}));
+    sheet.rotation.x=-Math.PI/2;sheet.position.y=.004;sheet.receiveShadow=true;G.flat.add(sheet);
+    const lines=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CircleGeometry(3.4,96)),new THREE.LineBasicMaterial({color:0x4d7fd0}));lines.rotation.x=-Math.PI/2;lines.position.y=.006;G.flat.add(lines);
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),glassM(0xcfe2ff));ball.castShadow=true;G.flat.add(ball);
+    const slice=new THREE.Mesh(new THREE.RingGeometry(.96,1,128),new THREE.MeshBasicMaterial({color:0xffa860,toneMapped:false}));slice.rotation.x=-Math.PI/2;slice.position.y=.01;G.flat.add(slice);
+    const sliceFill=new THREE.Mesh(new THREE.CircleGeometry(1,96),new THREE.MeshBasicMaterial({color:0xff7a30,transparent:true,opacity:.22,toneMapped:false}));sliceFill.rotation.x=-Math.PI/2;sliceFill.position.y=.008;G.flat.add(sliceFill);
+    root.add(G.flat);
+    // 1. a ball from 4D: grows out of a point on the floor, swells, shrinks away
+    G.hyper=new THREE.Group();const hs=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),glassM(0xffc79a));hs.castShadow=true;G.hyper.add(hs);
+    const hcore=new THREE.Mesh(new THREE.SphereGeometry(.18,32,24),glowM(0xffa860,3));G.hyper.add(hcore);root.add(G.hyper);
+    // 2. the tesseract, turning above a stone plinth
     G.tess=new THREE.Group();
+    const plinth=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.4,.8,64),new THREE.MeshStandardMaterial({color:0x1f1d1b,roughness:.6}));plinth.position.y=.4;plinth.castShadow=plinth.receiveShadow=true;G.tess.add(plinth);
     const V4=[];for(let i=0;i<16;i++)V4.push([i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]);
     const E=[];for(let i=0;i<16;i++)for(let j=i+1;j<16;j++){const d=i^j;if(d&&!(d&(d-1)))E.push([i,j,Math.log2(d)]);}
-    const rod=new THREE.CylinderGeometry(1,1,1,10,1,true);
-    const rods=E.map(e=>{const m=new THREE.Mesh(rod,glow(e[2]===3?0xffa860:0x8fbcff,.9));G.tess.add(m);return m;});
-    const knots=V4.map(()=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),glow(0xffffff,.9));G.tess.add(s);return s;});
-    add(G.tess);
-    // 3. the safe
+    const rod=new THREE.CylinderGeometry(1,1,1,16,1,true);
+    const metal=new THREE.MeshStandardMaterial({color:0xd9dde4,roughness:.18,metalness:1}),warm=new THREE.MeshStandardMaterial({color:0xe7b27a,roughness:.2,metalness:1});
+    const rods=E.map(e=>{const m=new THREE.Mesh(rod,e[2]===3?warm:metal);m.castShadow=true;G.tess.add(m);return m;});
+    const knots=V4.map(()=>{const k=new THREE.Mesh(new THREE.SphereGeometry(.05,20,14),metal);k.castShadow=true;G.tess.add(k);return k;});
+    root.add(G.tess);
+    // 3. a locked glass safe with a jewel inside
     G.safe=new THREE.Group();
-    const box=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2,2,2)),new THREE.LineBasicMaterial({color:0xd8b070}));G.safe.add(box);
-    const walls=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),new THREE.MeshBasicMaterial({color:0x2a2010,transparent:true,opacity:.35,depthWrite:false}));G.safe.add(walls);
-    const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.35,0),glass(0x7fe0ff));G.safe.add(gem);add(G.safe);
-    // 4. mirror twin: an L of four cubes, one marked
-    G.mir=new THREE.Group();const cubes=[[0,0,0],[0,1,0],[0,2,0],[1,0,0],[0,0,1]].map((p,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.92,.92,.92),glass(i===3?0xffa860:0x8fbcff));m.userData.p=p;G.mir.add(m);return m;});add(G.mir);
-    // 5. orbits in 4D
-    G.orb=new THREE.Group();const star=new THREE.Mesh(new THREE.SphereGeometry(.35,48,32),glow(0xffd9a0));G.orb.add(star);
-    const halo=new THREE.Sprite(WI.addBlend(new THREE.SpriteMaterial({map:WI.glowTex([[0,'rgba(255,210,150,.9)'],[.3,'rgba(255,160,80,.2)'],[1,'rgba(0,0,0,0)']])})));halo.scale.set(2.2,2.2,1);G.orb.add(halo);
-    const planet=new THREE.Mesh(new THREE.SphereGeometry(.09,24,16),glow(0x8fbcff));G.orb.add(planet);
-    const TR=400,trailG=new THREE.BufferGeometry();trailG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(TR*3),3));
-    const trail=new THREE.Line(trailG,glow(0x8fbcff,.5));G.orb.add(trail);add(G.orb);
+    const frameM=new THREE.MeshStandardMaterial({color:0x2a2a2c,roughness:.35,metalness:.9});
+    const box=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.8,1.8),glassM(0xdfe6ee));box.position.y=.9;G.safe.add(box);
+    const fr=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.82,1.82,1.82)),new THREE.LineBasicMaterial({color:0x8a8a8e}));fr.position.y=.9;G.safe.add(fr);
+    const base=new THREE.Mesh(new THREE.BoxGeometry(2,.12,2),frameM);base.position.y=.06;base.castShadow=base.receiveShadow=true;G.safe.add(base);
+    
+    const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.32,0),new THREE.MeshPhysicalMaterial({color:0x7fe0ff,roughness:0,metalness:0,transmission:.8,thickness:.4,ior:2.4,clearcoat:1,emissive:0x0a3040,emissiveIntensity:.6}));gem.castShadow=true;G.safe.add(gem);
+    root.add(G.safe);
+    // 4. a shape and its mirror twin
+    G.mir=new THREE.Group();
+    const blk=new THREE.BoxGeometry(.9,.9,.9);const cubeM=new THREE.MeshStandardMaterial({color:0x8d96a3,roughness:.35,metalness:.1}),markM=new THREE.MeshStandardMaterial({color:0xc76a32,roughness:.35});
+    const cubes=[[0,0,0],[0,1,0],[0,2,0],[1,0,0],[0,0,1]].map((p,i)=>{const m=new THREE.Mesh(blk,i===3?markM:cubeM);m.castShadow=m.receiveShadow=true;m.userData.p=p;G.mir.add(m);return m;});root.add(G.mir);
+    // 5. orbits: a little lamp of a star on a stand, a planet that can't hold its orbit
+    G.orb=new THREE.Group();
+    const stand=new THREE.Mesh(new THREE.CylinderGeometry(.04,.06,1.6,16),frameM);stand.position.y=.8;stand.castShadow=true;G.orb.add(stand);
+    const foot=new THREE.Mesh(new THREE.CylinderGeometry(.5,.55,.08,48),frameM);foot.position.y=.04;foot.castShadow=foot.receiveShadow=true;G.orb.add(foot);
+    const star=new THREE.Mesh(new THREE.SphereGeometry(.32,48,32),glowM(0xffcf8a,4));star.position.y=1.9;G.orb.add(star);
+    const starL=new THREE.PointLight(0xffc88a,6,12,1.5);starL.position.y=1.9;starL.castShadow=true;G.orb.add(starL);
+    const planet=new THREE.Mesh(new THREE.SphereGeometry(.12,32,24),new THREE.MeshStandardMaterial({color:0x6f9fd8,roughness:.5}));planet.castShadow=true;G.orb.add(planet);
+    const TRL=420,trailG=new THREE.BufferGeometry();trailG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(TRL*3),3));
+    const trail=new THREE.Line(trailG,new THREE.LineBasicMaterial({color:0x8fbcff,transparent:true,opacity:.6}));G.orb.add(trail);root.add(G.orb);
     const KEY=['flat','hyper','tess','safe','mir','orb'];
-    let ch=0,ct=0,yaw=.4,pitch=.35,vy=0,vp=0,fade=1,orbit={r:2.4,a:0,vr:0,va:.62,n:0,hist:[]};
+    setTimeout(()=>ctx.ready(),150);
+    let ch=0,ct=0,yaw=.5,pitch=.32,vy=0,vp=0,orbit;
     const up=new THREE.Vector3(0,1,0),pa=new THREE.Vector3();
     function edge(m,a,b,r){pa.copy(b).sub(a);const l=pa.length();m.position.copy(a).add(b).multiplyScalar(.5);m.scale.set(r,l,r);m.quaternion.setFromUnitVectors(up,pa.normalize());}
-    function resetOrbit(){orbit={r:2.4,a:0,vr:0,va:.62,n:0,hist:[]};}
+    function resetOrbit(){orbit={r:1.6,a:0,vr:0,va:.9,hist:[]};}resetOrbit();
     return{
-      chapter(i){ch=i;ct=0;fade=0;resetOrbit();},
-      drag(dx,dy){vy+=dx*.004;vp+=dy*.003;},
-      frame(t,dt,cht){
-        const sm=innerWidth<760;ct+=dt;fade=Math.min(1,fade+dt*1.2);
-        cam.aspect=innerWidth/innerHeight;cam.fov=sm?52:36;cam.updateProjectionMatrix();
-        yaw+=vy+dt*.06;pitch=WI.clamp(pitch+vp,-.4,1.2);vy*=.92;vp*=.9;
-        const D=ch===2?7:ch===5?8:7.5,cx=0,cy=0;
+      chapter(i){ch=i;ct=0;resetOrbit();},
+      drag(dx,dy){vy-=dx*.004;vp+=dy*.003;},
+      frame(t,dt){
+        const sm=innerWidth<760;ct+=dt;
+        cam.aspect=innerWidth/innerHeight;cam.fov=sm?50:34;
+        yaw+=vy+(WI.reduce?0:dt*.05);pitch=WI.clamp(pitch+vp,.08,1.1);vy*=.92;vp*=.9;
+        const D=ch===5?10.5:9.6,ty=ch===2?1.7:1;
+        cam.position.set(D*Math.sin(yaw)*Math.cos(pitch),ty+D*Math.sin(pitch),D*Math.cos(yaw)*Math.cos(pitch));cam.lookAt(0,ty,0);
         if(sm)cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.1,innerWidth,innerHeight);else cam.setViewOffset(innerWidth,innerHeight,-innerWidth*.2,0,innerWidth,innerHeight);
-        cam.position.set(cx+D*Math.sin(yaw)*Math.cos(pitch),cy+D*Math.sin(pitch),D*Math.cos(yaw)*Math.cos(pitch));cam.lookAt(cx,cy,0);
-        root.position.set(cx,cy,0);
+        cam.updateProjectionMatrix();
+        key.target.position.set(0,.8,0);rim.target.position.set(0,1,0);
         KEY.forEach((k,i)=>{G[k].visible=i===ch;});
-        const loop=(ct%7)/7;
-        if(ch===0){const y=1.5-3*loop;ball.position.y=y;const r=Math.sqrt(Math.max(0,1-y*y));ringF.scale.setScalar(Math.max(.001,r));disc.scale.setScalar(Math.max(.001,r));ringF.visible=disc.visible=r>0.01;}
-        if(ch===1){const w=1.25-2.5*loop,r=Math.sqrt(Math.max(0,1.1-w*w));hs.scale.setScalar(Math.max(.001,r*1.3));hs.visible=r>.01;core.scale.setScalar(Math.max(.001,r));hs.material.uniforms.uA.value=fade;}
-        if(ch===2||ch===3){
-          if(ch===2){const a=t*.45,b=t*.27;
-            const P=V4.map(v=>{let[x,y,z,w]=v;let c=Math.cos(a),s=Math.sin(a);[x,w]=[x*c-w*s,x*s+w*c];c=Math.cos(b);s=Math.sin(b);[y,w]=[y*c-w*s,y*s+w*c];
-              const k=1.9/(3.2-w);return new THREE.Vector3(x*k,y*k,z*k);});
-            E.forEach((e,i)=>edge(rods[i],P[e[0]],P[e[1]],.018));P.forEach((p,i)=>knots[i].position.copy(p));G.tess.rotation.y=t*.08;}
-          else{ // jewel leaves through the fourth direction: its slice in our space shrinks to nothing, then returns outside the safe
-            const k=(ct%8)/8,w=k<.4?k/.4:k<.6?1:1-(k-.6)/.4,out=k>=.5;
-            const s=Math.sqrt(Math.max(0,1-w*w));gem.scale.setScalar(Math.max(.001,s));gem.visible=s>.01;
-            gem.position.set(out?2.6:0,out?.2:0,0);gem.rotation.y=t;}
-        }
-        if(ch===4){const a=(ct%8)/8*Math.PI*2,c=Math.cos(a);cubes.forEach(m=>{const p=m.userData.p;m.position.set((p[0]-.3)*c,p[1]-1,p[2]-.3);m.scale.set(Math.max(.02,Math.abs(c))*1,1,1);});}
-        if(ch===5){ // inverse-cube gravity: a tiny nudge and the orbit unravels
-          const GM=.62*.62*Math.pow(2.4,4)*1.04,s=Math.min(dt,.03),sub=6;
-          for(let k=0;k<sub;k++){const h=s/sub,acc=-GM/Math.pow(orbit.r,3)+orbit.r*orbit.va*orbit.va;orbit.vr+=acc*h;const L=orbit.r*orbit.r*orbit.va;orbit.r+=orbit.vr*h;orbit.va=L/(orbit.r*orbit.r);orbit.a+=orbit.va*h;}
-          if(orbit.r<.38||orbit.r>6)resetOrbit();
-          planet.position.set(orbit.r*Math.cos(orbit.a),0,orbit.r*Math.sin(orbit.a));
-          orbit.hist.push(planet.position.clone());if(orbit.hist.length>TR)orbit.hist.shift();
+        const loop=(ct%8)/8;
+        if(ch===0){const y=1.4-2.8*loop;ball.position.y=y;const r=Math.sqrt(Math.max(0,1-y*y));slice.visible=sliceFill.visible=r>.01;slice.scale.setScalar(Math.max(.001,r));sliceFill.scale.setScalar(Math.max(.001,r));}
+        if(ch===1){const w=1.2-2.4*loop,r=Math.sqrt(Math.max(0,1-w*w))*1.1;hs.visible=hcore.visible=r>.01;hs.scale.setScalar(Math.max(.001,r));hs.position.y=r;hcore.position.y=r;hcore.scale.setScalar(Math.max(.001,r));}
+        if(ch===2){const a=t*.45,b=t*.27;
+          const P=V4.map(v=>{let[x,y,z,w]=v;let c=Math.cos(a),s=Math.sin(a);[x,w]=[x*c-w*s,x*s+w*c];c=Math.cos(b);s=Math.sin(b);[y,w]=[y*c-w*s,y*s+w*c];
+            const k=.85/(3.2-w);return new THREE.Vector3(x*k*1.9,y*k*1.9+1.85,z*k*1.9);});
+          E.forEach((e,i)=>edge(rods[i],P[e[0]],P[e[1]],.022));P.forEach((p,i)=>knots[i].position.copy(p));}
+        if(ch===3){const k=(ct%8)/8,w=k<.4?k/.4:k<.6?1:1-(k-.6)/.4,out=k>=.5,s=Math.sqrt(Math.max(0,1-w*w));
+          gem.visible=s>.01;gem.scale.setScalar(Math.max(.001,s));gem.position.set(out?2.1:0,out?.32*s:.9,out?.4:0);gem.rotation.y=t*.8;}
+        if(ch===4){const a=(ct%8)/8*Math.PI*2,c=Math.cos(a);cubes.forEach(m=>{const p=m.userData.p;m.position.set((p[0]-.3)*c,p[1]+.45,p[2]-.3);m.scale.set(Math.max(.02,Math.abs(c)),1,1);});}
+        if(ch===5){const GM=.9*.9*Math.pow(1.6,4)*1.03,h=Math.min(dt,.03)/6;
+          for(let k=0;k<6;k++){const acc=-GM/Math.pow(orbit.r,3)+orbit.r*orbit.va*orbit.va;orbit.vr+=acc*h;const L=orbit.r*orbit.r*orbit.va;orbit.r+=orbit.vr*h;orbit.va=L/(orbit.r*orbit.r);orbit.a+=orbit.va*h;}
+          if(orbit.r<.36)resetOrbit();
+          planet.position.set(orbit.r*Math.cos(orbit.a),1.9,orbit.r*Math.sin(orbit.a));
+          orbit.hist.push(planet.position.clone());if(orbit.hist.length>TRL)orbit.hist.shift();
           const arr=trailG.attributes.position.array;orbit.hist.forEach((p,i)=>{arr[i*3]=p.x;arr[i*3+1]=p.y;arr[i*3+2]=p.z;});trailG.setDrawRange(0,orbit.hist.length);trailG.attributes.position.needsUpdate=true;}
-        ctx.reads(ch===5?[['Gravity falls off as','1 / distance³']]:ch===2?[['Corners','16'],['Edges','32']]:[['Dimensions of space',ch===0?'2':ch===4?'4 (one in, one out)':'4']]);
+        ctx.reads(ch===5?[['Gravity falls off as','1 / distance³']]:ch===2?[['Corners','16'],['Edges','32']]:[['Dimensions of space',ch===0?'2 (the floor)':ch===4?'4 (one in, one out)':'4']]);
         renderer.render(scene,cam);
       },
-      stop(){scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
+      stop(){cam.clearViewOffset();env.dispose();pm.dispose();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});
+        renderer.shadowMap.enabled=false;renderer.toneMapping=THREE.NoToneMapping;}
     };
   }
 });

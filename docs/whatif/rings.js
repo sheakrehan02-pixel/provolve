@@ -1,5 +1,6 @@
 /* What if Earth had rings like Saturn?  A real Earth with rings modeled on Saturn's, seen from space and from the ground. */
 (function(){
+function ringD(r){if(r<1.3||r>2.3)return 0;let d=Math.min(1,(r-1.3)/.06)*Math.min(1,(2.3-r)/.06);if(r>1.9&&r<2.02)d*=.08;if(r<1.55)d*=.45;return d;}
 const RING_FS=`
 varying vec3 vW,vL;uniform vec3 uSun,uSunL;uniform float uFade;
 float ringDens(float r){if(r<1.3||r>2.3)return 0.;float d=smoothstep(1.3,1.36,r)*(1.-smoothstep(2.24,2.3,r));
@@ -49,6 +50,7 @@ WI.register({
      more:'The inner rings hide first. Head south from the Arctic and the arch would climb out of the southern horizon, wider every day of the trip.'}
   ],
   start(ctx){
+    const renderer=ctx.renderer;
     const K=WI.space({clouds:true}),{scene,cam,earth,tilt,EU}=K;
     tilt.rotation.z=.409;EU.uRing.value=1;
     const RU={uSun:{value:new THREE.Vector3()},uSunL:{value:new THREE.Vector3()},uFade:{value:1}};
@@ -62,7 +64,7 @@ WI.register({
     dome.renderOrder=-1;scene.add(dome);
     // in ground views the planet under your feet is drawn as dark land
     const groundMat=new THREE.MeshBasicMaterial({color:0x07080a});
-    const TR=WI_TERRAIN,T=TR.terrain(ctx);T.use('earth',9.1);const EP=TR.presets.earth;let gfade=0;
+    const G=WI_GROUND.make(ctx,'earth',{seed:9,lite:innerWidth<760}),EP=WI_GROUND.presets.earth;let gfade=0;
     const earthMat=earth.material;
     K.load().then(()=>ctx.ready());
     cam.near=.00005;cam.updateProjectionMatrix();
@@ -139,23 +141,26 @@ WI.register({
         const landed=to.ground&&tr>=1&&to.g;
         gfade=landed?Math.min(1,gfade+dt*1.2):0;
         if(landed){   // standing on a generated landscape, with the rings computed in the sky
-          const G=to.g,U=T.U,sun=G.sun,day=WI.smooth(-.12,.12,sun.y);
-          U.uSun.value.copy(sun);U.uSunI.value=WI.smooth(-.02,.08,sun.y);U.uAxis.value.copy(G.axis);U.uRings.value=1;
-          U.uRingLit.value=Math.sign(sun.dot(G.axis))===(G.north?1:-1)?1:.35;
-          const k=Math.max(day,.015);
-          U.uSkyZ.value.set(...EP.skyZ.map(v=>v*k));U.uSkyH.value.set(...EP.skyH.map(v=>v*k));U.uFog.value.set(...EP.fog.map(v=>v*k));
-          U.uStars.value=1-day;U.uClouds.value=.55*day;U.uExpo.value=(1+(1-day)*2.2)*gfade;
-          const f=G.fwd.clone(),fw=new THREE.Vector3();
+          const Gp=to.g,sun=Gp.sun,day=WI.smooth(-.12,.12,sun.y),SU=G.SU;
+          // does the ring plane shade the Sun right here?
+          let shade=1;{const C=new THREE.Vector3(0,-1,0),dn=sun.dot(Gp.axis);if(Math.abs(dn)>1e-5){const tt=C.dot(Gp.axis)/dn;if(tt>0){const r=sun.clone().multiplyScalar(tt).sub(C).length();
+            shade=1-ringD(r)*.85;}}}
+          G.setSun(sun,WI.smooth(-.02,.08,sun.y)*shade);
+          SU.uAxis.value.copy(Gp.axis);SU.uRings.value=1;SU.uRingLit.value=Math.sign(sun.dot(Gp.axis))===(Gp.north?1:-1)?1:.35;
+          const k=Math.max(day,.02);G.setSky(EP.skyZ.map(v=>v*k),EP.skyH.map(v=>v*k),EP.fog.map(v=>v*k));
+          SU.uStars.value=1-day;SU.uClouds.value=.55*day;G.hemi.intensity=EP.hemi*(.05+.95*day)+.08*(1-day);
+          renderer.toneMappingExposure=EP.expo*(1+(1-day)*1.6)*gfade;
+          const f=Gp.fwd.clone(),fw=new THREE.Vector3();
           fw.copy(f).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);const pa=Math.asin(WI.clamp(fw.y,-1,1))+pitch;const hz=Math.hypot(fw.x,fw.z)||1;
           const dir=new THREE.Vector3(fw.x/hz*Math.cos(pa),Math.sin(pa),fw.z/hz*Math.cos(pa));
-          const eye=new THREE.Vector3(0,1.7,0);T.view(eye,eye.clone().add(dir),innerWidth<760?78:64);T.render(t);
+          const eye=new THREE.Vector3(0,1.7,0);G.render(t,eye,eye.clone().add(dir),innerWidth<760?78:64);
         }
-        else K.frame(t);
+        else{renderer.toneMappingExposure=1;K.frame(t);}
         const s=SH[ch],gv=cam.position.length()<1.02;
         ctx.reads(gv&&s.k==='ground'?[['Where you are',s.lat<5?'The equator':s.lat>60?'68° N, the Arctic':'New York, 40.7° N'],['Local time',s.ha>2?'Midnight':s.lat<5?'Morning':'3 PM']]
           :[['Ring width','6,400 km'],['Ring thickness','about 10 m']]);
       },
-      stop(){earth.material=earthMat;groundMat.dispose();T.dispose();K.dispose();}
+      stop(){earth.material=earthMat;groundMat.dispose();G.dispose();K.dispose();}
     };
   }
 });

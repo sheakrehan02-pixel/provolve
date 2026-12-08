@@ -54,11 +54,11 @@ void main(){
   col+=vec3(.18,.03,.01)*(1.-smoothstep(0.,w*2.5,ang))*.35;
  }else{
   vec3 p=uCam,v=rd;vec3 hv=cross(p,v);float h2=dot(hv,hv),tr=1.;
-  for(int i=0;i<240;i++){
+  for(int i=0;i<170;i++){
    float r=length(p);
    if(r<1.){tr=0.;break;}
    if(r>70.&&dot(p,v)>0.)break;
-   float dt=clamp(.045*r,.012,3.);
+   float dt=clamp(.06*r,.015,4.);
    vec3 a=-1.5*h2*p/pow(r,5.)*uLens;
    vec3 np=p+v*dt+.5*a*dt*dt;
    vec3 na=-1.5*h2*np/pow(length(np),5.)*uLens;
@@ -82,7 +82,7 @@ function dur(s){if(s<1)return (s*1000).toFixed(0)+' ms';if(s<120)return s.toFixe
 
 WI.register({
   views:['First person','Third person'],
-  id:'blackhole',q:'What if you fell into a black hole?',t1:'Beyond the',t2:'event horizon',pixel:.72,
+  id:'blackhole',q:'What if you fell into a black hole?',t1:'Beyond the',t2:'event horizon',pixel:.62,
   hint:'Click to switch the lens off · drag to orbit · scroll for the next chapter',
   credit:'Milky Way: ESO / S. Brunier (CC BY 4.0) · light bending traced live around a non-spinning black hole the size of Sagittarius A*',
   chapters:[
