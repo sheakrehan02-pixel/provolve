@@ -23,6 +23,7 @@ WI.register({
      more:'Microbes around hydrothermal vents do not need sunlight at all; they live on chemical energy. Some scientists think life on Earth might have started in exactly such places.'}
   ],
   start(ctx){
+    const renderer=ctx.renderer;
     const K=WI.space(),{cam,earth,tilt,EU,SU}=K;
     tilt.rotation.z=-.41;
     const moon=new THREE.Mesh(new THREE.SphereGeometry(.27,64,48),new THREE.MeshStandardMaterial({color:0x888888,roughness:1,metalness:0}));
@@ -31,7 +32,7 @@ WI.register({
     WI.tex('moon',2048).then(t=>{if(t){moon.material.map=t;moon.material.color.set(0xffffff);moon.material.needsUpdate=true;}});
     K.load().then(()=>ctx.ready());
     // first person: you, standing in a field, as the light goes (all generated, no photos)
-    const TR=WI_TERRAIN,TG=TR.terrain(ctx);TG.use("earth",4.2);const EP=TR.presets.earth;
+    const G=WI_GROUND.make(ctx,"earth",{seed:5,lite:innerWidth<760}),EP=WI_GROUND.presets.earth;
     const groundSun=new THREE.Vector3(-.55,.32,-.62).normalize();
     let lyaw=.35,lpitch=.04,lvy=0,lvp=0;
     let view=1;
@@ -63,23 +64,21 @@ WI.register({
         drift=ch>=2?drift+dt*.012:Math.max(0,drift-dt*.05);
         tilt.position.set(-drift*.6,0,-drift*3);
         K.setSun(sunDir,amt);sunL.position.copy(sunDir);sunL.intensity=2.2*amt;
-        if(view===1)K.frame(t);
+        if(view===1){renderer.toneMappingExposure=1;K.frame(t);}
         else{
-          const U=TG.U,night=1-amt,k=Math.max(amt,.012);
-          U.uSun.value.copy(groundSun);U.uSunI.value=amt;
-          U.uSkyZ.value.set(...EP.skyZ.map(v=>v*k)).add(new THREE.Vector3(.004,.006,.014).multiplyScalar(night));
-          U.uSkyH.value.set(...EP.skyH.map(v=>v*k)).add(new THREE.Vector3(.01,.012,.02).multiplyScalar(night));
-          U.uFog.value.set(...EP.fog.map(v=>v*k)).add(new THREE.Vector3(.006,.008,.014).multiplyScalar(night));
-          U.uStars.value=night;U.uClouds.value=1-EU.uOceanIce.value*.6;U.uSnow.value=EU.uIce.value;U.uAirGlow.value=.004*night;
-          U.uExpo.value=1+night*3;
+          const night=1-amt,k=Math.max(amt,.02),nb=[.004,.006,.014].map(v=>v*night);
+          G.setSun(groundSun,amt);
+          G.setSky(EP.skyZ.map((v,i)=>v*k+nb[i]),EP.skyH.map((v,i)=>v*k+nb[i]*2),EP.fog.map((v,i)=>v*k+nb[i]*1.5));
+          G.SU.uStars.value=night;G.SU.uClouds.value=1-EU.uOceanIce.value*.7;G.frost(EU.uIce.value);
+          G.hemi.intensity=EP.hemi*(.05+.95*amt)+.06*night;renderer.toneMappingExposure=EP.expo*(1+night*1.8);
           lyaw+=lvy;lpitch=WI.clamp(lpitch+lvp,-.6,1.2);lvy*=.88;lvp*=.88;
           const sm=innerWidth<760,eye=new THREE.Vector3(0,1.7,0),tgt=eye.clone().add(new THREE.Vector3(Math.sin(lyaw)*Math.cos(lpitch),Math.sin(lpitch),-Math.cos(lyaw)*Math.cos(lpitch)));
-          TG.view(eye,tgt,sm?68:55);TG.render(t);
+          G.render(t,eye,tgt,sm?68:55);
         }
         ctx.reads([['Since the Sun vanished',sim<0?'not yet · '+Math.ceil(-sim/60)+' min of light left':fmtT(sim)],
           ['Average temperature',Math.round(T)+' °C'],['Distance flown off course',sim<=0?'none yet':sim*30<1e6?Math.round(sim*30).toLocaleString()+' km':sim*30<1e9?Math.round(sim*30/1e6).toLocaleString()+' million km':(sim*30/1e9).toFixed(1)+' billion km']]);
       },
-      stop(){TG.dispose();K.dispose();}
+      stop(){G.dispose();K.dispose();}
     };
   }
 });
