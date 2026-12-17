@@ -33,7 +33,7 @@ WI.register({
     [[0,9,0,14,14,1.6],[-9,4,4,6,9,1.1],[9,4,-3,6,9,.7]].forEach(([x,y,z,w,h,k])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(k,k*.96,k*.9),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,1,0);es.add(m);});
     const env=pm.fromScene(es,.04).texture;scene.environment=env;
     // floor that curves up into the back wall, like a photo studio
-    const floor=new THREE.Mesh(new THREE.CircleGeometry(30,96),new THREE.MeshStandardMaterial({color:0x121110,roughness:.38,metalness:0}));
+    const floor=new THREE.Mesh(new THREE.CircleGeometry(30,96),new THREE.MeshStandardMaterial({color:0x16202d,roughness:.24,metalness:.38}));
     floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
     const cove=new THREE.Mesh(new THREE.CylinderGeometry(16,16,24,96,1,true,Math.PI*.15,Math.PI*1.7),new THREE.MeshStandardMaterial({color:0x1a1816,roughness:.9,side:THREE.BackSide}));
     cove.position.y=12;cove.receiveShadow=true;scene.add(cove);
@@ -62,9 +62,20 @@ WI.register({
     const V4=[];for(let i=0;i<16;i++)V4.push([i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]);
     const E=[];for(let i=0;i<16;i++)for(let j=i+1;j<16;j++){const d=i^j;if(d&&!(d&(d-1)))E.push([i,j,Math.log2(d)]);}
     const rod=new THREE.CylinderGeometry(1,1,1,16,1,true);
-    const metal=new THREE.MeshStandardMaterial({color:0xd9dde4,roughness:.18,metalness:1}),warm=new THREE.MeshStandardMaterial({color:0xe7b27a,roughness:.2,metalness:1});
+    const metal=new THREE.MeshStandardMaterial({color:0x83bce7,roughness:.24,metalness:.83}),warm=new THREE.MeshStandardMaterial({color:0xff9c59,roughness:.18,metalness:.77,emissive:0x572404});
     const rods=E.map(e=>{const m=new THREE.Mesh(rod,e[2]===3?warm:metal);m.castShadow=true;G.tess.add(m);return m;});
-    const knots=V4.map(()=>{const k=new THREE.Mesh(new THREE.SphereGeometry(.05,20,14),metal);k.castShadow=true;G.tess.add(k);return k;});
+    const knots=V4.map(()=>{const k=new THREE.Mesh(new THREE.SphereGeometry(.059,32,20),warm);k.castShadow=true;G.tess.add(k);return k;});
+    // Project the six faces of one cubic cell with the same rotation as its edges.
+    const cellGeometry=new THREE.BufferGeometry();
+    const vertices=new THREE.BufferAttribute(new Float32Array(24),3);
+    cellGeometry.setAttribute('position',vertices);
+    cellGeometry.setIndex([0,1,3,0,3,2,4,6,7,4,7,5,0,4,5,0,5,1,2,3,7,2,7,6,0,2,6,0,6,4,1,5,7,1,7,3]);
+    const cell=new THREE.Mesh(cellGeometry,new THREE.MeshPhysicalMaterial({
+      color:0x77cfff,roughness:.18,metalness:.24,transparent:true,
+      opacity:.23,depthWrite:false,side:THREE.DoubleSide,flatShading:true
+    }));
+    cell.frustumCulled=false;
+    G.tess.add(cell);
     root.add(G.tess);
     // 3. a locked glass safe with a jewel inside
     G.safe=new THREE.Group();
@@ -94,13 +105,21 @@ WI.register({
     const up=new THREE.Vector3(0,1,0),pa=new THREE.Vector3();
     function edge(m,a,b,r){pa.copy(b).sub(a);const l=pa.length();m.position.copy(a).add(b).multiplyScalar(.5);m.scale.set(r,l,r);m.quaternion.setFromUnitVectors(up,pa.normalize());}
     function resetOrbit(){orbit={r:1.6,a:0,vr:0,va:.9,hist:[]};}resetOrbit();
+    let phase=0;
     return{
-      chapter(i){ch=i;ct=0;resetOrbit();},
+      get experiment(){
+        if(ch===5)return null;
+        return {name:ch===2?'4D rotation':'Cycle',value:()=>phase,
+          format:x=>ch===2?Math.round(x*360)+'°':Math.round(x*100)+'%',
+          set:x=>{ct=x*(ch===2?Math.PI*2/.45:8);phase=x}};
+      },
+      chapter(i){ch=i;ct=phase=0;resetOrbit();},
       drag(dx,dy){vy-=dx*.004;vp+=dy*.003;},
       frame(t,dt){
         const sm=innerWidth<760;ct+=dt;
         cam.aspect=innerWidth/innerHeight;cam.fov=sm?50:34;
-        yaw+=vy+(WI.reduce?0:dt*.05);pitch=WI.clamp(pitch+vp,.08,1.1);vy*=.92;vp*=.9;
+        const h=WI.motion(ctx.cameraDt,.92),v=WI.motion(ctx.cameraDt,.9);
+        yaw+=vy*h.travel+(WI.reduce?0:dt*.05);pitch=WI.clamp(pitch+vp*v.travel,.08,1.1);vy*=h.decay;vp*=v.decay;
         const D=ch===5?10.5:9.6,ty=ch===2?1.7:1;
         cam.position.set(D*Math.sin(yaw)*Math.cos(pitch),ty+D*Math.sin(pitch),D*Math.cos(yaw)*Math.cos(pitch));cam.lookAt(0,ty,0);
         if(sm)cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.1,innerWidth,innerHeight);else cam.setViewOffset(innerWidth,innerHeight,-innerWidth*.2,0,innerWidth,innerHeight);
@@ -108,20 +127,24 @@ WI.register({
         key.target.position.set(0,.8,0);rim.target.position.set(0,1,0);
         KEY.forEach((k,i)=>{G[k].visible=i===ch;});
         const loop=(ct%8)/8;
+        phase=ch===2?(ct*.45/(Math.PI*2))%1:loop;
         if(ch===0){const y=1.4-2.8*loop;ball.position.y=y;const r=Math.sqrt(Math.max(0,1-y*y));slice.visible=sliceFill.visible=r>.01;slice.scale.setScalar(Math.max(.001,r));sliceFill.scale.setScalar(Math.max(.001,r));}
         if(ch===1){const w=1.2-2.4*loop,r=Math.sqrt(Math.max(0,1-w*w))*1.1;hs.visible=hcore.visible=r>.01;hs.scale.setScalar(Math.max(.001,r));hs.position.y=r;hcore.position.y=r;hcore.scale.setScalar(Math.max(.001,r));}
-        if(ch===2){const a=t*.45,b=t*.27;
+        if(ch===2){const a=ct*.45,b=ct*.27;
           const P=V4.map(v=>{let[x,y,z,w]=v;let c=Math.cos(a),s=Math.sin(a);[x,w]=[x*c-w*s,x*s+w*c];c=Math.cos(b);s=Math.sin(b);[y,w]=[y*c-w*s,y*s+w*c];
             const k=.85/(3.2-w);return new THREE.Vector3(x*k*1.9,y*k*1.9+1.85,z*k*1.9);});
+          for(let i=0;i<8;i++)vertices.setXYZ(i,P[i].x,P[i].y,P[i].z);
+          vertices.needsUpdate=true;
+          cellGeometry.computeVertexNormals();
           E.forEach((e,i)=>edge(rods[i],P[e[0]],P[e[1]],.022));P.forEach((p,i)=>knots[i].position.copy(p));}
         if(ch===3){const k=(ct%8)/8,w=k<.4?k/.4:k<.6?1:1-(k-.6)/.4,out=k>=.5,s=Math.sqrt(Math.max(0,1-w*w));
           gem.visible=s>.01;gem.scale.setScalar(Math.max(.001,s));gem.position.set(out?2.1:0,out?.32*s:.9,out?.4:0);gem.rotation.y=t*.8;}
         if(ch===4){const a=(ct%8)/8*Math.PI*2,c=Math.cos(a);cubes.forEach(m=>{const p=m.userData.p;m.position.set((p[0]-.3)*c,p[1]+.45,p[2]-.3);m.scale.set(Math.max(.02,Math.abs(c)),1,1);});}
-        if(ch===5){const GM=.9*.9*Math.pow(1.6,4)*1.03,h=Math.min(dt,.03)/6;
-          for(let k=0;k<6;k++){const acc=-GM/Math.pow(orbit.r,3)+orbit.r*orbit.va*orbit.va;orbit.vr+=acc*h;const L=orbit.r*orbit.r*orbit.va;orbit.r+=orbit.vr*h;orbit.va=L/(orbit.r*orbit.r);orbit.a+=orbit.va*h;}
+        if(ch===5){const GM=.9*.9*Math.pow(1.6,4)*1.03,steps=Math.max(1,Math.ceil(dt/.004)),h=dt/steps;
+          for(let k=0;k<steps;k++){const acc=-GM/Math.pow(orbit.r,3)+orbit.r*orbit.va*orbit.va;orbit.vr+=acc*h;const L=orbit.r*orbit.r*orbit.va;orbit.r+=orbit.vr*h;orbit.va=L/(orbit.r*orbit.r);orbit.a+=orbit.va*h;}
           if(orbit.r<.36)resetOrbit();
           planet.position.set(orbit.r*Math.cos(orbit.a),1.9,orbit.r*Math.sin(orbit.a));
-          orbit.hist.push(planet.position.clone());if(orbit.hist.length>TRL)orbit.hist.shift();
+          if(dt>0)orbit.hist.push(planet.position.clone());if(orbit.hist.length>TRL)orbit.hist.shift();
           const arr=trailG.attributes.position.array;orbit.hist.forEach((p,i)=>{arr[i*3]=p.x;arr[i*3+1]=p.y;arr[i*3+2]=p.z;});trailG.setDrawRange(0,orbit.hist.length);trailG.attributes.position.needsUpdate=true;}
         ctx.reads(ch===5?[['Gravity falls off as','1 / distance³']]:ch===2?[['Corners','16'],['Edges','32']]:[['Dimensions of space',ch===0?'2 (the floor)':ch===4?'4 (one in, one out)':'4']]);
         renderer.render(scene,cam);

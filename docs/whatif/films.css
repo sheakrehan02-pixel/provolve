@@ -112,3 +112,41 @@
 }
 
 @media (prefers-reduced-motion:reduce){#t .w{transition:none}#chap.swap{animation:none}}
+
+/* The opening dissolves directly into the interactive camera. */
+#sim .opening{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#030409;z-index:6;pointer-events:none;opacity:0;transition:opacity .32s}
+#sim .opening.visible{opacity:1}
+#sim #cut{position:absolute;z-index:7;bottom:6%;right:4%;font:13px var(--mono);padding:12px 18px;background:#090a0ecc;border:1px solid #ffffff70;border-radius:30px}
+#chap .row{flex-wrap:wrap;gap:12px 18px}
+#sim #replay{color:var(--amber)}
+body:has(#sim:not(.hidden)) #studio-open{display:none}
+@media(max-width:760px){
+ #sim .opening{object-fit:contain}
+ #sim #cut{bottom:12%;right:50%;transform:translateX(50%)}
+ #chap .row{font-size:10px;gap:12px}
+ #rail{bottom:57px}
+ #pager{bottom:17px}
+ #views{bottom:81px}
+}
+
+/* Controls stay with the chapter so the scene is unobstructed. */
+#sim #lab[hidden],#sim #exitFocus[hidden]{display:none}
+#sim.testing #chap :is(#cp,#cm,#deeper,#fold){display:none}
+#sim.testing #chap{background:linear-gradient(100deg,#090e16eb,#0b111ded);padding:18px;border-left:2px solid var(--amber);box-sizing:border-box}
+#sim #lab{font:12px/1.5 var(--mono);margin-top:12px;border-top:1px solid #ffffff38}
+#sim #lab .transport,#sim #lab label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#sim #lab label[hidden]{display:none}
+#sim #lab button{font:inherit;padding:12px 0}
+#sim #lab input{min-width:44px;flex:1;accent-color:var(--amber);height:32px}
+#lab output{min-width:5ch;text-align:right}
+#sim #lab [aria-pressed=true],#chap button[aria-expanded=true],#lab output{color:var(--amber)}
+#sim.immersive :is(.ui,.vig,#fx){display:none}
+#sim #exitFocus{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:5;border:1px solid #ffffff55;padding:10px 15px;background:#070a11b0;font:12px var(--mono);border-radius:24px;opacity:.65}
+#sim #exitFocus:hover,#sim #exitFocus:focus-visible{opacity:1}
+@media(max-width:760px){
+ #sim #lab{font-size:11px}
+ #sim.testing #chap{bottom:120px;padding:12px}
+ #sim #lab label{gap:6px}
+ #sim #head{pointer-events:none}
+}
+@media(max-height:560px){#sim.testing #head,#sim.testing #hint{display:none}#sim.testing #chap{bottom:76px;max-height:60vh;overflow:auto}}

@@ -14,7 +14,7 @@ WI.register({
      more:'This is the trick: the orange circle is centered on the North Pole, and the blue line measures straight across it, over the pole, along the surface.'},
     {h:'π = 3',p:'Draw your circle along the 60th parallel, through Oslo, Helsinki, St. Petersburg and Anchorage, and measure across over the pole. π comes out at exactly 3.',
      more:'The circle is 20,015 km around and 6,672 km across, measured along the ground. Both are real distances you could walk (or sail, or fly) on the real Earth.'},
-    {h:'The equator',p:'Grow the circle all the way to the equator. Around it: 40,075 km. Across it, over the pole: 20,037 km. Here, π is 2.',
+    {h:'The equator',p:'Grow the circle all the way to the equator. Around it: 40,030 km. Across it, over the pole: 20,015 km. Here, π is 2.',
      more:'Keep going past the equator and the circle starts shrinking again while the distance across keeps growing. At the South Pole, the circle is a point and π is 0.'},
     {h:'Three right angles',p:'Walk from the North Pole down to the equator, turn 90°, walk a quarter of the way around, turn 90° again and head home. A triangle with three right angles: 270°.',
      more:'In flat space a triangle’s angles always add to 180°. Carl Friedrich Gauss measured a giant triangle between three German mountaintops in the 1820s to test whether space itself is curved.'},
@@ -27,18 +27,25 @@ WI.register({
     let ch=0,th=.12,thT=.12,tri=0,yaw=0,vy=0,dist=4.6,distT=4.6,diam=1;
     const sunDir=new THREE.Vector3(.8,.9,1).normalize();
     tilt.rotation.x=.95;
+    let custom=false;
     return{
-      chapter(i){ch=i;thT=[.12,.12,th3,Math.PI/2,0,th3][i];distT=i===5?11:4.6;if(i===1)th=.12;},
+      get experiment(){
+        if(ch===4)return null;
+        return {name:'Latitude',value:()=>1-th/(Math.PI/2),
+          format:x=>(x*90).toFixed(1)+'° N',
+          set:x=>{custom=true;th=thT=Math.max(.001,(1-x)*Math.PI/2)}};
+      },
+      chapter(i){custom=false;ch=i;thT=[.12,.12,th3,Math.PI/2,0,th3][i];distT=i===5?11:4.6;if(i===1)th=.12;},
       drag(dx){vy+=dx*.004;},
       frame(t,dt){
         const sm=innerWidth<760;
-        if(ch===1)thT=Math.min(.46,thT+dt*.045);
+        if(ch===1&&!custom)thT=Math.min(.46,thT+dt*.045);
         th+=(thT-th)*Math.min(1,dt*(ch===1?3:1.4));
         tri+=((ch===4?1:0)-tri)*Math.min(1,dt*2);
         dist+=(distT-dist)*Math.min(1,dt*1.2);
         diam+=((ch===4?0:1)-diam)*Math.min(1,dt*2);
         EU.uCircle.value=ch===4?0:Math.max(.001,th);EU.uTri.value=tri;EU.uDiam.value=diam;EU.uDiamLon.value=.6;
-        yaw+=vy;vy*=.92;earth.rotation.y=-t*.025+yaw;
+        const pan=WI.motion(ctx.cameraDt,.92);yaw+=vy*pan.travel;vy*=pan.decay;earth.rotation.y=-t*.025+yaw;
         cam.fov=sm?46:34;
         const lx=sm?0:-1.05*(dist/4.6),ly=0;
         cam.position.set(lx,ly+.15,dist);cam.lookAt(lx,ly,0);

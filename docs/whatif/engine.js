@@ -38,6 +38,8 @@ const LOCAL={earthDay:'earth-day',earthNight:'earth-night',moon:'moon'};   // ke
 function assetURLs(key,want){
   if(window.__WI_LOCAL&&__WI_LOCAL[key])return[__WI_LOCAL[key]];
   const out=[];
+  if(key==='earthClouds')out.push('whatif/img/clouds.webp');
+  if(key==='milkyway')out.push('whatif/img/galaxy.webp');
   if(LOCAL[key])out.push('whatif/img/'+LOCAL[key]+(want>=3840&&key!=='moon'?'-4k':'-2k')+'.jpg');
   const [h,n,ow]=ASSETS[key],e=encodeURIComponent(n).replace(/\(/g,'%28').replace(/\)/g,'%29');
   const w=want>=3840?3840:want>=1920?1920:1280;
@@ -83,17 +85,36 @@ void main(){
  vec3 tex=uHasDay>.5?texture2D(uDay,vUv).rgb:mix(vec3(.04,.12,.32),vec3(.25,.35,.18),step(.15,sin(vUv.x*31.)*sin(vUv.y*17.)));
  float oc=smoothstep(.03,.12,tex.b-tex.r*1.05);
  vec3 day=pow(tex,vec3(2.2));
- day=mix(day,vec3(.78,.82,.88),uIce*(1.-oc)*smoothstep(.0,.5,uIce+abs(vO.y)*.6));
- day=mix(day,vec3(.62,.72,.82),uOceanIce*oc);
- float l=dot(N,L),lit=smoothstep(-.06,.28,l)*uSunAmt;
+ // A textured frost line advances from the poles toward the equator.
+ float relief=texture2D(uDay,vUv*3.).g;
+ float polar=abs(vO.y)*.78+.14*relief+.08*tex.g;
+ float freeze=mix(uIce,uOceanIce,oc);
+ float frost=smoothstep(.84,1.03,polar+freeze*1.05)*smoothstep(0.,.15,freeze);
+ day=mix(day,mix(vec3(.38,.59,.78),vec3(.91,.96,1.),.45+relief*.55),frost);
+ float l=dot(N,L),lit=smoothstep(-.09,.12,l)*sqrt(max(.015,l))*uSunAmt;
  if(uRing>0.&&uSunO.y*vO.y<0.){float t=-vO.y/uSunO.y;vec3 q=vO+uSunO*t;lit*=1.-ringDens(length(q.xz))*.82*uRing;}
  vec3 col=day*(lit*1.25+uAmb);
- if(uHasClouds>.5){float c=texture2D(uClouds,vUv+vec2(uTime*.0015,0.)).r;col=mix(col,vec3(1.)*(lit*1.15+uAmb*.8),c*.85);}
+ if(uHasClouds>.5){
+   vec2 uv=vUv+vec2(uTime*.00028,0.);
+   float cloud=texture2D(uClouds,uv).r;
+   float shadow=texture2D(uClouds,uv+vec2(.0018,.001)).r;
+   col*=1.-.4*shadow;
+   col=mix(col,vec3(.94,.97,1.)*(lit*1.35+uAmb*.8),cloud*.94*(1.-.8*uOceanIce));
+   oc*=1.-cloud;
+  }
  vec3 R=reflect(-L,N);col+=vec3(1.,.93,.8)*pow(max(dot(R,V),0.),60.)*oc*lit*.3*(1.-uOceanIce);
  if(uHasNight>.5){vec3 n=pow(texture2D(uNight,vUv).rgb,vec3(2.2));float lum=max(n.r-n.b*.7,0.);col+=lum*vec3(1.,.72,.4)*(1.-smoothstep(0.,.25,lit))*uLights*2.2;}
- float fr=pow(1.-max(dot(N,V),0.),2.6);col+=vec3(.25,.5,1.)*fr*(lit*.9+uAmb*.4);
+ float fr=pow(clamp(1.-dot(N,V),0.,1.),2.6);
+ float glint=pow(max(dot(R,V),0.),290.);
+ col+=vec3(1.,.79,.5)*glint*lit*oc*(1.-frost)*1.8;col+=vec3(.15,.43,.98)*fr*(lit*.83+uAmb*.28);
+ col+=vec3(1.,.29,.06)*exp(-abs(l)*22.)*uSunAmt*(.021+.17*fr);
  if(uCircle>0.){float colat=acos(clamp(vO.y,-1.,1.)),lon=atan(vO.z,vO.x);
-  col+=vec3(1.,.6,.25)*line(colat-uCircle,.002)*2.2;
+  float track=line(colat-uCircle,.0025);
+  float progress=fract((lon-uTime*.62)/6.2831853);
+  float pulse=exp(-progress*9.);
+  col+=mix(vec3(1.,.32,.035),vec3(1.,.85,.34),pulse)*track*(1.9+3.*pulse);
+  vec3 waypoint=vec3(cos(uTime*.62)*sin(uCircle),cos(uCircle),sin(uTime*.62)*sin(uCircle));
+  col+=vec3(1.,.72,.22)*exp(-distance(normalize(vO),waypoint)*100.)*8.;
   if(uDiam>0.){float dl=sin(colat)*sin(lon-uDiamLon);col+=vec3(.45,.75,1.)*line(dl,.0015)*step(colat,uCircle)*2.*uDiam;}
  }
  if(uTri>0.){float colat=acos(clamp(vO.y,-1.,1.)),lon=atan(vO.z,vO.x);
@@ -106,11 +127,11 @@ void main(){
 }`;
 const ATMO_FS=`varying vec3 vN,vW;uniform vec3 uSun;uniform float uSunAmt,uAmb;
 void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);float k=pow(clamp(.74-dot(-N,V)*-1.,0.,1.),1.)*0.;
- float rim=pow(1.-abs(dot(N,V)),5.);float l=smoothstep(-.35,.5,dot(N,normalize(uSun)));
- vec3 c=vec3(.3,.58,1.)*rim*(l*uSunAmt*1.6+uAmb*.6);gl_FragColor=vec4(c,1.);}`;
+ float rim=pow(clamp(1.-abs(dot(N,V)),0.,1.),3.8);float l=smoothstep(-.35,.5,dot(N,normalize(uSun)));
+ vec3 c=mix(vec3(.97,.32,.11),vec3(.22,.55,1.),smoothstep(.02,.56,l))*rim*(l*uSunAmt*1.28+uAmb*.32);gl_FragColor=vec4(c,1.);}`;
 function glowTex(stops){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),gr=g.createRadialGradient(128,128,0,128,128,128);
   stops.forEach(s=>gr.addColorStop(s[0],s[1]));g.fillStyle=gr;g.fillRect(0,0,256,256);const t=new THREE.CanvasTexture(c);return t;}
-function addBlend(m){m.blending=THREE.CustomBlending;m.blendEquation=THREE.AddEquation;m.blendSrc=THREE.OneFactor;m.blendDst=THREE.OneFactor;m.transparent=true;m.depthWrite=false;return m;}
+function addBlend(m){m.blending=THREE.CustomBlending;m.blendEquation=THREE.AddEquation;m.blendSrc=THREE.SrcAlphaFactor;m.blendDst=THREE.OneFactor;m.transparent=true;m.depthWrite=false;return m;}
 function space(opt){
   opt=opt||{};
   const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(opt.fov||34,innerWidth/innerHeight,.001,400);
@@ -159,7 +180,12 @@ function space(opt){
 /* ---------- the films ---------- */
 const ORDER=['blackhole','chernobyl','sun','rings','worlds','pi','fourd'];
 const FILMS={};
-window.WI={space,glowTex,addBlend,register(f){FILMS[f.id]=f;if(waiting&&waiting.id===f.id){const w=waiting;waiting=null;play(w.id,w.step);}},tex,img,clamp,reduce,small,
+// Integral of an exponentially decaying input impulse, calibrated at 60 Hz.
+function motion(dt,friction){
+  const decay=Math.pow(friction,dt*60);
+  return {decay,travel:(1-decay)/(1-friction)};
+}
+window.WI={motion,space,glowTex,addBlend,register(f){FILMS[f.id]=f;if(waiting&&waiting.id===f.id){const w=waiting;waiting=null;play(w.id,w.step);}},tex,img,clamp,reduce,small,
   ease:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,
   lerp:(a,b,t)=>a+(b-a)*t,smooth:(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);}};
 let waiting=null;
@@ -168,12 +194,119 @@ function loadFilm(id){
   const s=document.createElement('script');s.src='whatif/'+id+'.js';s.dataset.film=id;document.head.appendChild(s);
 }
 
-const S={film:null,inst:null,ch:0,chT:0,t0:0};
+const S={film:null,inst:null,ch:0,time:0,chapterTime:0};
 const sim=$('#sim');
 
 function words(el,text){el.innerHTML='';text.split(' ').forEach((w,i)=>{const s=document.createElement('span');s.className='w';s.textContent=w;s.style.transitionDelay=(.15+i*.09)+'s';el.appendChild(s);el.appendChild(document.createTextNode(' '));});}
 
+// One shot per simulation. The camera is available immediately on input.
+const replay=document.createElement('button');
+replay.id='replay';
+replay.textContent='Replay intro';
+$('#chap .row').append(replay);
+let cancelShot=()=>{};
+function intro(id){
+  cancelShot();
+  const video=document.createElement('video');
+  const skip=document.createElement('button');
+  video.className='opening';
+  video.muted=true;
+  video.playsInline=true;
+  video.setAttribute('aria-hidden','true');
+  skip.id='cut';
+  skip.textContent='Skip intro';
+  sim.append(video,skip);
+  const timeout=setTimeout(finish,4200);
+  const events=['wheel','pointerdown','keydown'];
+  function finish(){
+    if(cancelShot!==finish)return;
+    clearTimeout(timeout);
+    events.forEach(type=>window.removeEventListener(type,finish,true));
+    video.onplaying=video.onended=video.onerror=null;
+    video.pause();
+    video.classList.remove('visible');
+    skip.remove();
+    setTimeout(()=>video.remove(),340);
+    if(cancelShot===finish)cancelShot=()=>{};
+  }
+  cancelShot=finish;
+  skip.onclick=finish;
+  events.forEach(type=>window.addEventListener(type,finish,{capture:true,passive:true}));
+  video.onplaying=()=>video.classList.add('visible');
+  video.onended=video.onerror=finish;
+  video.src='whatif/shots/'+id+'.mp4';
+  video.play().catch(finish);
+}
+replay.onclick=()=>{if(S.film)intro(S.film.id)};
+
+// The simulation and camera have independent clocks. Inspect a frozen
+// instant from another angle without advancing the orbit or jump.
+const controls=document.createElement('div');
+controls.id='lab';
+controls.innerHTML=`
+  <div class="transport">
+    <button type="button" id="pauseSim">Pause</button>
+    <button type="button" id="slowSim" aria-pressed="false">¼ speed</button>
+    <button type="button" id="simMusic">Music</button>
+    <button type="button" id="focusSim">Full view</button>
+  </div>
+  <label><span></span><input type="range" min="0" max="1000"><output></output></label>`;
+controls.hidden=true;
+controls.setAttribute("aria-live","off");
+const toggle=document.createElement('button');
+toggle.textContent='Experiment';
+toggle.setAttribute('aria-controls','lab');
+toggle.setAttribute('aria-expanded','false');
+$('#chap .row').prepend(toggle);
+$('#chap').append(controls);
+const exit=document.createElement('button');
+exit.id='exitFocus';
+exit.textContent='Show controls';
+exit.hidden=true;
+sim.append(exit);
+function focusMode(on){
+  sim.classList.toggle('immersive',on);
+  exit.hidden=!on;
+  (on?exit:$('#focusSim')).focus({preventScroll:true});
+}
+$('#simMusic').onclick=()=>$('#studio-open').click();
+$('#focusSim').onclick=()=>focusMode(true);
+exit.onclick=()=>focusMode(false);
+toggle.onclick=()=>{
+  controls.hidden=!controls.hidden;
+  toggle.setAttribute('aria-expanded',String(!controls.hidden));
+  sim.classList.toggle('testing',!controls.hidden);
+  compact();
+};
+const dial=controls.querySelector('input');
+function updateDial(){
+  const tool=S.inst?.experiment;
+  dial.parentElement.hidden=!tool;
+  if(!tool)return;
+  const value=tool.value();
+  if(dial.previousElementSibling.textContent!==tool.name)dial.previousElementSibling.textContent=tool.name;
+  if(!dial.matches(':active'))dial.value=Math.round(value*1000);
+  const label=tool.format(value);
+  if(dial.nextElementSibling.textContent!==label)dial.nextElementSibling.textContent=label;
+}
+dial.oninput=()=>{
+  const experiment=S.inst?.experiment;
+  if(!experiment)return;
+  experiment.set(+dial.value/1000);
+  updateDial();
+};
+let paused=false,slow=false;
+function pause(value){
+  paused=value;
+  $('#pauseSim').textContent=paused?'Resume':'Pause';
+}
+$('#pauseSim').onclick=()=>pause(!paused);
+$('#slowSim').onclick=()=>{
+  slow=!slow;
+  $('#slowSim').setAttribute('aria-pressed',String(slow));
+};
 function open(id,step){
+  waiting=null;
   if(!renderer){showHome();return;}
   if(!FILMS[id]){waiting={id,step};loadFilm(id);showShell(id);return;}
   play(id,step);
@@ -197,13 +330,13 @@ function play(id,step){
   document.title=f.q;
   const rail=$('#rail');rail.innerHTML='';
   f.chapters.forEach((c,i)=>{const b=document.createElement('button');b.innerHTML='<span>'+String(i+1).padStart(2,'0')+' '+c.h+'</span><i></i>';b.setAttribute('aria-label','Chapter '+(i+1)+': '+c.h);b.onclick=()=>chapter(i);rail.appendChild(b);});
-  pixel=f.pixel||1;applySize();
+  pixel=Math.max(.9,f.pixel||1);applySize();
   $('#reads').innerHTML='';
   const ctx={renderer,THREE,W:innerWidth,H:innerHeight,tex,img,fx:$('#fx'),
     reads(rows){const box=$('#reads');if(box.children.length!==rows.length)box.innerHTML=rows.map(()=>'<div><span></span><b></b></div>').join('');
       rows.forEach((r,k)=>{const d=box.children[k];if(d.children[0].textContent!==r[0])d.children[0].textContent=r[0];if(d.children[1].textContent!==r[1])d.children[1].textContent=r[1];});},
     flash(a){const el=$('#flash');el.style.transition='none';el.style.opacity=a==null?1:a;requestAnimationFrame(()=>{el.style.transition='opacity 1.6s';el.style.opacity=0;});},
-    ready(){$('#load').classList.add('done');setTimeout(()=>sim.classList.add('on'),200);},
+    ready(){if(S.ctx!==ctx)return;$('#load').classList.add('done');setTimeout(()=>{if(S.ctx===ctx)sim.classList.add('on')},200);},
     get chapter(){return S.ch;}};
   S.ctx=ctx;
   // first person / third person
@@ -213,17 +346,25 @@ function play(id,step){
   ctx.setView(f.defaultView||0);
   sim.classList.remove('compact');clearTimeout(S.ct);S.ct=setTimeout(compact,4200);
   $('#chap').classList.toggle('min',localStorage.getItem('wi-min')==='1');$('#fold').textContent=$('#chap').classList.contains('min')?'Show text':'Hide text';
+  if(!reduce && !S.ch)intro(id);
   S.inst=f.start(ctx);
-  S.t0=performance.now();S.chT=S.t0;
+  S.time=S.chapterTime=0;
+  last=performance.now();ft=16;frames=0;
+  pause(false);
+  if(slow)$('#slowSim').click();
+  if(!controls.hidden)toggle.click();
   showChapter(true);
   if(S.inst.chapter)S.inst.chapter(S.ch,-1);
+  updateDial();
   if(S.inst.view)S.inst.view(S.view);
   setTimeout(()=>{if(S.film===f){$('#load').classList.add('done');sim.classList.add('on');}},6000);  // never hang on a slow picture
   ORDER.forEach(o=>{if(o!==id&&Math.abs(ORDER.indexOf(o)-ORDER.indexOf(id))===1)setTimeout(()=>loadFilm(o),2500);});
 }
 function stop(){
+  waiting=null;cancelShot();
+  if(!exit.hidden)focusMode(false);
   if(S.inst&&S.inst.stop)S.inst.stop();
-  S.inst=null;S.film=null;$('#fx').innerHTML='';
+  S.ctx=null;S.inst=null;S.film=null;$('#fx').innerHTML='';
   if(renderer){renderer.setClearColor(0x000000,1);renderer.clear();}
 }
 function showChapter(first){
@@ -242,9 +383,10 @@ function showChapter(first){
 }
 function compact(){sim.classList.add('compact');}
 function chapter(i){
+  if(!Number.isInteger(i))return;
   if(!S.film)return;i=clamp(i,0,S.film.chapters.length-1);if(i===S.ch)return;
-  compact();const prev=S.ch;S.ch=i;S.chT=performance.now();showChapter(false);
-  if(S.inst&&S.inst.chapter)S.inst.chapter(i,prev);
+  compact();const prev=S.ch;S.ch=i;S.chapterTime=0;pause(false);showChapter(false);
+  if(S.inst&&S.inst.chapter)S.inst.chapter(i,prev);updateDial();
 }
 function film(d){const i=ORDER.indexOf(S.film?S.film.id:ORDER[0]);location.hash=ORDER[(i+d+ORDER.length)%ORDER.length];}
 
@@ -267,16 +409,19 @@ canvas.addEventListener('pointermove',e=>{
 });
 const up=e=>{if(!P.down)return;P.down=false;canvas.classList.remove('drag');
   if(P.moved<6&&S.inst&&S.inst.click)S.inst.click(e.clientX/innerWidth,e.clientY/innerHeight);
-  if(P.moved<6&&S.inst&&!S.inst.click&&small())chapter(S.ch+1);};
+  if(P.moved<6&&S.inst&&!S.inst.click&&small()&&exit.hidden)chapter(S.ch+1);};
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
 let wheelLock=0;
-sim.addEventListener('wheel',e=>{if(!S.film)return;e.preventDefault();const now=performance.now();if(now<wheelLock||Math.abs(e.deltaY)<18)return;wheelLock=now+900;chapter(S.ch+(e.deltaY>0?1:-1));},{passive:false});
+sim.addEventListener('wheel',e=>{if(!S.film||e.target.closest('#lab'))return;e.preventDefault();const now=performance.now();if(now<wheelLock||Math.abs(e.deltaY)<18)return;wheelLock=now+900;chapter(S.ch+(e.deltaY>0?1:-1));},{passive:false});
 let ty=null;
-sim.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;},{passive:true});
+sim.addEventListener('touchstart',e=>{ty=e.target.closest('#lab')?null:e.touches[0].clientY;},{passive:true});
 sim.addEventListener('touchend',e=>{if(ty==null)return;const d=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(d)>70&&P.moved<70)chapter(S.ch+(d>0?1:-1));},{passive:true});
 addEventListener('keyup',e=>{if(S.inst&&S.inst.keyup)S.inst.keyup(e);});
 addEventListener('keydown',e=>{
-  if(!S.film)return;
+  if(!S.film||e.target.closest('dialog')||e.target.matches('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Escape'&&!exit.hidden){focusMode(false);return;}
+  if(e.key===' '&&e.target.closest('button'))return;
+  if(e.key.toLowerCase()==='p'){pause(!paused);if(controls.hidden)toggle.click();return;}
   if(S.inst&&S.inst.key&&S.inst.key(e)===true){e.preventDefault();return;}
   if(e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();chapter(S.ch+1);}
   else if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();chapter(S.ch-1);}
@@ -298,12 +443,17 @@ function loop(now){
   if(!S.inst||document.hidden)return;
   const dt=Math.min(.1,(now-last)/1000);last=now;frames++;
   ft=ft*.95+dt*1000*.05;
-  if(S.film.pixel&&frames%40===0){   // keep heavy scenes smooth on slower machines
-    const max=S.film.pixel;
-    if(ft>30&&pixel>.35){pixel*=.85;applySize();}
+  if(!$('#cut')&&S.film.pixel&&frames%40===0){   // keep heavy scenes smooth on slower machines
+    const max=Math.max(.9,S.film.pixel);
+    if(ft>35&&pixel>.56){pixel=Math.max(.56,pixel*.85);applySize();}
     else if(ft<18&&pixel<max){pixel=Math.min(max,pixel*1.08);applySize();}
   }
-  S.inst.frame((now-S.t0)/1000,dt,(now-S.chT)/1000);
+  const step=paused||$('#cut') ? 0 : dt*(slow ? .25 : 1);
+  S.time+=step;
+  S.chapterTime+=step;
+  S.ctx.cameraDt=dt;
+  S.inst.frame(S.time,step,S.chapterTime);
+  if(!controls.hidden&&frames%3===0)updateDial();
 }
 requestAnimationFrame(loop);
 

@@ -10,280 +10,213 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Mono:wght@400;500&display=swap">
 <style>
-:root{--bg:#eeeae0;--fg:#16140f;--dim:rgba(22,20,15,.45);--line:rgba(22,20,15,.16);--lime:#ff4a12;--hot:#ff4a12;
-  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--fg)}
-html,body{overflow-x:clip}
-.hero{overflow:hidden}
-body{font-family:var(--display)}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+body{margin:0;background:#f4f3ec;color:#171914;font:18px/1.45 'Bricolage Grotesque',Arial,sans-serif;--blue:#143dcb}
+a{color:inherit;text-underline-offset:5px}
+header,.controls,.folio{display:flex;align-items:center;justify-content:space-between;font:13px 'DM Mono',monospace}
+header{height:76px;border-bottom:1px solid;margin:0 5vw}
+header a:first-child{font:800 24px Arial;letter-spacing:-1.6px;text-decoration:none}
+main{height:172svh}
+.cover{height:100svh;min-height:600px;overflow:clip;position:sticky;top:0}
+article{height:calc(100% - 76px);display:grid;grid-template-columns:46% 54%;align-items:center;padding:0 4vw 0 5vw}
+h1{font:750 min(11.4vw,18vh)/.82 'Bricolage Grotesque',Arial,sans-serif;letter-spacing:-.043em;margin:0 0 4vh -.05em}
+em{color:var(--blue);font:italic 1.08em/.85 Georgia;letter-spacing:-.055em}
+p{max-width:32ch;font-size:clamp(18px,1.6vw,27px);letter-spacing:-.025em}
+figure{min-width:0;margin:0;text-align:center;position:relative}
+img{width:min(100%,71vh);aspect-ratio:1;filter:drop-shadow(0 22px 14px #172e811f);transform:rotate(var(--angle,0deg));user-select:none}
+.controls{gap:16px;max-width:400px;margin:1vh auto 0;padding:0 12px}
+input{width:100%;accent-color:var(--blue);min-width:65px;height:40px}
+section,footer{padding:8vw 6vw}
+section{background:#173ac3;color:#fffdf1}
+h2{font:500 clamp(45px,7vw,120px)/1 'Bricolage Grotesque',Arial,sans-serif;letter-spacing:-.065em;margin:.45em 0}
+canvas{width:100%;height:24vh}
+section .controls{max-width:620px}section input{accent-color:#ffdc72}
+.folio{border-bottom:1px solid;padding-bottom:16px}
+footer a{display:block;padding:20px 0}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+header{height:56px}header span{display:none}
+article{height:auto;display:block;padding:5vh 6vw 0}
+h1{font-size:15.5vw;white-space:nowrap;margin-bottom:2vh}br{display:none}
+p{margin:0 0 1vh}img{width:min(92%,46svh)}
+.cover{min-height:630px}
+footer{padding-bottom:100px}}
+@media(prefers-reduced-motion:reduce),(max-height:630px){main,.cover,article{height:auto}.cover{position:static;min-height:0;padding-bottom:50px}article{padding-top:36px}}
 
-/* corners, tiny */
-.c{position:fixed;z-index:5;font:500 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:18px 20px;mix-blend-mode:multiply;color:var(--fg)}
-.tl{top:0;left:0}.tr{top:0;right:0;text-align:right}.bl{bottom:0;left:0}.br{bottom:0;right:0;text-align:right}
-.c a{text-decoration:none}.c a:hover{text-decoration:underline}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--hot);margin-right:6px;animation:blink 1.6s steps(1) infinite}
-@keyframes blink{50%{opacity:.2}}
-
-/* hero */
-.hero{position:relative;height:100vh;height:100svh;min-height:480px;cursor:crosshair;touch-action:pan-y}
-#field{position:absolute;inset:0;width:100%;height:100%;display:block}
-.cue{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:500 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim);pointer-events:none}
-.cue i{display:inline-block;font-style:normal;animation:bob 1.6s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(4px)}}
-
-/* the one paragraph */
-.about{max-width:820px;margin:0 auto;padding:16vh 24px 12vh}
-.about p{margin:0;font:600 clamp(26px,3.4vw,44px)/1.14 var(--display);font-variation-settings:"wdth" 86,"opsz" 96;letter-spacing:-.02em}
-.about p span{color:var(--dim);transition:color .4s}
-.about p span.on{color:var(--fg)}
-.about p span.k.on{color:var(--lime)}
-
-/* issues */
-.issues{max-width:1180px;margin:0 auto;padding:0 24px 90px}
-.ih{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:12px;font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
-.row{display:grid;grid-template-columns:clamp(120px,18vw,240px) 1fr auto;gap:clamp(16px,3vw,40px);align-items:center;padding:clamp(22px,3vw,34px) 0;border-bottom:1px solid var(--line);text-decoration:none;position:relative;overflow:hidden}
-.row .n{font:800 clamp(80px,12vw,170px)/.8 var(--display);font-variation-settings:"wdth" 75,"opsz" 96;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px var(--fg);position:relative}
-.row .n i{position:absolute;inset:0;color:var(--lime);-webkit-text-stroke:0;font-style:normal;clip-path:inset(100% 0 0 0);transition:clip-path .6s cubic-bezier(.6,0,.3,1)}
-.row h3{margin:0 0 6px;font:800 clamp(26px,3.4vw,46px)/1 var(--display);font-variation-settings:"wdth" 82,"opsz" 96;letter-spacing:-.025em}
-.row p{margin:0;font:500 12px/1.5 var(--mono);color:var(--dim);text-transform:lowercase}
-.row .go{font:500 12px/1 var(--mono);text-transform:lowercase;border:1px solid var(--line);border-radius:99px;padding:10px 14px;transition:background .2s,color .2s}
-a.row:hover .n i{clip-path:inset(0 0 0 0)}
-a.row:hover .go{background:var(--lime);color:#fff;border-color:var(--lime)}
-.row.wip .n i{animation:fill 4.5s cubic-bezier(.6,0,.4,1) infinite}
-@keyframes fill{0%,100%{clip-path:inset(100% 0 0 0)}55%,75%{clip-path:inset(40% 0 0 0)}}
-.row.wip .go{border-style:dashed;color:var(--dim)}
-
-footer{max-width:1180px;margin:0 auto;padding:0 24px 90px;font:500 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
-
-/* loader: a tornado of math collapses into one dot, which opens the page */
-#ld{position:fixed;inset:0;z-index:50;pointer-events:none}
-#ldc{position:absolute;inset:0;width:100%;height:100%}
-#ld .tx{position:absolute;left:0;right:0;top:50%;margin-top:70px;text-align:center;font:500 12px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);transition:opacity .3s}
-#ld .tx b{color:var(--lime);font-weight:500}
-#ld .pct{position:absolute;left:22px;bottom:18px;font:800 clamp(60px,10vw,130px)/.8 var(--display);font-variation-settings:"wdth" 75,"opsz" 96;letter-spacing:-.04em;color:var(--fg);transition:opacity .3s}
-#ld .pct small{font:500 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--lime);vertical-align:top;margin-left:8px}
-/* scroll bits */
-#prog{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--lime);transform-origin:0 50%;transform:scaleX(0);z-index:6}
-.band{overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin:0 0 70px;user-select:none}
-.band div{display:inline-block;font:800 clamp(44px,7vw,96px)/1 var(--display);font-variation-settings:"wdth" 75,"opsz" 96;letter-spacing:-.03em;will-change:transform}
-.band .b2{display:block;color:transparent;-webkit-text-stroke:1.2px var(--dim)}
-.band em{font-style:normal;color:var(--lime)}
-.band i{font-style:normal;font-family:var(--mono);font-weight:400;font-size:.55em;color:var(--dim);vertical-align:middle;margin:0 .3em}
-.rv{opacity:0;transform:translateY(50px);transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1)}
-.rv.in{opacity:1;transform:none}
-@media (max-width:700px){
-  .cue{bottom:56px}
-  .row{grid-template-columns:1fr;gap:10px}
-  .c{padding:14px;font-size:10px}
+#portal{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;background:#383838;clip-path:circle(150vmax);transition:clip-path .52s cubic-bezier(.65,0,.2,1)}
+#portal[hidden]{display:none}
+#portal.leave{clip-path:circle(0 at 73% 49%);pointer-events:none}
+#portal video{width:100%;height:100%;position:absolute;object-fit:cover}
+#portal button{position:absolute;right:5vw;bottom:5vh;border:1px solid;background:#111834bc;color:white}
+button{font:inherit;background:none;border:none;color:inherit;cursor:pointer}
+#playIntro{padding:8px 0;text-decoration:underline;text-underline-offset:5px}
+#portal button,#listenWave{font:14px 'DM Mono',monospace;border-radius:40px;padding:12px 20px}
+#listenWave{display:block;margin:26px auto 0;border:1px solid;color:inherit}
+#listenWave:hover,#listenWave[aria-pressed=true]{color:#123baa;background:#fffdf1}
+figure img{cursor:ew-resize;touch-action:pan-y}
+figure img:active{cursor:grabbing}
+@media(max-width:760px){
+ #portal.leave{clip-path:circle(0 at 50% 56%)}
+ header{font-size:11px;margin:0 3vw}
+ header a:first-child{font-size:17px}
 }
-@media (prefers-reduced-motion:reduce){.dot,.cue i,.row.wip .n i{animation:none}.row.wip .n i{clip-path:inset(40% 0 0 0)}}
-</style>
-</head>
+@media(prefers-reduced-motion:reduce){#portal{transition:none}}
+</style><link rel="stylesheet" href="/studio.css"><script defer src="/studio.js"></script></head>
 <body>
-<div id="ld" aria-hidden="true"><canvas id="ldc"></canvas><div class="tx" id="ldt">untangling…</div><div class="pct"><span id="ldn">100</span><small>% complex</small></div></div>
-<div id="prog" aria-hidden="true"></div>
-<div class="c tl"><a href="/simplify">Simplify/It</a><br><span style="opacity:.6">by Rehan</span></div>
-<div class="c tr"><span id="clock">Texas</span><br><a href="/">← Provolve</a></div>
-<div class="c bl"><span class="dot"></span><span id="live">writing issue 01</span></div>
-<div class="c br" id="lvl">complexity 100%</div>
-
-<section class="hero" id="hero">
-  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Simplify It</h1>
-  <canvas id="field" aria-hidden="true"></canvas>
-  <div class="cue">move through it · click it · <i>scroll ↓</i></div>
+<div id="portal" hidden>
+ <video playsinline muted preload="none" src="portal.mp4" aria-hidden="true"></video>
+ <button type="button">Skip intro</button>
+</div>
+<main><div class="cover">
+<header><a href="/">← Provolve</a><button id="playIntro">Replay intro</button><a href="#issues">Issues</a></header>
+<article>
+<div><h1>Simplify<br> <em>It.</em></h1>
+<p>Hard ideas, untangled. Take something apart, move a piece, and see what changes.</p>
+<a href="#waves">Play with sound waves ↘</a></div>
+<figure><img src="images/coil/0.webp" alt="A ribbed blue loop unfolding into a circle" draggable="false">
+<label class="controls">Fold<input aria-label="Unfold sculpture" type="range" min="0" max="32" value="0">Unfold</label></figure>
+</article></div></main>
+<section id="waves">
+<div class="folio">Sound waves <span>Try it</span></div>
+<h2>Can two waves<br> make silence?</h2>
+<p>Slide one wave past the other. The yellow line is their sum. When every peak meets a trough, the two waves cancel.</p>
+<canvas aria-label="Two waves and their sum"></canvas>
+<label class="controls">Aligned<input type="range" aria-label="Phase difference in degrees" value="40" max="180">Opposite</label>
+<output class="controls" aria-live="polite"></output>
+<button id="listenWave" aria-pressed="false">Hear the waves</button>
 </section>
-
-<section class="about">
-  <p id="about">Hard ideas, turned down until they’re obvious. Each issue takes one thing that usually needs a PhD and lets you play with it until it clicks. If you’ve ever nodded along without really getting it, this is for you.</p>
-</section>
-
-<div class="band" aria-hidden="true"><div class="b1" id="b1"></div><div class="b2" id="b2"></div></div>
-
-<section class="issues" id="issues">
-  <div class="ih"><span>Issues</span><span id="count"></span></div>
-  <div id="list"></div>
-</section>
-
-<footer>made in texas · part of <a href="/">provolve</a></footer>
-
+<footer id="issues"><div class="folio">Issues <span>By Rehan</span></div><div id="list"></div>
+<a href="/problem">Try A Problem a Day ↗</a></footer>
 <script>
-(function(){
-const $=s=>document.querySelector(s);
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-/* ═══════ ISSUES ═══════
-   Add one here when it's published:
-   {n:'01', href:'/issue-01', title:'…', blurb:'…', mins:30}
-*/
-const ISSUES=[];
-
-/* clock */
-const tick=()=>$('#clock').textContent='Texas '+new Date().toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'});
-tick();setInterval(tick,15000);
-
-/* ═══════ the field ═══════
-   "SIMPLIFY IT" drawn out of messy math symbols.
-   Near the cursor, after a click, and as you scroll, the symbols simplify into clean solid pixels. */
-const cv=$('#field'),g=cv.getContext('2d'),hero=$('#hero');
-const MESSY='∂∇∑∫ψλΩπθ∞≈≠√∮ħμνσρφ⊗⊕∀∃∈ΔΓ'.split('');
-let W,H,DPR,cell,cols,rows,mask,cx,glyph,isIT,mx=-1e4,my=-1e4,waves=[],scrollK=0,t=0;
-
-function build(){
-  DPR=Math.min(2,devicePixelRatio||1);W=hero.clientWidth;H=hero.clientHeight;
-  cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);
-  cell=W<700?7:10;cols=Math.ceil(W/cell);rows=Math.ceil(H/cell);
-  /* draw the words tiny, one pixel per cell, and read them back as a mask */
-  const lines=W<700?['SIMP','LIFY','IT']:['SIMPLIFY IT'];
-  const font=f=>`800 ${f}px "Bricolage Grotesque", "Arial Black", sans-serif`;
-  const o=document.createElement('canvas');o.width=cols;o.height=rows;const c=o.getContext('2d');
-  let fs=rows;c.font=font(fs);
-  const widest=()=>Math.max(...lines.map(l=>c.measureText(l).width));
-  while((widest()>cols*.92||fs*lines.length*.92>rows*(W<700?.7:.66))&&fs>4){fs--;c.font=font(fs)}
-  c.textBaseline='middle';
-  mask=new Uint8Array(cols*rows);isIT=new Uint8Array(cols*rows);
-  const read=(isItPass)=>{const d=c.getImageData(0,0,cols,rows).data;for(let i=0;i<cols*rows;i++)if(d[i*4+3]>110){mask[i]=1;if(isItPass)isIT[i]=1}};
-  lines.forEach((l,li)=>{
-    const y=rows/2+(li-(lines.length-1)/2)*fs*.9,full=c.measureText(l).width,x0=cols/2-full/2;
-    const parts=l.endsWith('IT')?[l.slice(0,-2),'IT']:[l,''];
-    c.clearRect(0,0,cols,rows);c.fillText(parts[0],x0,y);read(false);
-    if(parts[1]){c.clearRect(0,0,cols,rows);c.fillText('IT',x0+c.measureText(parts[0]).width,y);read(true)}
-  });
-  cx=new Float32Array(cols*rows).fill(1);glyph=new Uint8Array(cols*rows);
-  for(let i=0;i<cols*rows;i++)glyph[i]=Math.random()*MESSY.length|0;
+const portal=document.querySelector('#portal');
+const video=portal.querySelector('video');
+const replay=document.querySelector('#playIntro');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let fallback;
+function enter(){
+ clearTimeout(fallback);
+ portal.classList.add('leave');
+ video.pause();
+ fallback=setTimeout(()=>{portal.hidden=true},550);
 }
-
-function frame(now){
-  t++;
-  g.clearRect(0,0,W,H);
-  const R=W<700?90:150,R2=R*R;
-  waves=waves.filter(w=>now-w.t0<1800);
-  g.textAlign='center';g.textBaseline='middle';g.font=`600 ${cell*1.05}px "DM Mono", monospace`;
-  let sum=0,n=0;
-  for(let y=0;y<rows;y++){
-    for(let x=0;x<cols;x++){
-      const i=y*cols+x,px=x*cell+cell/2,py=y*cell+cell/2,inWord=mask[i];
-      /* how simple should this cell be right now? */
-      let s=scrollK;
-      const dx=px-mx,dy=py-my,d2=dx*dx+dy*dy;
-      if(d2<R2)s=Math.max(s,1-Math.sqrt(d2)/R);
-      for(const w of waves){const r=(now-w.t0)*.9,dd=Math.abs(Math.hypot(px-w.x,py-w.y)-r);if(dd<70)s=Math.max(s,(1-dd/70)*(1-(now-w.t0)/1800))}
-      cx[i]+=((1-s)-cx[i])*.12;               /* eased, so it melts instead of snapping */
-      const k=cx[i];
-      if(!inWord){
-        if(k<.5||((x*7+y*13)%5))continue;      /* background: sparse faint math that vanishes when simple */
-        if(Math.random()<.004)glyph[i]=Math.random()*MESSY.length|0;
-        g.globalAlpha=.13*k;g.fillStyle='#16140f';g.fillText(MESSY[glyph[i]],px,py);continue;
-      }
-      sum+=k;n++;
-      const col=isIT[i]?'#ff4a12':'#16140f';
-      if(k>.45){
-        if(Math.random()<.05*k)glyph[i]=Math.random()*MESSY.length|0;   /* complicated: flickering symbols */
-        g.globalAlpha=.09;g.fillStyle=col;g.fillRect(px-cell/2,py-cell/2,cell,cell);   /* faint body so the letters read */
-        g.globalAlpha=.55+k*.45;g.fillStyle=col;g.fillText(MESSY[glyph[i]],px,py);
-      }else{
-        const sz=cell*(.6+(.45-k)*.9);                                  /* simple: clean solid pixels */
-        g.globalAlpha=1;g.fillStyle=col;g.fillRect(px-sz/2,py-sz/2,sz,sz);
-      }
-    }
-  }
-  g.globalAlpha=1;
-  $('#lvl').textContent='complexity '+Math.round((n?sum/n:1)*100)+'%';
-  requestAnimationFrame(frame);
+function fly(){
+ clearTimeout(fallback);
+ portal.classList.remove('leave');
+ portal.hidden=false;
+ video.currentTime=0;
+ fallback=setTimeout(enter,3200);
+ video.play().catch(enter);
 }
-
-hero.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
-hero.addEventListener('pointerleave',()=>{mx=my=-1e4});
-hero.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();waves.push({x:e.clientX-r.left,y:e.clientY-r.top,t0:performance.now()})});
-addEventListener('scroll',()=>{scrollK=Math.min(1,scrollY/(innerHeight*.7))},{passive:true});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(build,150)});
-
-/* phones have no cursor, so a wave rolls through every few seconds */
-if(matchMedia('(hover: none)').matches&&!reduce)setInterval(()=>waves.push({x:Math.random()*W,y:H*(.35+Math.random()*.3),t0:performance.now()}),2600);
-
-(document.fonts?document.fonts.load('800 40px "Bricolage Grotesque"').catch(()=>{}):Promise.resolve()).then(()=>{
-  build();
-  if(reduce)scrollK=.7;
-  requestAnimationFrame(frame);
-  loader().then(()=>setTimeout(()=>waves.push({x:W/2,y:H/2,t0:performance.now()}),200));   /* one wave on arrival */
+video.onended=video.onerror=portal.querySelector('button').onclick=enter;
+replay.onclick=fly;
+window.addEventListener('keydown',event=>{
+ if(!portal.hidden && ['Escape','Tab'].includes(event.key))enter();
 });
-
-/* ═══════ loader: a tornado of math symbols spins in, collapses to a single dot, and the dot opens the page ═══════ */
-function loader(){
-  const ld=$('#ld');
-  if(reduce){ld.remove();return Promise.resolve()}
-  const c=$('#ldc'),x=c.getContext('2d'),d=Math.min(2,devicePixelRatio||1),Wl=innerWidth,Hl=innerHeight;
-  c.width=Wl*d;c.height=Hl*d;x.setTransform(d,0,0,d,0,0);
-  const G='∂∇∑∫ψλΩπθ∞≈≠√∮ħμνσρφ⊗⊕∀∃ΔΓ'.split(''),N=Math.min(380,Math.round(Wl*Hl/2600)),cxl=Wl/2,cyl=Hl/2,maxR=Math.hypot(Wl,Hl)/2;
-  const P=Array.from({length:N},(_,i)=>({a:Math.random()*Math.PI*2,r:maxR*(.35+Math.random()*.75),s:10+Math.random()*26,g:G[Math.random()*G.length|0],sp:.6+Math.random()*1.4,lime:Math.random()<.12,rot:Math.random()*6}));
-  const n=$('#ldn'),tx=$('#ldt'),t0=performance.now(),T1=1500,T2=1900,T3=2700;
-  return new Promise(res=>{
-    (function step(now){
-      const t=now-t0;x.clearRect(0,0,Wl,Hl);
-      if(t<T2){
-        x.fillStyle='#eeeae0';x.fillRect(0,0,Wl,Hl);
-        const p=Math.min(1,t/T1),pull=t<T1?Math.pow(p,2.2):1+(t-T1)/(T2-T1)*0; /* spiral in */
-        n.textContent=Math.round(100*(1-Math.min(1,t/T2)));
-        x.textAlign='center';x.textBaseline='middle';
-        for(const q of P){
-          q.a+=.02*q.sp*(1+p*5);
-          const rr=t<T1?q.r*(1-pull*.92):q.r*.08*(1-(t-T1)/(T2-T1));
-          const px=cxl+Math.cos(q.a)*rr,py=cyl+Math.sin(q.a)*rr*.82;
-          x.globalAlpha=t<T1?.35+.65*p:1-(t-T1)/(T2-T1)*.6;
-          x.fillStyle=q.lime?'#ff4a12':'#16140f';x.font=`500 ${q.s*(1-p*.55)}px "DM Mono",monospace`;
-          x.save();x.translate(px,py);x.rotate(q.rot+t*.004*q.sp);x.fillText(q.g,0,0);x.restore();
-        }
-        x.globalAlpha=1;
-        if(t>T1-200){const k=Math.min(1,(t-T1+200)/400);x.fillStyle='#ff4a12';x.beginPath();x.arc(cxl,cyl,4+k*10,0,7);x.fill()}
-      }else{
-        /* one simple dot, then it opens up into the page */
-        const p=Math.min(1,(t-T2)/(T3-T2)),e=p<.25?0:Math.pow((p-.25)/.75,2.4);
-        tx.innerHTML='<b>●</b> = simple';n.textContent='0';
-        x.fillStyle='#eeeae0';x.fillRect(0,0,Wl,Hl);
-        const pulse=14+Math.sin(p*20)*2*(1-e);
-        x.globalCompositeOperation='destination-out';x.beginPath();x.arc(cxl,cyl,e*maxR*1.05,0,7);x.fill();x.globalCompositeOperation='source-over';
-        if(e<1){x.strokeStyle='#ff4a12';x.lineWidth=3;x.beginPath();x.arc(cxl,cyl,Math.max(pulse,e*maxR*1.05),0,7);if(e>0)x.stroke();else{x.fillStyle='#ff4a12';x.fill()}}
-        if(p>.3){tx.style.opacity=0;$('#ld .pct').style.opacity=0}
-      }
-      if(t<T3)requestAnimationFrame(step);else{ld.remove();res()}
-    })(t0);
-  });
+addEventListener('scroll',()=>{if(!portal.hidden&&!portal.classList.contains('leave'))enter()},{passive:true});
+if(!location.hash&&!reduced.matches&&!navigator.connection?.saveData)fly();
+const ISSUES=[];
+const list=document.querySelector('#list');
+for(const issue of ISSUES.slice().reverse()){
+ const link=document.createElement('a');
+ link.href=issue.href;
+ link.textContent=issue.n+' / '+issue.title+' · '+issue.blurb;
+ list.append(link);
 }
-
-/* ═══════ scroll effects ═══════ */
-const SYM='∂ ∇ ψ ∮ Σ λ ħ ∫'.split(' ');
-$('#b1').innerHTML=Array.from({length:6},(_,i)=>`hard<i>${SYM[i%SYM.length]}${SYM[(i+3)%SYM.length]}</i>→ <em>simple</em> <i>●</i> `).join('');
-$('#b2').innerHTML=Array.from({length:6},()=>`play until it clicks · `).join('');
-const heroCv=$('#field'),cue=$('.cue'),b1=$('#b1'),b2=$('#b2'),band=$('.band'),bar=$('#prog');
-function onScroll(){
-  const y=scrollY,h=innerHeight;
-  if(!reduce){heroCv.style.transform=`translateY(${y*.35}px) scale(${1+y/h*.08})`;heroCv.style.opacity=Math.max(0,1-y/(h*.9));cue.style.opacity=Math.max(0,1-y/150)}
-  bar.style.transform=`scaleX(${y/Math.max(1,document.documentElement.scrollHeight-h)})`;
-  const r=band.getBoundingClientRect(),k=(h-r.top)/(h+r.height);
-  b1.style.transform=`translateX(${-k*40}%)`;b2.style.transform=`translateX(${-60+k*40}%)`;
+const next=document.createElement('h2');
+next.textContent='Issue '+String(ISSUES.length+1).padStart(2,'0')+' is in progress.';
+list.append(next);
+const [fold,phase]=document.querySelectorAll('input');
+const coil=document.querySelector('img');
+const main=document.querySelector('main');
+const frames=new Map();
+function frame(n){
+ if(!frames.has(n)){
+  const image=new Image();
+  image.src='images/coil/'+n+'.webp';
+  frames.set(n,image);
+ }
+ return frames.get(n);
 }
-addEventListener('scroll',onScroll,{passive:true});
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.2});
-
-/* ═══════ the paragraph lights up word by word as you scroll ═══════ */
-const ab=$('#about'),KEY=/^(obvious\.?|play|clicks\.|you\.?)$/i;
-ab.innerHTML=ab.textContent.split(' ').map(w=>`<span${KEY.test(w.replace(/[’']/g,''))?' class="k"':''}>${esc(w)}</span>`).join(' ');
-const words=[...ab.querySelectorAll('span')];
-function lightWords(){const r=ab.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight*.85-r.top)/(r.height+innerHeight*.35)));const k=reduce?words.length:Math.round(p*words.length);words.forEach((w,i)=>w.classList.toggle('on',i<k))}
-addEventListener('scroll',lightWords,{passive:true});lightWords();
-
-/* ═══════ issues ═══════ */
-const next=String(ISSUES.length+1).padStart(2,'0');
-$('#count').textContent=`${ISSUES.length} published`;
-$('#live').textContent='writing issue '+next;
-$('#list').innerHTML=ISSUES.slice().reverse().map(it=>`<a class="row" href="${it.href}"><span class="n">${it.n}<i>${it.n}</i></span><div><h3>${esc(it.title)}</h3><p>${esc(it.blurb)}${it.mins?` · ~${it.mins} min`:''}</p></div><span class="go">open →</span></a>`).join('')+
-  `<div class="row wip"><span class="n" aria-hidden="true">${next}<i>${next}</i></span><div><h3>Issue ${next} is being built.</h3><p>it shows up here the moment it’s done.</p></div><span class="go">soon</span></div>`;
-document.querySelectorAll('.row,.ih,.band').forEach((el,i)=>{el.classList.add('rv');el.style.transitionDelay=(i%4)*.08+'s';io.observe(el)});
-onScroll();
-})();
-</script>
-</body>
-</html>
+function show(n){
+ fold.value=n;
+ const image=frame(n);
+ image.decode().then(()=>{
+  if(+fold.value!==n)return;
+  coil.src=image.src;
+  coil.style.setProperty('--angle',n*1.8+'deg');
+ }).catch(()=>{});
+}
+fold.oninput=()=>show(+fold.value);
+const waves=document.querySelector('#waves');
+let drag;
+coil.onpointerdown=e=>{
+ drag={x:e.clientX,value:+fold.value};
+ coil.setPointerCapture(e.pointerId);
+};
+coil.onpointermove=e=>{
+ if(!drag)return;
+ const n=drag.value+Math.round((e.clientX-drag.x)*48/coil.clientWidth);
+ show(Math.min(32,Math.max(0,n)));
+};
+coil.onlostpointercapture=()=>{drag=null};
+function scrub(){
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const entry=Math.max(0,Math.min(1,1-waves.getBoundingClientRect().top/innerHeight));
+  waves.querySelector('h2').style.transform='translateY('+((1-entry)*50)+'px)';
+  waves.querySelector('canvas').style.clipPath='inset(0 '+Math.max(0,100-entry*117)+'% 0 0)';
+ }
+ const distance=main.offsetHeight-main.firstElementChild.offsetHeight;
+ if(distance>0 && scrollY<=distance+innerHeight)show(Math.min(32,Math.max(0,Math.round(32*scrollY/distance))));
+}
+addEventListener('scroll',scrub,{passive:true});
+scrub();
+const canvas=document.querySelector('canvas');
+const listen=document.querySelector('#listenWave');
+let audio, oscillator, envelope;
+function setLevel(){
+ const gain=.065*Math.cos(phase.value*Math.PI/360);
+ envelope.gain.setTargetAtTime(gain,audio.currentTime,.018);
+}
+function quiet(){
+ if(!oscillator)return;
+ envelope.gain.setTargetAtTime(0,audio.currentTime,.012);
+ oscillator.stop(audio.currentTime+.1);
+ oscillator=null;
+ listen.textContent='Hear the waves';
+ listen.setAttribute('aria-pressed','false');
+}
+listen.onclick=()=>{
+ if(oscillator)return quiet();
+ audio ||= new AudioContext();
+ audio.resume();
+ oscillator=audio.createOscillator();
+ oscillator.frequency.value=220;
+ envelope=audio.createGain();
+ envelope.gain.value=0;
+ oscillator.connect(envelope).connect(audio.destination);
+ oscillator.start();
+ setLevel();
+ listen.textContent='Stop tone';
+ listen.setAttribute('aria-pressed','true');
+};
+new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)quiet()}).observe(waves);
+addEventListener('pagehide',quiet);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()});
+function draw(){
+ const w=canvas.width=canvas.clientWidth*2,h=canvas.height=canvas.clientHeight*2;
+ const ctx=canvas.getContext('2d'),angle=phase.value*Math.PI/180;
+ const sum=2*Math.cos(angle/2);
+ ['#aacfff','#fff','#ffdc72'].forEach((color,i)=>{
+  ctx.beginPath();
+  for(let x=0;x<=w;x++){
+   const t=x/w*Math.PI*8;
+   const y=[Math.sin(t),Math.sin(t+angle),sum*Math.sin(t+angle/2)][i];
+   ctx.lineTo(x,h*(.5-y*.22));
+  }
+  ctx.strokeStyle=color;ctx.lineWidth=i===2?7:3;ctx.stroke();
+ });
+ document.querySelector('output').textContent=phase.value+'° apart · '+sum.toFixed(2)+' × single-wave amplitude';
+}
+phase.oninput=()=>{draw();if(oscillator)setLevel()};
+addEventListener('resize',draw);
+draw();
+</script></body></html>

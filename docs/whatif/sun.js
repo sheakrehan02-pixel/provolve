@@ -42,8 +42,11 @@ WI.register({
     function place(){const sm=innerWidth<760;cam.fov=sm?48:32;
       const x=sm?0:-.75,y=0;cam.position.set(x,y+.3,sm?4.9:4.4);cam.lookAt(x,y,0);}
     place();
+    let override=null;
     return{
-      chapter(i,prev){ch=i;cht=0;if(prev<0)sim=i?target[i]*.5:-500;if(i>=1&&prev===0)ctx.flash(.12);},
+      experiment:{name:'Sunlight',value:()=>amt,format:x=>Math.round(100*x)+'%',
+        set:x=>{amt=override=x}},
+      chapter(i,prev){ch=i;override=null;if(i===0)sim=-500;cht=0;if(prev<0)sim=i?target[i]*.5:-500;if(i>=1&&prev===0)ctx.flash(.12);},
       drag(dx,dy){if(view===0){lvy-=dx*.004;lvp-=dy*.003;}else vy+=dx*.0035;},
       view(i){view=i;},
       resize:place,
@@ -54,14 +57,15 @@ WI.register({
         if(ch===0){sim=Math.min(sim+dt*60,-1);}   // a minute of countdown each second
         else{const a=Math.log10(Math.max(1,sim)),b=Math.log10(tg);sim=Math.pow(10,a+(b-a)*Math.min(1,dt*.9));}
         const on=ch===0||sim<1;
-        amt+=((on?1:0)-amt)*Math.min(1,dt*(on?2:1.6));
+        if(override===null)amt+=((on?1:0)-amt)*(1-Math.exp(-dt*(on?2:1.6)));
         let k=0;while(k<ST.length-2&&sim>ST[k+1][0])k++;
         const A=ST[k],B=ST[k+1],f=WI.clamp((Math.log10(Math.max(1,sim))-Math.log10(Math.max(1,A[0])))/(Math.log10(Math.max(1,B[0]))-Math.log10(Math.max(1,A[0]))||1),0,1);
         const T=WI.lerp(A[1],B[1],f);
         EU.uIce.value=WI.lerp(A[2],B[2],f);EU.uOceanIce.value=WI.lerp(A[3],B[3],f);EU.uLights.value=WI.lerp(A[4],B[4],f);
         EU.uAmb.value=.012+.035*(1-amt);SU.uBright.value=.45+.9*(1-amt);
-        yaw+=vy;vy*=.93;earth.rotation.y=t*.03+yaw;
-        drift=ch>=2?drift+dt*.012:Math.max(0,drift-dt*.05);
+        const pan=WI.motion(ctx.cameraDt,.93);yaw+=vy*pan.travel;vy*=pan.decay;earth.rotation.y=t*.03+yaw;
+        drift+=((ch>=2?.14*(ch-1):0)-drift)*(1-Math.exp(-dt*.42));
+        moon.position.set(.3+Math.sin(t*.043)*2.1,2.5-.23*Math.sin(t*.073),-8-drift*3);
         tilt.position.set(-drift*.6,0,-drift*3);
         K.setSun(sunDir,amt);sunL.position.copy(sunDir);sunL.intensity=2.2*amt;
         if(view===1){renderer.toneMappingExposure=1;K.frame(t);}
@@ -71,7 +75,7 @@ WI.register({
           G.setSky(EP.skyZ.map((v,i)=>v*k+nb[i]),EP.skyH.map((v,i)=>v*k+nb[i]*2),EP.fog.map((v,i)=>v*k+nb[i]*1.5));
           G.SU.uStars.value=night;G.SU.uClouds.value=1-EU.uOceanIce.value*.7;G.frost(EU.uIce.value);
           G.hemi.intensity=EP.hemi*(.05+.95*amt)+.06*night;renderer.toneMappingExposure=EP.expo*(1+night*1.8);
-          lyaw+=lvy;lpitch=WI.clamp(lpitch+lvp,-.6,1.2);lvy*=.88;lvp*=.88;
+          const look=WI.motion(ctx.cameraDt,.88);lyaw+=lvy*look.travel;lpitch=WI.clamp(lpitch+lvp*look.travel,-.6,1.2);lvy*=look.decay;lvp*=look.decay;
           const sm=innerWidth<760,eye=new THREE.Vector3(0,1.7,0),tgt=eye.clone().add(new THREE.Vector3(Math.sin(lyaw)*Math.cos(lpitch),Math.sin(lpitch),-Math.cos(lyaw)*Math.cos(lpitch)));
           G.render(t,eye,tgt,sm?68:55);
         }

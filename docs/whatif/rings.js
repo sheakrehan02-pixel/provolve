@@ -9,9 +9,14 @@ float ringDens(float r){if(r<1.3||r>2.3)return 0.;float d=smoothstep(1.3,1.36,r)
 void main(){
  float r=length(vL.xz),d=ringDens(r);if(d<.002)discard;
  vec3 S=normalize(uSun);float ps=dot(vW,S);vec3 perp=vW-ps*S;
- float shadow=(ps<0.&&length(perp)<1.)?.04:1.;
+ float shadow=ps<0.?mix(.025,1.,smoothstep(.976,1.024,length(perp))):1.;
  float lit=(sign(vL.y+1e-6)==sign(uSunL.y)||abs(uSunL.y)<.02)?1.:.4;
- vec3 c=vec3(.96,.92,.85)*(.25+.9*lit)*shadow;
+ float band=.5+.5*sin(r*53.+sin(r*80.));
+ float detail=1.-smoothstep(.001,.008,fwidth(r));
+ float dust=.84+detail*(.12*sin(r*510.)*sin(r*213.)+.06*sin(1214.*r));
+ float forward=pow(max(0.,dot(normalize(vW-cameraPosition),S)),8.);
+ dust*=1.+.55*forward;
+ vec3 c=mix(vec3(.52,.38,.25),vec3(.96,.94,.9),.32+.68*band)*dust*(.19+lit)*shadow;
  c=1.-exp(-c*1.3);
  gl_FragColor=vec4(pow(c,vec3(1./2.2)),d*.92*uFade);
 }`;
@@ -55,7 +60,7 @@ WI.register({
     tilt.rotation.z=.409;EU.uRing.value=1;
     const RU={uSun:{value:new THREE.Vector3()},uSunL:{value:new THREE.Vector3()},uFade:{value:1}};
     const rg=new THREE.RingGeometry(1.3,2.3,512,8);rg.rotateX(-Math.PI/2);
-    const ring=new THREE.Mesh(rg,new THREE.ShaderMaterial({uniforms:RU,transparent:true,depthWrite:false,side:THREE.DoubleSide,
+    const ring=new THREE.Mesh(rg,new THREE.ShaderMaterial({uniforms:RU,extensions:{derivatives:true},transparent:true,depthWrite:false,side:THREE.DoubleSide,
       vertexShader:'varying vec3 vW,vL;void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:RING_FS}));
     tilt.add(ring);
     const DU={uUp:{value:new THREE.Vector3()},uSun:{value:new THREE.Vector3()},uDay:{value:1},uMode:{value:0}};
@@ -64,7 +69,7 @@ WI.register({
     dome.renderOrder=-1;scene.add(dome);
     // in ground views the planet under your feet is drawn as dark land
     const groundMat=new THREE.MeshBasicMaterial({color:0x07080a});
-    const G=WI_GROUND.make(ctx,'earth',{seed:9,lite:innerWidth<760}),EP=WI_GROUND.presets.earth;let gfade=0;
+    const G=WI_GROUND.make(ctx,'earth',{seed:9,lite:innerWidth<760}),EP=WI_GROUND.presets.earth;
     const earthMat=earth.material;
     K.load().then(()=>ctx.ready());
     cam.near=.00005;cam.updateProjectionMatrix();
@@ -82,7 +87,8 @@ WI.register({
     const from={p:new THREE.Vector3(),q:new THREE.Quaternion()},to={p:new THREE.Vector3(),q:new THREE.Quaternion()};
     const sunNow=new THREE.Vector3(-1,.05,.45).normalize(),sunTo=sunNow.clone();
     const m4=new THREE.Matrix4(),tmp=new THREE.Vector3(),up=new THREE.Vector3();
-    let over=null;   // the view the person picked for this chapter
+    let over=null;
+    let elevation=null;   // the view the person picked for this chapter
     function pose(i,out){
       let s=SH[i];const nat=s.k==='ground'?0:1,v=over==null?nat:over;
       if(v===1&&s.k==='ground')s={k:'space',sun:s.sun};
@@ -91,7 +97,7 @@ WI.register({
       if(s.k==='space'||s.k==='space2'){
         const p=s.k==='space'?new THREE.Vector3(sm?.4:1.2,2.2,7.4):new THREE.Vector3(5.4,1.1,4.8);
         const look=s.k==='space'?new THREE.Vector3(sm?.4:-1.5,sm?0:-.1,0):new THREE.Vector3(sm?.2:-1,0,0);
-        out.p.copy(p);m4.lookAt(p,look,new THREE.Vector3(0,1,0));out.q.setFromRotationMatrix(m4);out.ground=false;return;
+        out.p.copy(p);m4.lookAt(p,look,new THREE.Vector3(0,1,0));out.q.setFromRotationMatrix(m4);out.ground=false;out.g=null;return;
       }
       tilt.updateMatrixWorld();
       const inv=new THREE.Matrix4().copy(tilt.matrixWorld).invert(),sl=sun.clone().transformDirection(inv);
@@ -104,42 +110,61 @@ WI.register({
       out.p.copy(pw);m4.lookAt(pw,pw.clone().add(fw),uw);out.q.setFromRotationMatrix(m4);out.ground=true;out.up=uw;
       // the same place as a local frame for the ground view: x east, y up, z south
       const loc=v=>new THREE.Vector3(v.dot(east),v.dot(pl),v.dot(south));
-      out.g={sun:loc(sl).normalize(),axis:loc(new THREE.Vector3(0,1,0)).normalize(),fwd:s.lat<5?new THREE.Vector3(Math.cos(s.el),Math.sin(s.el),0):new THREE.Vector3(0,Math.sin(s.el),Math.cos(s.el)),north:s.lat>=0};
+      out.g={basis:new THREE.Matrix3().set(east.x,east.y,east.z,pl.x,pl.y,pl.z,south.x,south.y,south.z)
+        .multiply(new THREE.Matrix3().setFromMatrix4(inv)),sun:loc(sl).normalize(),axis:loc(new THREE.Vector3(0,1,0)).normalize(),fwd:s.lat<5?new THREE.Vector3(Math.cos(s.el),Math.sin(s.el),0):new THREE.Vector3(0,Math.sin(s.el),Math.cos(s.el)),north:s.lat>=0};
     }
     function go(i,instant){
       from.p.copy(cam.position);from.q.copy(cam.quaternion);pose(i,to);sunTo.set(...SH[i].sun).normalize();
       tr=instant?1:0;if(instant){cam.position.copy(to.p);cam.quaternion.copy(to.q);sunNow.copy(sunTo);}
-      yaw=pitch=0;
+      vy=vp=yaw=pitch=0;
     }
     go(0,true);
     return{
-      chapter(i,prev){ch=i;over=null;ctx.setView(SH[i].k==='ground'?0:1);go(i,prev<0);},
-      view(v){over=v;go(ch,false);},
+      experiment:{name:'Sun angle',value:()=>elevation??(.5+Math.asin(sunNow.y)/Math.PI),
+        format:x=>Math.round(x*180-90)+'°',
+        set:x=>{
+          elevation=x;
+          const angle=(x-.5)*Math.PI,az=Math.atan2(sunTo.z,sunTo.x);
+          sunTo.set(Math.cos(angle)*Math.cos(az),Math.sin(angle),Math.cos(angle)*Math.sin(az));
+          const basis=to.g?.basis;
+          if(basis)to.g.sun.copy(sunTo).applyMatrix3(basis);
+        }},
+      chapter(i,prev){elevation=null;ch=i;over=null;ctx.setView(SH[i].k==='ground'?0:1);go(i,prev<0);},
+      view(v){if(over===null&&v===(to.ground?0:1))return;elevation=null;over=v;go(ch,false);},
       drag(dx,dy){vy-=dx*.003;vp-=dy*.003;},
       resize(){pose(ch,to);if(tr>=1){cam.position.copy(to.p);cam.quaternion.copy(to.q);}},
       frame(t,dt){
-        if(tr<1){tr=Math.min(1,tr+dt/3.2);}
+        if(tr<1){tr=WI.reduce?1:Math.min(1,tr+ctx.cameraDt/3.2);}
         const e=WI.ease(tr);
         // fly: arc out to space and back down when going ground to ground
         const g0=from.p.length()<1.01,g1=to.ground;
         const p=from.p.clone().lerp(to.p,e);
-        if(g0&&g1&&tr<1)p.setLength(WI.lerp(p.length(),1.00012,e)+Math.sin(e*Math.PI)*2.4);
+        if(tr<1){
+          // Great-circle flight avoids cutting through Earth on long transfers.
+          const a=from.p.clone().normalize(),b=to.p.clone().normalize();
+          const arc=new THREE.Quaternion().setFromUnitVectors(a,b);
+          const radius=WI.lerp(from.p.length(),to.p.length(),e);
+          p.copy(a).applyQuaternion(new THREE.Quaternion().slerp(arc,e))
+            .multiplyScalar(radius+Math.sin(e*Math.PI)*(g0&&g1?2.4:.48));
+        }
         cam.position.copy(p);cam.quaternion.copy(from.q).slerp(to.q,e);
-        yaw+=vy;pitch=WI.clamp(pitch+vp,-.9,.9);vy*=.9;vp*=.9;
+        const pan=WI.motion(ctx.cameraDt,.9);
+        yaw+=vy*pan.travel;pitch=WI.clamp(pitch+vp*pan.travel,-.9,.9);vy*=pan.decay;vp*=pan.decay;
         cam.rotateY(yaw);cam.rotateX(pitch);
-        sunNow.lerp(sunTo,Math.min(1,dt*1.5)).normalize();
+        sunNow.lerp(sunTo,1-Math.exp(-ctx.cameraDt*3)).normalize();
         const onGround=cam.position.length()<1.02;
         earth.material=onGround?groundMat:earthMat;
-        const fv=onGround?(innerWidth<760?78:62):34;if(Math.abs(cam.fov-fv)>.01){cam.fov+=(fv-cam.fov)*Math.min(1,dt*3);}
+        const fv=WI.lerp(innerWidth<760?78:64,34,WI.smooth(1,2.4,p.length()));cam.fov=fv;
         dome.visible=onGround;dome.position.copy(cam.position);
         up.copy(cam.position).normalize();DU.uUp.value.copy(up);DU.uSun.value.copy(sunNow);
-        if(!onGround)earth.rotation.y=t*.02;else earth.rotation.y=0;
+        earth.rotation.y=t*.02*WI.smooth(1.01,3.8,p.length());
+        RU.uFade.value=1;
         K.setSun(sunNow,1);
         RU.uSun.value.copy(sunNow);tilt.updateMatrixWorld();
         RU.uSunL.value.copy(sunNow).transformDirection(new THREE.Matrix4().copy(tilt.matrixWorld).invert());
         K.sun.visible=!onGround;
         const landed=to.ground&&tr>=1&&to.g;
-        gfade=landed?Math.min(1,gfade+dt*1.2):0;
+
         if(landed){   // standing on a generated landscape, with the rings computed in the sky
           const Gp=to.g,sun=Gp.sun,day=WI.smooth(-.12,.12,sun.y),SU=G.SU;
           // does the ring plane shade the Sun right here?
@@ -149,7 +174,7 @@ WI.register({
           SU.uAxis.value.copy(Gp.axis);SU.uRings.value=1;SU.uRingLit.value=Math.sign(sun.dot(Gp.axis))===(Gp.north?1:-1)?1:.35;
           const k=Math.max(day,.02);G.setSky(EP.skyZ.map(v=>v*k),EP.skyH.map(v=>v*k),EP.fog.map(v=>v*k));
           SU.uStars.value=1-day;SU.uClouds.value=.55*day;G.hemi.intensity=EP.hemi*(.05+.95*day)+.08*(1-day);
-          renderer.toneMappingExposure=EP.expo*(1+(1-day)*1.6)*gfade;
+          renderer.toneMappingExposure=EP.expo*(1+(1-day)*1.6);
           const f=Gp.fwd.clone(),fw=new THREE.Vector3();
           fw.copy(f).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);const pa=Math.asin(WI.clamp(fw.y,-1,1))+pitch;const hz=Math.hypot(fw.x,fw.z)||1;
           const dir=new THREE.Vector3(fw.x/hz*Math.cos(pa),Math.sin(pa),fw.z/hz*Math.cos(pa));

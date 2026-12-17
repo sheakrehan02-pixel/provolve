@@ -27,8 +27,14 @@ vec3 heat(float t){return mix(vec3(1.,.22,.04),mix(vec3(1.,.66,.36),vec3(.82,.9,
 vec4 disk(vec3 p,vec3 v){
  float r=length(p.xz);if(r<2.95||r>16.)return vec4(0.);
  float ang=atan(p.z,p.x),om=1.4/pow(r,1.5),a2=ang+uTime*om*2.4;
- float n=noise(vec3(r*2.6,a2*3.,.3))*.5+noise(vec3(r*8.,a2*9.,1.7))*.32+noise(vec3(r*24.,a2*22.,4.1))*.18;
- n=smoothstep(.2,.95,n);
+ vec2 az=vec2(cos(a2),sin(a2));
+ float eddy=noise(vec3(az*4.,r*2.7));
+ float n=eddy*.48+noise(vec3(az*10.,r*9.+eddy))*.32+noise(vec3(az*21.,r*25.))*.2;
+ // Sheared turbulence stays continuous across the azimuth seam.
+ vec3 orbit=vec3(cos(a2),sin(a2),r);
+ float filaments=noise(orbit*vec3(15.,15.,79.));
+ n=smoothstep(.13,.94,n*.8+filaments*.2);
+ n*=.7+.3*noise(vec3(orbit.xy*5.,r*43.+n));
  float prof=pow(3./r,2.1)*(1.-sqrt(2.95/r)+.06)*6.;
  float edge=smoothstep(2.95,3.5,r)*(1.-smoothstep(9.,16.,r));
  vec3 vel=normalize(vec3(-p.z,0.,p.x))*sqrt(.5/(r-1.));
@@ -36,7 +42,8 @@ vec4 disk(vec3 p,vec3 v){
  float dop=1./(gm*(1.-dot(vel,normalize(-v))));
  float g=dop*sqrt(1.-1./r);
  float t=clamp(.3+.5*pow(3./r,.8)+(g-1.)*.55,0.,1.);
- vec3 col=heat(t)*prof*pow(g,3.6)*(.35+n*1.25)*edge;
+ float flare=pow(max(0.,cos(a2*3.+r*1.6)),10.)*exp(-abs(r-4.6)*1.3);
+ vec3 col=heat(t*.83+.07*flare)*prof*pow(g,3.6)*(.16+n*1.6+flare*.75)*edge;
  float a=clamp(edge*(.35+.65*n),0.,.96);
  return vec4(col*2.6,a);
 }
@@ -54,11 +61,11 @@ void main(){
   col+=vec3(.18,.03,.01)*(1.-smoothstep(0.,w*2.5,ang))*.35;
  }else{
   vec3 p=uCam,v=rd;vec3 hv=cross(p,v);float h2=dot(hv,hv),tr=1.;
-  for(int i=0;i<170;i++){
+  for(int i=0;i<224;i++){
    float r=length(p);
    if(r<1.){tr=0.;break;}
    if(r>70.&&dot(p,v)>0.)break;
-   float dt=clamp(.06*r,.015,4.);
+   float dt=clamp(mix(.032,.067,smoothstep(1.7,4.,r))*r,.012,4.);
    vec3 a=-1.5*h2*p/pow(r,5.)*uLens;
    vec3 np=p+v*dt+.5*a*dt*dt;
    vec3 na=-1.5*h2*np/pow(length(np),5.)*uLens;
@@ -124,6 +131,8 @@ WI.register({
       const sm=innerWidth<760;U.uFocal.value=.5/Math.tan((sm?62:52)*Math.PI/360);U.uShift.value.set(sm?0:.16*innerWidth/innerHeight*.5,sm?-.04:0);}
     resize();
     return{
+      experiment:{name:'Orbit elevation',value:()=>.5+pitch/2.4,
+        format:x=>Math.round((x-.5)*2.4*180/Math.PI)+'°',set:x=>{pitch=(x-.5)*2.4;}},
       chapter(i,prev){ch=i;if(i>=4)lensT=1;if(prev<0)D=DIST[i]*(i>=4?1.25:1.6);},
       click(){if(ch<4){lensT=lensT>.5?0:1;}},
       view(i){view=i;},
@@ -135,7 +144,7 @@ WI.register({
         D=Math.exp(Math.log(D)+(Math.log(target)-Math.log(D))*Math.min(1,dt*(ch>=4?.55:.8)));
         if(Math.abs(D-target)<target*.002)D=target;
         if(!WI.reduce){yaw+=dt*.018*(ch<4?1:.4);vy*=.94;vp*=.9;}
-        pitch+=(.09-pitch)*dt*.15;
+        if(!WI.reduce)man.userData.pose(.43+.19*Math.sin(t*.84));
         lens+=(lensT-lens)*Math.min(1,dt*3);
         fade=Math.min(1,fade+dt*.6);
         const inside=D<1;
@@ -157,11 +166,11 @@ WI.register({
           const sm=innerWidth<760,st=ch===5?1+2.6*WI.smooth(0,8,ct):ch===6?3.6:1;
           aCam.aspect=innerWidth/innerHeight;aCam.updateProjectionMatrix();
           holder.position.set(sm?0:1.2+Math.sin(t*.3)*.08,sm?-.2:-.1+Math.cos(t*.23)*.06,-6.2);
-          holder.rotation.set(t*.11,t*.17,t*.07);holder.scale.set(1/Math.sqrt(st),st,1/Math.sqrt(st));
+          holder.rotation.set(t*.11+.12*Math.sin(t*.54),t*.17,t*.07);holder.scale.set(1/Math.sqrt(st),st,1/Math.sqrt(st));
           key.intensity=(ch>=4?1.4:3.2)*(ch===6?Math.max(0,1-end*1.4):1);rim.intensity=ch>=4?.4:1.4;
           renderer.autoClear=false;renderer.clearDepth();renderer.render(aScene,aCam);renderer.autoClear=true;
         }
-        const x=D,sp=x>=1?(Math.sqrt(1/x)*100).toFixed(1)+'% of light':'faster than light';
+        const x=D,sp=x>=1?(Math.sqrt(1/x)*100).toFixed(1)+'% of light':'inside horizon';
         const tid=1.14e-4/(x*x*x);
         ctx.reads([['Distance to center',km(x*RS)],['Your speed',sp],['Your time left',dur((2/3)*(RS/C)*Math.pow(x,1.5))],
           ['Stretch, head to toe',tid<.01?'none you’d feel':tid<1e3?tid.toFixed(tid<10?2:0)+' g':'fatal']]);
