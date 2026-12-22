@@ -12,7 +12,7 @@ WI.register({
     {h:'8 minutes, 20 seconds',p:'Sunlight takes 8 minutes and 20 seconds to reach us. So when the Sun vanishes, nothing happens. Not yet.',
      more:'The Sun in your sky is always the Sun as it was 8 minutes ago. Gravity travels at the speed of light too, so Earth keeps orbiting an empty point for the same 8 minutes.'},
     {h:'Lights out',p:'The last sunlight arrives and day ends everywhere at once. The Moon goes dark too: it was only ever a mirror.',
-     more:'The planets would wink out one by one over the next hours as the last light reflected off them reaches us. Jupiter would vanish after about 40 minutes, Neptune after about 8 hours.'},
+     more:'The planets would wink out one by one over the next hours as the last light reflected off them reaches us. Jupiter would vanish after about an hour and a half, Neptune after about 8 hours.'},
     {h:'Straight ahead',p:'With nothing to circle, Earth flies off in a straight line at 30 km every second, into the dark between the stars.',
      more:'The rest of the solar system scatters the same way. Earth would leave the Moon’s company intact: the two still orbit each other.'},
     {h:'One week',p:'The average surface falls below −17 °C. Photosynthesis has stopped. Most plants are dying.',

@@ -17,7 +17,7 @@ WI.register({
     {h:'The equator',p:'Grow the circle all the way to the equator. Around it: 40,030 km. Across it, over the pole: 20,015 km. Here, π is 2.',
      more:'Keep going past the equator and the circle starts shrinking again while the distance across keeps growing. At the South Pole, the circle is a point and π is 0.'},
     {h:'Three right angles',p:'Walk from the North Pole down to the equator, turn 90°, walk a quarter of the way around, turn 90° again and head home. A triangle with three right angles: 270°.',
-     more:'In flat space a triangle’s angles always add to 180°. Carl Friedrich Gauss measured a giant triangle between three German mountaintops in the 1820s to test whether space itself is curved.'},
+     more:'In flat space a triangle’s angles always add to 180°. Carl Friedrich Gauss measured a giant triangle between three German mountaintops in the 1820s. The story that he was testing whether space itself is curved is probably a legend, but the triangle was real.'},
     {h:'Is our universe curved?',p:'Measurements of the oldest light in the universe say space is flat to within about half a percent. So out there, π stays 3.14159…',
      more:'The Planck satellite mapped the cosmic microwave background and found the universe’s large-scale curvature to be zero within its errors. If it were curved like a ball, π for cosmic-sized circles would be a little less than 3.14159.'}
   ],
