@@ -7,7 +7,7 @@
 <meta name="description" content="Provolve: Simplify It, an interactive blog; What if, 3D simulations; Rehan’s Thoughts, a personal blog; and A Problem a Day.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,700..800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=Archivo:wght@500;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,700..800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=Archivo:wght@500;900&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
@@ -109,7 +109,15 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
   .door{min-height:240px}
   h2{font-size:clamp(40px,12vw,64px)}
 }
-@media (prefers-reduced-motion:reduce){.door{transition:none}}
+@media (prefers-reduced-motion:reduce){.door,.old{transition:none}}
+html,body{height:auto}
+.doors{flex:1 0 auto}
+/* the old Provolve: its cream paper and serif, still sticking out from under the new site */
+.old{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 18px;margin:0 clamp(28px,6vw,90px);padding:13px 22px 15px;background:#fbf7ee;color:#3d2817;border-radius:10px 10px 0 0;text-decoration:none;font-size:15px;transition:padding .25s}
+.old b{font:600 23px/1.1 "Cormorant Garamond",Georgia,serif}
+.old i{font-style:normal;text-decoration:underline;text-underline-offset:4px}
+.old:hover{padding-bottom:26px}
+@media (max-width:800px){.old{flex-direction:column;align-items:flex-start;margin:0 14px;padding:18px 150px 22px 20px}.old:hover{padding-bottom:22px}}
 </style>
 <link rel="stylesheet" href="/studio.css"><script defer src="/studio.js"></script></head>
 <body>
@@ -155,6 +163,7 @@ h2{margin:0;line-height:.88;letter-spacing:-.045em;font-size:clamp(44px,5.2vw,84
       <span class="credit">“Field of Bluebonnets with Trees” · Julian Onderdonk</span>
     </a>
   </main>
+  <a class="old" href="/old"><b>The old Provolve</b><span>16 posts, from before the redesign</span><i>go back in time →</i></a>
   <script>(function(){var d=new Date(),t=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),n=Math.max(1,t-Date.UTC(2026,9,18)/864e5+1);document.getElementById('pnum').textContent='#'+n})();</script>
   <script>(function(){
   var eyes=[].slice.call(document.querySelectorAll('.thoughts .eye'));if(!eyes.length)return;

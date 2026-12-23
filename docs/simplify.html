@@ -33,7 +33,15 @@ canvas{width:100%;height:24vh}
 section .controls{max-width:620px}section input{accent-color:#ffdc72}
 .folio{border-bottom:1px solid;padding-bottom:16px}
 footer a{display:block;padding:20px 0}
+.issue{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5vw;align-items:center;text-decoration:none;padding:6vh 0;border-bottom:1px solid;margin-bottom:28px}
+.issue img{width:100%;aspect-ratio:16/9;object-fit:cover;filter:none;transform:none}
+.issue small{font:13px 'DM Mono',monospace}
+h3{font:650 clamp(32px,4.4vw,72px)/1 'Bricolage Grotesque',Arial,sans-serif;letter-spacing:-.045em;margin:.35em 0 .4em;text-wrap:balance}
+.issue u{text-underline-offset:5px}
+.issue:hover h3{color:var(--blue)}
+.cover article div>a{display:block;width:fit-content;padding:7px 0}
 @media(max-width:760px),(max-aspect-ratio:4/5){
+.issue{grid-template-columns:1fr;gap:22px}
 header{height:56px}header span{display:none}
 article{height:auto;display:block;padding:5vh 6vw 0}
 h1{font-size:15.5vw;white-space:nowrap;margin-bottom:2vh}br{display:none}
@@ -71,6 +79,7 @@ figure img:active{cursor:grabbing}
 <article>
 <div><h1>Simplify<br> <em>It.</em></h1>
 <p>Hard ideas, untangled. Take something apart, move a piece, and see what changes.</p>
+<a href="/twin-paradox/">Read issue 01: The twin who came home younger →</a>
 <a href="#waves">Play with sound waves ↘</a></div>
 <figure><img src="images/coil/0.webp" alt="A ribbed blue loop unfolding into a circle" draggable="false">
 <label class="controls">Fold<input aria-label="Unfold sculpture" type="range" min="0" max="32" value="0">Unfold</label></figure>
@@ -113,15 +122,26 @@ window.addEventListener('keydown',event=>{
 });
 addEventListener('scroll',()=>{if(!portal.hidden&&!portal.classList.contains('leave'))enter()},{passive:true});
 if(!location.hash&&!reduced.matches&&!navigator.connection?.saveData)fly();
-const ISSUES=[];
+const ISSUES=[
+ {n:'01',href:'/twin-paradox/',title:'The twin who came home younger',blurb:'One twin lives 10 years, the other lives 6, and nobody made a mistake. Bend a wire, warp a bridge and find out why.',img:'/twin-paradox/beads.jpg',alt:'A wooden bead toy: ten blue beads on a straight wire, six red beads on a bent one'},
+];
 const list=document.querySelector('#list');
 for(const issue of ISSUES.slice().reverse()){
  const link=document.createElement('a');
  link.href=issue.href;
- link.textContent=issue.n+' / '+issue.title+' · '+issue.blurb;
+ link.className='issue';
+ const pic=document.createElement('img');
+ pic.src=issue.img;pic.alt=issue.alt;pic.loading='lazy';
+ const words=document.createElement('div');
+ for(const [tag,text] of [['small','Issue '+issue.n],['h3',issue.title],['p',issue.blurb],['u','Read it →']]){
+  const part=document.createElement(tag);
+  part.textContent=text;
+  words.append(part);
+ }
+ link.append(pic,words);
  list.append(link);
 }
-const next=document.createElement('h2');
+const next=document.createElement('p');
 next.textContent='Issue '+String(ISSUES.length+1).padStart(2,'0')+' is in progress.';
 list.append(next);
 const [fold,phase]=document.querySelectorAll('input');

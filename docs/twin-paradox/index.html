@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The twin who came home younger | Simplify It</title>
+<meta name="description" content="Two twins say goodbye. When they hug again, one has lived 10 years and the other only 6. The twin paradox in simple words, with toys you can play with.">
+<link rel="canonical" href="https://provolve.net/twin-paradox/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The twin who came home younger">
+<meta property="og:description" content="Two twins say goodbye. When they hug again, one has lived 10 years and the other only 6. The twin paradox in simple words, with toys you can play with.">
+<meta property="og:url" content="https://provolve.net/twin-paradox/">
+<meta property="og:image" content="https://provolve.net/twin-paradox/beads.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Schola;src:url(schola-regular.woff2);font-display:swap}
+@font-face{font-family:Schola;font-style:italic;src:url(schola-italic.woff2);font-display:swap}
+@font-face{font-family:Schola;font-weight:700;src:url(schola-bold.woff2);font-display:swap}
+@font-face{font-family:Hand;src:url(hand.woff2);font-display:swap}
+/* A sheet of paper with toys and photographs lying on it, so it stays paper in both themes. Schola is the old schoolbook typeface. Hand is only for notes written on the pictures. */
+:root{color-scheme:light;--ink:#23211e;--soft:#6b665e;--red:#a92c1e;--blue:#234a8c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f3f1ec url(paper.jpg);background-size:500px;color:var(--ink);font:19px/1.62 Schola,"Century Schoolbook",Georgia,serif;overflow-x:clip}
+main>*{max-width:640px;margin:0 auto 1.1em;padding:0 20px}
+h1{font-size:clamp(34px,6vw,50px);line-height:1.12;margin-bottom:.45em;text-wrap:balance}
+h2{font-size:26px;line-height:1.25;margin-top:2.4em;margin-bottom:.5em}
+.by{font-style:italic;color:var(--soft);padding-top:44px;margin-bottom:1.6em}
+a{color:var(--blue);text-underline-offset:3px;text-decoration-thickness:1px}
+.h{color:var(--blue);font-weight:700}.z{color:var(--red);font-weight:700}
+main>figure{max-width:940px;margin:2.2em auto 2.4em}
+.print{position:relative;background:#fdfcf9;padding:11px;box-shadow:0 1px 1px #0003,0 5px 14px -5px #0005}
+.print>canvas,.print>video{display:block;width:100%}
+figcaption{font-style:italic;font-size:16px;line-height:1.5;color:var(--soft);max-width:600px;margin:14px auto 0}
+canvas{display:block;width:100%;touch-action:pan-y}
+.view{position:relative}
+.note{position:absolute;font:23px/1 Hand,cursive;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;color:#3a3733}
+.ctl{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;justify-content:center;max-width:600px;margin:8px auto 0;font-size:16px}
+.ctl label{flex:1 1 220px;font-style:italic;color:var(--soft)}.ctl label b{color:var(--ink);font-style:normal}
+button{font:inherit;color:var(--blue);background:none;border:0;padding:0 2px;min-height:44px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}
+button[aria-pressed=true]{color:var(--ink);text-decoration:none;font-weight:700}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+/* sliders: a painted bead on a wire */
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:grab;--b:url(bead_red.png)}
+input[type=range].blue{--b:url(bead_blue.png)}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(#c9c6c0,#6e6a64)}
+input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(#c9c6c0,#6e6a64)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-13.5px;background:var(--b) center/contain no-repeat;border:0;border-radius:50%;box-shadow:2px 5px 6px -2px #0006}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;background:var(--b) center/contain no-repeat;border:0;border-radius:50%;box-shadow:2px 5px 6px -2px #0006}
+.tally{text-align:center;font-size:21px;margin:10px auto 0;padding:0 20px}
+.tally b{font-size:1.25em}
+@media(max-width:560px){body{font-size:18px}.tally{font-size:18px;padding:0}.note{font-size:20px}main>figure{padding:0 12px}.print{padding:7px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+
+<p class="by"><a href="/simplify">← Simplify It</a> &nbsp;·&nbsp; by Rehan</p>
+<h1>The twin who came home younger</h1>
+<p>Two twins say goodbye. When they hug again, one of them has lived 10 years and the other has lived only 6. In the toy below, every bead is one year that somebody lived. Go ahead and count them.</p>
+
+<figure><div class="print"><video id="film" src="beads.mp4" poster="beads.jpg" autoplay muted loop playsinline aria-label="A wooden toy with two wires between the same two posts. A blue peg doll slides along the straight wire and leaves 10 blue beads. A red rocket slides along the bent wire and leaves only 6 red beads."></video></div><div class="ctl"><button id="fb">pause</button></div></figure>
+
+<p><span class="h">Holly</span> is the blue one, and she stays home. <span class="z">Zoe</span> is in the rocket. She flies to a star at 80% of the speed of light, turns around, and comes straight back.</p>
+<p>Holly has 10 birthdays while she waits. Zoe has 6. Zoe's watch says 6 years went by, and so do her heart and her hair. Holly's say 10. Neither of them made a mistake. This post is about how that can be true.</p>
+
+<h2>Light never hurries</h2>
+<p>If you throw a ball from a moving bike, it goes faster than usual, because it gets the bike's speed too. Light won't do that. Shine a flashlight from a parked car or from a rocket, and everyone who measures the light gets the same speed.</p>
+<p>That is the only strange thing you have to believe today. Everything else comes from it. To see how, let's build a clock out of light: put one plate above another and let a bit of light bounce between them. Every bounce is a tick. Holly gets one and so does Zoe, but Zoe's is on wheels. You can change how fast she goes:</p>
+
+<figure><div class="view"><canvas id="clock" role="img" aria-label="Two wooden light clocks. Holly's stands still. Zoe's rolls past at the speed you choose, and its light travels a longer, slanted path."></canvas></div>
+<p class="tally">Ticks so far: <span class="h">Holly</span> <b id="ch">0</b>, <span class="z">Zoe</span> <b id="cz">0</b></p>
+<div class="ctl"><label for="cs"><span id="co"></span><input type="range" id="cs" min="0" max="97" value="80"></label><button id="cp">pause</button><button id="ca" aria-pressed="false">turn the sound on</button></div></figure>
+
+<p>In Holly's clock the light goes straight up and down. In Zoe's it has to go up <i>and</i> sideways to keep up with the cart. That is a longer trip, and light can't hurry, so Zoe's clock ticks slower.</p>
+<p>Her heart, her thoughts and her birthdays slow down along with it, so on board nothing feels strange. This happens to you too, just very, very little. On a passenger jet you'd have to fly for about 90,000 years to save one second.</p>
+
+<h2>What Zoe sees out the window</h2>
+<p>Going that fast would also look odd. This is a photo of a real bridge, taken in every direction at once. Speed up and see what happens to it. You can drag the photo to look around.</p>
+
+<figure><div class="print"><canvas id="bridge" style="cursor:grab" role="img" aria-label="A real bridge over a lake that bends and changes color as you speed up"></canvas></div>
+<div class="ctl"><label for="bs"><span id="bo"></span><input type="range" id="bs" min="0" max="99" value="0"></label><button id="bz">floor it</button><button id="bb">look behind</button></div>
+<figcaption>I turned the colors down. At full strength there would be almost nothing left for your eyes to see. Photo: Emil Persson.</figcaption></figure>
+
+<p>The bridge isn't really bending. You are running into its light, the way running makes rain hit your face, so the whole world crowds to the front. Light from ahead looks bluer. Light from behind looks redder and dim.</p>
+
+<h2>The part that sounds wrong</h2>
+<p>Zoe could say: "But I was sitting still in my chair. Holly is the one who flew away, with the whole Earth. She should be younger." And Holly would say no, you flew, <i>you</i> should be younger.</p>
+<p>They can't both be younger when they hug. That's why people call it a paradox.</p>
+<p>Think about a road trip. Two friends drive to the same beach. One takes the straight road and the other takes a bendy one, so when they park, their cars have counted different miles. Nobody finds that mysterious.</p>
+<p>The twins did the same thing, except their road goes through space <i>and</i> time, and a watch counts the time along your own road. There is one twist. For time, the straight road is the <i>longest</i> one, and every bend costs you years. Here is Zoe's road. Pull the white knob:</p>
+
+<figure><div class="view"><canvas id="road" role="img" aria-label="The bead toy. Drag the white knob to bend Zoe's wire and change how many years she lives."></canvas><span class="note" id="rt">pull me</span><span class="note" id="rn" style="text-align:center;color:#8a857c">you'd have to beat light<br>to get up here</span><span class="note" id="ra" style="color:#8a857c">time →</span></div>
+<p class="tally"><span class="h">Holly</span> lives <b>10</b> years. <span class="z">Zoe</span> lives <b id="rz"></b>.</p>
+<div class="ctl"><label for="rd"><span id="rdo"></span><input type="range" id="rd" min="0" max="4.95" step="0.05" value="4"></label><label for="rw"><span id="rwo"></span><input type="range" class="blue" id="rw" min="1" max="9" step="0.1" value="5"></label></div></figure>
+
+<p>Try to give Zoe more than 10. It can't be done. However you bend the wire, she loses years.</p>
+<p>The sum behind it is one triangle. By Holly's calendar the trip out takes 5 years, and Zoe gets 4 light-years away.</p>
+
+<figure style="max-width:520px;margin-top:1.4em"><svg viewBox="0 0 460 210" role="img" aria-label="A right triangle with sides 3, 4 and 5, and the sum 5 squared minus 4 squared equals 3 squared" style="display:block;width:100%"><defs><filter id="pencil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.95"/><feComposite in="d" operator="in"/></filter></defs><g fill="none" stroke="#3a3733" stroke-width="2.6" stroke-linecap="round" filter="url(#pencil)"><path d="M18 188L212 187M211 190L210 38M208 36L16 190M192 187L192 170L211 169"/><path d="M42 176L58 164M70 178L100 153M102 178L138 148M134 178L172 146M166 178L190 158M150 140L204 96M176 142L206 118M180 104L206 82M192 84L206 73" stroke-width="1.1" opacity=".55"/></g><g font-family="Hand,cursive" font-size="34" fill="#3a3733"><text x="108" y="209">4</text><text x="222" y="122">3</text><text x="92" y="106">5</text><text x="262" y="100" font-size="42">5² − 4² = 3²</text><text x="262" y="136" font-size="25" fill="#6b665e">25 − 16 = 9</text></g></svg></figure>
+
+<p>So the way out takes Zoe 3 years, the way home takes 3 more, and that makes 6.</p>
+
+<h2>Checking the mail</h2>
+<p>So who was really standing still? Holly's road is one straight line and Zoe's has a corner in it, so they were never mirror images of each other. You can check this with birthday cards. Say each twin mails one every birthday, and the cards fly at the speed of light.</p>
+
+<figure><div class="view"><canvas id="mail" role="img" aria-label="Birthday cards flying between the twins at light speed"></canvas></div>
+<p class="tally" id="mt" style="font-size:19px;min-height:3.2em;max-width:560px"></p>
+<div class="ctl"><button id="mh" aria-pressed="true">Holly sends</button><button id="mz" aria-pressed="false">Zoe sends</button><label for="ms"><span id="mo"></span><input type="range" class="blue" id="ms" min="0" max="10" step="0.02" value="0"></label><button id="mp">play</button></div></figure>
+
+<p>Zoe's mail speeds up the moment she turns around, halfway through her trip. Holly's mail stays slow until year 9, because the news of the turn has to fly home first.</p>
+<p>You might think it's the push of turning around that eats the years. It isn't. Imagine Zoe never turns, and instead passes a friend who is already flying home. She shouts, "My watch says 3!" The friend sets his watch to 3, flies back, and arrives with 6. Nobody turned and nobody got squished, and the 4 years are still missing. It comes from the shape of the road.</p>
+
+<h2>Has anyone checked?</h2>
+<p>Yes. In 1971 two scientists, Hafele and Keating, took four atomic clocks around the world on ordinary passenger jets, once going east and once going west.</p>
+
+<figure><div class="print" style="background-image:none"><div style="background:#07080f url(stars.jpg) center/cover;position:relative"><canvas id="globe" role="img" aria-label="The Earth in satellite pictures, turning, with one toy plane flying east and one flying west"></canvas><span class="note" id="ge" style="color:#ffb3a6">east</span><span class="note" id="gw" style="color:#ffd98a">west</span><span class="note" id="gh" style="color:#fff">home</span></div></div>
+<p class="tally">East: <b id="ne">0</b> &nbsp;&nbsp; West: <b id="nw">0</b></p>
+<div class="ctl"><button id="gb">fly again</button></div>
+<figcaption>In billionths of a second, compared with a clock that stayed home. Earth: NASA. Milky Way: Max McKinnon.</figcaption></figure>
+
+<p>The eastbound clocks came home 59 billionths of a second behind. The westbound ones came home 273 <i>ahead</i>. Einstein's math had said about 40 behind and 275 ahead.</p>
+<p>They could get ahead because the ground is moving too. It spins east, so seen from space the westbound plane is the slow one. Clocks also tick a little faster high up, where gravity is weaker, but that is a different idea of Einstein's and it needs its own post.</p>
+<p>Your phone depends on this. The clocks on GPS satellites run about 38 millionths of a second fast every day. If nobody corrected them, your map would drift by about 6 miles (10 km) a day.</p>
+<p>My favorite test uses muons. They are tiny bits made when rays from space hit our air, and they fall apart almost at once. In the 1960s, scientists counted 568 of them on top of Mount Washington, then counted again near the sea. Each streak below is one muon, and it ends where the muon falls apart.</p>
+
+<style>.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}.two .print:first-child{transform:rotate(-.7deg)}.two .print:last-child{transform:rotate(.5deg)}.two p{font:25px/1.1 Hand,cursive;margin:12px 4px 5px;color:#3a3733;min-height:2.2em}.two b{font-weight:400;font-size:1.45em}@media(max-width:560px){.two{gap:10px}.two p{font-size:20px}}</style>
+<figure><div class="two"><div class="print"><canvas id="m1" role="img" aria-label="Muon streaks over a mountain, almost all ending high in the sky"></canvas><p>if time were the same for everyone: <b id="u1">568</b></p></div><div class="print"><canvas id="m2" role="img" aria-label="Muon streaks over a mountain, most of them reaching the ground"></canvas><p>what they really counted: <b id="u2">568</b></p></div></div>
+<div class="ctl"><button id="ub">drop them again</button></div>
+<figcaption>The mountain is Half Dome in California, filling in for Mount Washington. Photo: Ian Beckley.</figcaption></figure>
+
+<p>Only about 27 should have made it. They counted 412. The muons were falling at more than 99% of light speed, so their little clocks ran about nine times slower. Every one of them was a Zoe.</p>
+
+<style>.mad{font-size:23px;line-height:2.1;text-align:center;max-width:700px;margin:0 auto 6px}.mad input,.mad select{text-align-last:center}.mad input,.mad select{font:inherit;font-weight:700;color:var(--red);background:none;border:0;border-bottom:2px dotted var(--soft);border-radius:0;padding:0 2px;height:44px;text-align:center}.mad input{width:3.2em}.mad select{max-width:100%}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:600px;margin:0 auto;text-align:center}.pair img{width:min(100%,250px);display:block;margin:0 auto}.pair p{margin:-6px 0 0;font-size:21px;line-height:1.35}.pair small{font-style:italic;font-size:16px;color:var(--soft)}</style>
+<h2>Your turn</h2>
+<p>There and back, no stopping for snacks.</p>
+<figure><p class="mad">I am <input type="number" id="ya" min="1" max="100" value="12" aria-label="Your age"> years old and I'm flying to <select id="yd" aria-label="Where to"><option value="4.25">Proxima Centauri</option><option value="8.6">Sirius</option><option value="25" selected>Vega</option><option value="40.7">TRAPPIST-1</option></select>, <span id="yl"></span> light-years away.</p>
+<div class="ctl"><label for="yv"><span id="yo"></span><input type="range" id="yv" min="6" max="100" value="44"></label></div>
+<div class="pair"><div><img id="fy" src="z12.webp" alt=""><p><b id="ty"></b><br><small id="uy"></small></p></div><div><img id="ft" src="h70.webp" alt=""><p><b id="tt"></b><br><small id="ut"></small></p></div></div></figure>
+
+<p>If you have to explain it to a five-year-old, try this. Everybody has a clock inside them. If you sit still, it ticks and ticks. If you zoom really, really fast, it ticks slower, but you can't feel it. So when your twin zooms to a star and back, she's had fewer birthdays than you. She took a different road.</p>
+<p style="margin-top:2.4em"><a href="/simplify#issues">← Back to Simplify It</a></p>
+
+<style>.src{font-size:15.5px;line-height:1.55;color:var(--soft);margin-top:4em;padding-bottom:70px}.src p{margin:0 0 .8em}</style>
+<div class="src">
+<p><b>Sources.</b> The 10 and 6 year trip, the cards, and the version with no turning are in <a href="https://en.wikipedia.org/wiki/Twin_paradox">Wikipedia's article</a>. The "different roads" idea is from the <a href="https://math.ucr.edu/home/baez/physics/Relativity/SR/TwinParadox/twin_paradox.html">Physics FAQ</a>, and Fermilab has <a href="https://www.osti.gov/biblio/1644302">a good video</a> on why the turn isn't the point. Flying clocks: <a href="https://hyperphysics.gsu.edu/hbase/Relativ/airtim.html">HyperPhysics</a>. GPS: <a href="https://www.astronomy.ohio-state.edu/pogge.1/Ast162/Unit5/gps">Ohio State</a>. Muon counts: <a href="https://arxiv.org/pdf/physics/0005077">this paper</a> and the <a href="https://aps.org/publications/apsnews/201412/muon.cfm">Mount Washington plaque</a>.</p>
+<p><b>Pictures.</b> Bridge by Emil Persson, <a href="http://www.humus.name">humus.name</a> (<a href="bridge_readme.txt">license</a>). Half Dome by Ian Beckley, Milky Way by Max McKinnon and paper by Brandi Redd, all from Unsplash. Room light from Poly Haven. Earth is NASA's Blue Marble. The toys were built in Blender.</p>
+<p><b>Small print.</b> Zoe turns around in an instant here, which would flatten a real person. With a push as gentle as gravity she'd need about a year of her own time just to reach 80% of light speed. The numbers would shift, but she'd still come home younger.</p></div>
+</main>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module" src="main.js"></script>
+</body></html>
