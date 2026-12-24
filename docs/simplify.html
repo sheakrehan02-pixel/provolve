@@ -123,7 +123,7 @@ window.addEventListener('keydown',event=>{
 addEventListener('scroll',()=>{if(!portal.hidden&&!portal.classList.contains('leave'))enter()},{passive:true});
 if(!location.hash&&!reduced.matches&&!navigator.connection?.saveData)fly();
 const ISSUES=[
- {n:'01',href:'/twin-paradox/',title:'The twin who came home younger',blurb:'One twin lives 10 years, the other lives 6, and nobody made a mistake. Bend a wire, warp a bridge and find out why.',img:'/twin-paradox/beads.jpg',alt:'A wooden bead toy: ten blue beads on a straight wire, six red beads on a bent one'},
+ {n:'01',date:'December 22, 2026',href:'/twin-paradox/',title:'The twin who came home younger',blurb:'One twin lives 10 years, the other lives 6, and nobody made a mistake. Bend a wire, warp a bridge and find out why.',img:'/twin-paradox/beads.jpg',alt:'A wooden bead toy: ten blue beads on a straight wire, six red beads on a bent one'},
 ];
 const list=document.querySelector('#list');
 for(const issue of ISSUES.slice().reverse()){
@@ -133,7 +133,7 @@ for(const issue of ISSUES.slice().reverse()){
  const pic=document.createElement('img');
  pic.src=issue.img;pic.alt=issue.alt;pic.loading='lazy';
  const words=document.createElement('div');
- for(const [tag,text] of [['small','Issue '+issue.n],['h3',issue.title],['p',issue.blurb],['u','Read it →']]){
+ for(const [tag,text] of [['small','Issue '+issue.n+' · '+issue.date],['h3',issue.title],['p',issue.blurb],['u','Read it →']]){
   const part=document.createElement(tag);
   part.textContent=text;
   words.append(part);
