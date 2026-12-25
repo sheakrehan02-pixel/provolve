@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>You fall through the Earth. Then what? | Simplify It</title>
+<meta name="description" content="Pick a spot, jump in, and come out the other side 42 minutes later. Then try a shorter hole.">
+<link rel="canonical" href="https://provolve.net/fall-through-the-earth/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="article:published_time" content="2026-12-24T20:00:00-06:00">
+<meta property="og:title" content="You fall through the Earth. Then what?">
+<meta property="og:description" content="Pick a spot, jump in, and come out the other side 42 minutes later. Then try a shorter hole.">
+<meta property="og:url" content="https://provolve.net/fall-through-the-earth/">
+<meta property="og:image" content="https://provolve.net/fall-through-the-earth/tunnel.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Schola;src:url(schola-regular.woff2);font-display:swap}
+@font-face{font-family:Schola;font-style:italic;src:url(schola-italic.woff2);font-display:swap}
+@font-face{font-family:Schola;font-weight:700;src:url(schola-bold.woff2);font-display:swap}
+@font-face{font-family:Hand;src:url(hand.woff2);font-display:swap}
+/* A sheet of paper with toys and photographs lying on it, so it stays paper in both themes. Schola is the old schoolbook typeface. Hand is only for notes written on the pictures. */
+:root{color-scheme:light;--ink:#23211e;--soft:#6b665e;--red:#a92c1e;--blue:#234a8c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f3f1ec url(paper.jpg);background-size:500px;color:var(--ink);font:19px/1.62 Schola,"Century Schoolbook",Georgia,serif;overflow-x:clip}
+main>*{max-width:640px;margin:0 auto 1.1em;padding:0 20px}
+h1{font-size:clamp(34px,6vw,50px);line-height:1.12;margin-bottom:.45em;text-wrap:balance}
+h2{font-size:26px;line-height:1.25;margin-top:2.4em;margin-bottom:.5em}
+.by{font-style:italic;color:var(--soft);padding-top:44px;margin-bottom:1.6em}
+a{color:var(--blue);text-underline-offset:3px;text-decoration-thickness:1px}
+.h{color:var(--blue);font-weight:700}.z{color:var(--red);font-weight:700}
+main>figure{max-width:940px;margin:2.2em auto 2.4em}
+.print{position:relative;background:#fdfcf9;padding:11px;box-shadow:0 1px 1px #0003,0 5px 14px -5px #0005}
+.print>canvas,.print>video{display:block;width:100%}
+figcaption{font-style:italic;font-size:16px;line-height:1.5;color:var(--soft);max-width:600px;margin:14px auto 0}
+canvas{display:block;width:100%;touch-action:pan-y}
+.view{position:relative}
+.note{position:absolute;font:23px/1 Hand,cursive;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;color:#3a3733}
+.ctl{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;justify-content:center;max-width:600px;margin:8px auto 0;font-size:16px}
+.ctl label{flex:1 1 220px;font-style:italic;color:var(--soft)}.ctl label b{color:var(--ink);font-style:normal}
+button{font:inherit;color:var(--blue);background:none;border:0;padding:0 2px;min-height:44px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}
+button[aria-pressed=true]{color:var(--ink);text-decoration:none;font-weight:700}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+/* sliders: a painted bead on a wire */
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:grab;--b:url(bead_red.png)}
+input[type=range].blue{--b:url(bead_blue.png)}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(#c9c6c0,#6e6a64)}
+input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(#c9c6c0,#6e6a64)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-13.5px;background:var(--b) center/contain no-repeat;border:0;border-radius:50%;box-shadow:2px 5px 6px -2px #0006}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;background:var(--b) center/contain no-repeat;border:0;border-radius:50%;box-shadow:2px 5px 6px -2px #0006}
+.tally{text-align:center;font-size:21px;margin:10px auto 0;padding:0 20px}
+.tally b{font-size:1.25em}
+@media(max-width:560px){body{font-size:18px}.tally{font-size:18px;padding:0}.note{font-size:20px}main>figure{padding:0 12px}.print{padding:7px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.tally span{white-space:nowrap;display:inline-block;margin:0 .5em}
+.said{font:27px/1.2 Hand,cursive;text-align:center;min-height:1.3em;margin:2px auto 0;color:#3a3733}
+.big{font-size:22px;font-weight:700;color:#fdfcf9;background:var(--red);text-decoration:none;padding:10px 34px 11px;border-radius:4px;box-shadow:0 2px 0 #6f1a10,0 6px 12px -5px #0007}
+.big:active{transform:translateY(2px);box-shadow:0 0 0 #6f1a10}
+select{font:inherit;font-weight:700;color:var(--blue);background:none;border:0;border-bottom:2px solid #6e6a64;border-radius:0;padding:4px 2px;min-height:44px;max-width:44vw}
+.ctl.pick{max-width:640px;font-size:18px}
+.tally .tri{display:grid;grid-template-columns:repeat(3,1fr);max-width:460px;margin:0 auto;font-size:16px;font-style:italic;color:var(--soft);line-height:1.25}
+.tally .tri span{margin:0}.tri b{display:block;font-size:29px;font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
+#jump,#pull,#race,#trip,#throw{-webkit-mask-image:linear-gradient(90deg,#0000,#000 3%,#000 86%,#0000);mask-image:linear-gradient(90deg,#0000,#000 3%,#000 86%,#0000)}
+#jt{min-height:58px}.by{padding-top:20px;margin-bottom:1em}h1+p+figure{margin-top:.6em}#jb{position:absolute;left:50%;bottom:4px;transform:translateX(-50%)}#jb:active{transform:translate(-50%,2px)}.hush{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:560px){#jw{min-height:2.5em}}#jw:empty{min-height:.3em}
+.small{font-size:16px;font-style:italic;color:var(--soft);text-align:center;max-width:600px;margin:4px auto 0}
+
+.src{font-size:15.5px;line-height:1.55;color:var(--soft);margin-top:4em;padding-bottom:70px}.src p{margin:0 0 .8em}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+</head><body><main>
+
+<p class="by"><a href="/simplify">← Simplify It</a> &nbsp;·&nbsp; by Rehan &nbsp;·&nbsp; <time datetime="2026-12-24" style="white-space:nowrap">December 24, 2026</time></p>
+<h1>You fall through the Earth. Then what?</h1>
+<p>Pretend somebody dug a hole from your feet straight through to the other side of the planet. Pick a spot and jump in.</p>
+
+<figure><div class="view"><canvas id="jump" role="img" aria-label="A wooden toy Earth. Tap a place, press jump, and the Earth is sliced open so you can watch a small doll fall through the middle and out the other side."></canvas><span class="note" id="jh" style="left:50%;top:5%">spin it, then tap where you want to dig</span><button id="jb" class="big">jump</button></div><p class="tally" id="jt" aria-live="off"></p><p class="said" id="jw" aria-live="polite"></p><div class="ctl"><button id="jo" hidden>climb out on the other side</button><button id="js" hidden>send this hole to a friend</button><button id="jp" hidden>pick another spot</button></div></figure><span id="jm" hidden></span>
+
+<p>Most spots drop you in an ocean. Only about one seventh of the land on Earth has more land on the other side. Can you find a place where you stay dry?</p>
+<p>The trip takes 42 minutes. You start slowly, like stepping off a diving board. By the middle of the Earth you are doing 17,700 miles an hour, which is fast enough to cross Texas in under three minutes.</p>
+<p>Then you pass the middle. Now it is behind you, pulling you back, so you slow down. You run out of speed at the exact moment your feet reach the far edge. Grab on! If you miss, you fall all the way home, and then back again, forever, like a swing that never stops.</p>
+<p>(For now we're pretending there is no air in the hole, and that the Earth is the same stuff all the way through. The real Earth gets its turn at the end.)</p>
+
+<h2>The deeper you go, the less it pulls</h2>
+<p>You'd think it would be the other way around. Say Zoe, who is back from space and already bored, stops on a ledge partway down and stands on a bathroom scale. Drag her deeper and watch what it says.</p>
+
+<figure><div class="view"><canvas id="pull" role="img" aria-label="The Earth cut in half, with a doll in the tunnel. The deeper she is, the smaller the coloured ball of Earth under her and the shorter the yellow arrow that shows the pull."></canvas><span class="note" id="pn" style="left:50%;top:4%">drag her</span></div><p class="tally" id="pt"></p><div class="ctl"><label>How deep she is<input type="range" id="ps" min="0" max="100" value="0" aria-label="How deep she is, from this side of the Earth to the other"></label></div></figure>
+
+<p>The gray part has stopped counting. It is still pulling on her, but it is all around her, so its pulls point every way at once and cancel out. Only the colored ball under her feet is left, and it shrinks as she goes down.</p>
+<p>At the very middle there is no ball left. The whole Earth is around her, all of it cancels out, and the scale says zero.</p>
+
+<h2>Now dig a shorter hole</h2>
+<p>The hole doesn't have to go through the middle. Here are three tunnels: a long one, a medium one and a short one. Put a ball in each and let go of all three at once. Which one gets there first?</p>
+
+<figure><div class="view"><canvas id="race" role="img" aria-label="Three straight tunnels of different lengths cut through a wooden Earth, each with a colored ball at the left end. The white pegs can be dragged to move the tunnels."></canvas><span class="note" id="rn" style="left:50%;top:4%">you can drag the white pegs</span></div><p class="tally" id="rt">Pick a winner.</p><span class="hush" id="rl" aria-live="polite"></span><div class="ctl"><button data-pick="red">red</button><button data-pick="yellow">yellow</button><button data-pick="blue">blue</button><button id="rg">just let go</button></div></figure>
+
+<p>Move the pegs anywhere you like and try again. It is always a tie, and it is always 42 minutes.</p>
+<p>Here is why. The short tunnel is almost flat, so its ball barely gets rolling. The long tunnel starts off steep, so its ball shoots away. If a tunnel is twice as long, its ball has twice as far to go, but it also gets pulled along twice as hard. So it comes out even.</p>
+
+<h2>A train with no engine</h2>
+<p>So dig a tunnel from your town to any other town, lay some track and let go of the train. It rolls downhill for the first half and uphill for the second half, and it stops by itself at the platform.</p>
+
+<figure><div class="print"><video id="film" src="tunnel.mp4" poster="tunnel.jpg" autoplay muted loop playsinline aria-label="A small wooden train slides back and forth through a tunnel cut in a wooden toy Earth."></video></div><div class="ctl"><button id="fb">pause</button></div></figure>
+
+<p>Where do you want to go?</p>
+
+<figure><div class="view"><canvas id="trip" role="img" aria-label="The Earth sliced along a straight tunnel between two cities, with a small wooden train sliding from one to the other."></canvas><span class="note" id="na"></span><span class="note" id="nb"></span></div><div class="ctl pick"><span>from <select id="ca" aria-label="From"></select></span><span>to <select id="cb" aria-label="To"></select></span></div><p class="tally" id="ct" aria-live="polite"></p><p class="small" id="cd"></p><div class="ctl"><button id="cr">surprise me</button><button id="cc">copy my trip</button></div></figure>
+
+<p>Tokyo is 42 minutes away. So is London. So is the airport down the road, which is the only trip where you'd be better off in a car.</p>
+
+<h2>Throw her sideways</h2>
+<p>One more, and it's my favorite. Holly in blue just drops down the hole. Zoe in red gets thrown sideways, and for this one she can pass through rock like a ghost. Throw her harder and harder.</p>
+
+<figure><div class="view"><canvas id="throw" role="img" aria-label="Two dolls at the Earth. One falls straight through the middle. The other is thrown sideways and follows an oval path, always level with the first one."></canvas></div><p class="tally" id="tt" aria-live="polite"></p><div class="ctl"><label>How hard she is thrown<input type="range" id="ts" min="0" max="100" value="45" aria-label="How hard she is thrown sideways"></label></div></figure>
+
+<p>At any speed on that slider, the two of them stay level the whole way and reach the other side together. Push it all the way up, to 17,700 miles an hour, and she never comes back down to the ground. She just keeps falling around the Earth.</p>
+<p>That is what a satellite is. It is always falling, but it goes sideways so fast that it misses the ground.</p>
+
+<h2>OK, the real Earth</h2>
+<p>Nobody is going to dig this. To see why, here is the deepest hole people have ever made.</p>
+
+<figure><div class="view"><canvas id="deep" role="img" aria-label="A slice of the Earth that you can zoom into until the deepest hole ever dug becomes visible in the crust."></canvas></div><p class="tally" id="dt"></p><div class="ctl"><label>Zoom in<input type="range" id="ds" min="0" max="100" value="0" aria-label="Zoom in"></label><button id="dz">zoom for me</button></div></figure>
+
+<p>That little scratch is in Kola, in Russia. It is 7.6 miles deep and about as wide as a dinner plate. People drilled it for around twenty years, starting in 1970. The rock got much hotter than anyone expected, then the money ran out. They had made it 0.2% of the way to the middle.</p>
+<p>Say you dug it anyway. The middle of the Earth is about as hot as the surface of the Sun. With air in the hole you'd slow to a crawl and never get across. And because the Earth is spinning, you'd drift sideways and hit the wall in about half a minute, even in a hole as wide as a house, unless you dug from pole to pole.</p>
+<p>The real Earth isn't the same all the way through, either. It has a heavy iron center. So a scale would go up a little at first, by about 9% at the edge of the core, before it dropped to zero. Falling straight through would take 38 minutes, while a short tunnel would still take about 42. So in the real Earth the race isn't quite a tie.</p>
+<p>Still, it's a good idea, and an old one. Lewis Carroll, who wrote Alice in Wonderland, put trains like this in a book in 1893.</p>
+
+<p>If you have to explain it to a five-year-old, try this. The Earth pulls you toward its middle. If there were a hole, you'd fall to the middle, whoosh past it, and slow down until you popped out the other side. And if you dig a shorter tunnel, you'd think it would be quicker, but the ride takes just as long.</p>
+
+<p style="margin-top:2.4em"><a href="/simplify#issues">← Back to Simplify It</a></p>
+
+<div class="src"><p><b>Sources.</b> The 42 and 38 minutes, and why they differ: <a href="https://ar5iv.arxiv.org/html/1308.1342">Alexander Klotz, "The Gravity Tunnel in a Non-Uniform Earth"</a>. Falling with air in the hole: <a href="https://arxiv.org/pdf/1606.01852">Concannon and Giordano</a>. The deepest hole: <a href="https://en.wikipedia.org/wiki/Kola_Superdeep_Borehole">Kola Superdeep Borehole</a>. The deepest mine: <a href="https://www.guinnessworldrecords.com/world-records/66169-deepest-mine">Guinness World Records</a>. How hot the middle is: <a href="https://www.esrf.fr/news/general/Earth-Center-Hotter">ESRF</a>. Land opposite land: <a href="https://en.wikipedia.org/wiki/Antipodes">Antipodes</a>. Hooke and Newton writing letters about it in 1679: <a href="https://sites.berry.edu/ttimberlake/?p=11">Todd Timberlake</a>. Paul Cooper working out the 42 minutes in 1966: <a href="https://content.time.com/time/subscriber/article/0,33009,842469,00.html">Time, 1966</a>.</p>
+<p><b>Pictures.</b> The Earth is NASA's Blue Marble with the oceans lightened. Place names come from Natural Earth. Paper by Brandi Redd on Unsplash. The train film was made in Blender.</p>
+<p><b>Small print.</b> The toys use an even, round, airless Earth that doesn't spin, with tunnels that have no friction. Times count one way, edge to edge. In the sideways toy, the two dolls only stay level in that even Earth.</p></div>
+</main><script type="module" src="main.js"></script></body></html>

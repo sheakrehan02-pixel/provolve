@@ -79,7 +79,7 @@ figure img:active{cursor:grabbing}
 <article>
 <div><h1>Simplify<br> <em>It.</em></h1>
 <p>Hard ideas, untangled. Take something apart, move a piece, and see what changes.</p>
-<a href="/twin-paradox/">Read issue 01: The twin who came home younger →</a>
+<a href="/fall-through-the-earth/">Read issue 02: You fall through the Earth. Then what? →</a>
 <a href="#waves">Play with sound waves ↘</a></div>
 <figure><img src="images/coil/0.webp" alt="A ribbed blue loop unfolding into a circle" draggable="false">
 <label class="controls">Fold<input aria-label="Unfold sculpture" type="range" min="0" max="32" value="0">Unfold</label></figure>
@@ -124,6 +124,7 @@ addEventListener('scroll',()=>{if(!portal.hidden&&!portal.classList.contains('le
 if(!location.hash&&!reduced.matches&&!navigator.connection?.saveData)fly();
 const ISSUES=[
  {n:'01',date:'December 22, 2026',href:'/twin-paradox/',title:'The twin who came home younger',blurb:'One twin lives 10 years, the other lives 6, and nobody made a mistake. Bend a wire, warp a bridge and find out why.',img:'/twin-paradox/beads.jpg',alt:'A wooden bead toy: ten blue beads on a straight wire, six red beads on a bent one'},
+ {n:'02',date:'December 24, 2026',href:'/fall-through-the-earth/',title:'You fall through the Earth. Then what?',blurb:'Dig a straight tunnel to anywhere on Earth and fall in. Long or short, the trip takes 42 minutes. Pick a spot, jump, and see where you come out.',img:'/fall-through-the-earth/tunnel.jpg',alt:'A wooden toy Earth cut in half, with a small wooden train rolling through a tunnel in it'},
 ];
 const list=document.querySelector('#list');
 for(const issue of ISSUES.slice().reverse()){
