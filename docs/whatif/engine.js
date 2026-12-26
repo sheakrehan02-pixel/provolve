@@ -178,7 +178,7 @@ function space(opt){
 }
 
 /* ---------- the films ---------- */
-const ORDER=['blackhole','chernobyl','sun','rings','worlds','pi','fourd'];
+const ORDER=['blackhole','chernobyl','sun','rings','worlds','pi','fourd','light'];
 const FILMS={};
 // Integral of an exponentially decaying input impulse, calibrated at 60 Hz.
 function motion(dt,friction){
@@ -459,7 +459,7 @@ requestAnimationFrame(loop);
 
 /* ================= the landing ================= */
 (function(){
-  const qs=['you fell into a black hole?','you were at Chernobyl the night it exploded?','the Sun suddenly vanished?','Earth had rings like Saturn?','you could jump on other worlds?','π = 3?','we were 4D beings?'];
+  const qs=['you fell into a black hole?','you were at Chernobyl the night it exploded?','the Sun suddenly vanished?','Earth had rings like Saturn?','you could jump on other worlds?','π = 3?','we were 4D beings?','you could watch light move?'];
   const el=$('#typed');let qi=0,ci=0,del=false,wait=0;
   if(reduce){el.textContent=qs[0];return;}
   setInterval(()=>{if(S.film)return;if(wait>0){wait--;return;}const q=qs[qi];
