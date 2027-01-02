@@ -130,6 +130,47 @@ h2.title{margin:0 0 32px;font:900 clamp(38px,6vw,64px)/.95 var(--sans);letter-sp
 .reading .lab.new .tag{display:none}
 .lab{font-size:12px;color:#5b1a36}.lab.new .ln{height:2px;opacity:1;flex:none;transition:none}
 .still{position:absolute;left:50%;top:50%;width:min(86vw,88svh);transform:translate(-50%,-50%)}
+/* send me a thought */
+.reading #studio-open{visibility:hidden}
+@font-face{font-family:Hand;src:url(/toybox/hand.woff2);font-display:swap}
+.visit{margin-top:64px}
+.visit crayon-line{margin:0 -8px 20px}
+.visit h3{margin:0 0 16px;max-width:400px}
+.visit .ask{margin:0 0 18px;font-size:17px;line-height:1.5;max-width:46ch}
+.notes{list-style:none;margin:0 0 44px;padding:0}
+.notes li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:0 14px;padding:0 0 22px;position:relative}
+.notes li:not(:last-child)::before{content:"";position:absolute;left:10px;top:24px;bottom:-4px;border-left:2px dotted #f0731a}
+.notes crayon-doodle{width:22px;margin-top:3px}
+.notes p{margin:0;font:25px/1.22 Hand,cursive;color:#234a8c;white-space:pre-wrap;overflow-wrap:anywhere}
+.notes small{display:block;margin-top:4px;font:12px/1.4 var(--mono);color:var(--dim)}
+/* the can is a drawing (design/can). Everything on it is placed in the drawing's own units, --u */
+.can{container-type:inline-size;margin:0 0 0 -26px}
+.can form,.can .in{position:relative;--u:calc(100cqw/600);height:calc(var(--u)*424);background:url(/images/can.webp) 0 0/100% 100% no-repeat}
+.can label,.can textarea,.can input,.can .gone{position:absolute;margin:0;padding:0;border:0;border-radius:0;background:none;outline:0;appearance:none;color:#234a8c;font:calc(var(--u)*26)/calc(var(--u)*34) Hand,cursive}
+.can textarea{left:calc(var(--u)*164);top:calc(var(--u)*65);width:calc(var(--u)*256);height:calc(var(--u)*136);resize:none;overflow-y:auto;scrollbar-width:none}
+.can .from{left:calc(var(--u)*164);top:calc(var(--u)*235);width:calc(var(--u)*256);color:#16130f}
+.can .from input{left:calc(var(--u)*50);top:0;width:calc(var(--u)*206);height:calc(var(--u)*34)}
+.can textarea::placeholder,.can input::placeholder{color:#767168;opacity:1}
+.can .from input::placeholder{font-size:.82em}
+.can textarea:focus-visible{box-shadow:calc(var(--u)*-9) 0 0 calc(var(--u)*-5) #c8321a}.can .from input:focus-visible{box-shadow:0 3px 0 #c8321a}
+.can button{all:unset;box-sizing:border-box;position:absolute;left:calc(var(--u)*418);top:calc(var(--u)*352);width:calc(var(--u)*158);height:calc(var(--u)*59);padding-left:calc(var(--u)*20);text-align:center;cursor:pointer;background:url(/images/can-tag.webp) 0 0/100% 100% no-repeat;color:#16130f;font:calc(var(--u)*29)/calc(var(--u)*56) Hand,cursive;transform:rotate(-2deg);transition:transform .18s cubic-bezier(.3,1.8,.5,1)}
+.can button:hover{transform:rotate(1.5deg) scale(1.05)}.can button:active{transform:scale(.95)}
+.can button:focus-visible{outline:2px dashed #c8321a;outline-offset:2px}
+.can button[disabled]{pointer-events:none}
+.can .gone{left:calc(var(--u)*166);top:calc(var(--u)*99);width:calc(var(--u)*252);font-size:calc(var(--u)*31)}
+.can .trap{left:-9999px}
+.can svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+@media(max-width:560px){.can{margin-left:-20px}
+.can form,.can .in{--u:calc(100cqw/347);height:calc(var(--u)*462);background-image:url(/images/can-tall.webp)}
+.can label,.can textarea,.can input{font-size:calc(var(--u)*23)}
+.can textarea{left:calc(var(--u)*90);top:calc(var(--u)*69);width:calc(var(--u)*166);height:calc(var(--u)*170)}
+.can .from{left:calc(var(--u)*90);top:calc(var(--u)*277);width:calc(var(--u)*166)}
+.can .from input{left:calc(var(--u)*43);width:calc(var(--u)*124)}
+.can button{left:calc(var(--u)*213);top:calc(var(--u)*398);width:calc(var(--u)*124);height:calc(var(--u)*47);font-size:calc(var(--u)*25);line-height:calc(var(--u)*45);padding-left:calc(var(--u)*16)}
+.can .gone{left:calc(var(--u)*92);top:calc(var(--u)*103);width:calc(var(--u)*164);font-size:calc(var(--u)*28)}}
+.visit .rule{margin:16px 0 0;font:13px/1.5 var(--mono);color:var(--dim)}
+.visit .oops{margin:12px 0 0;font-size:16px;color:#b3301f}
+.visit .gone{margin:0;font:30px/1.2 Hand,cursive;color:#234a8c}
 #name{display:block;width:clamp(150px,17vw,250px);margin:-4px 0 4px -6px}
 </style>
 <link rel="stylesheet" href="/studio.css"><script src="/crayon.js"></script><script defer src="/studio.js"></script><script defer src="/count.js"></script></head>
@@ -167,6 +208,10 @@ const firebaseConfig = {
   projectId: "provolve-7f41f",
   appId: "1:1079500528531:web:95cd2d206c7020fb556666"
 };
+
+// The Google script that emails visitors' thoughts to Rehan and hands back the ones he approved.
+// Its code is in scripts/thoughts-and-stats.gs. While this is empty, the "send me a thought" box stays hidden.
+const MAILROOM = 'https://script.google.com/macros/s/AKfycbzg8f1SkprsAg4I6GwxzUbSxWDOOt6a4TzVmfvct6dR8CRES1WrXBo9HdVBW_BMDSp5/exec';
 
 const V = "10.12.2";
 const $ = id => document.getElementById(id);
@@ -598,6 +643,78 @@ function listHTML(activeIdx){
   </div>`;
 }
 
+/* ───────── thoughts from visitors ───────── */
+let notes = null;                 // the approved ones
+const unsent = {}, sent = {};     // what someone is still typing, and where they've already sent one
+
+async function loadNotes(){
+  if (notes || !MAILROOM) return;
+  try { notes = (await (await fetch(MAILROOM + '?show=thoughts')).json()).thoughts || []; } catch { return; }
+  const box = $('notes'); if (box) box.innerHTML = notesHTML(box.dataset.on);
+}
+const notesHTML = id => {
+  const mine = (notes || []).filter(n => n.on === id);
+  return mine.length ? `<h3><crayon-text lines="What you think" max="30" seed="14" ms="700">What you think</crayon-text></h3><ul class="notes">${mine.map((n, i) =>
+    `<li><crayon-doodle name="dot" color="orange" seed="${i + 3}"></crayon-doodle><div><p>${esc(n.text)}</p><small>${esc(n.name || 'Someone')} · ${fmt(new Date(n.at))}</small></div></li>`).join('')}</ul>` : '';
+};
+function visitHTML(id){
+  if (!MAILROOM) return '';
+  const u = unsent[id] || {};
+  return `<section class="visit" aria-label="Send me a thought"><crayon-line color="orange" seed="7"></crayon-line>
+    <div id="notes" data-on="${esc(id)}">${notesHTML(id)}</div>
+    <h3><crayon-text lines="Send me a thought" max="30" seed="9" ms="900">Send me a thought</crayon-text></h3>
+    <p class="ask">Agree with me? Think I’m wrong? Say it into the can. The good ones go up right here.</p>
+    <div class="can">${sent[id] ? `<div class="in">${sentHTML}</div>` : `<form id="slip">
+      <textarea name="text" aria-label="Your thought" required minlength="2" maxlength="1200" placeholder="I think...">${esc(u.text)}</textarea>
+      <label class="from">from<input name="name" maxlength="30" autocomplete="off" placeholder="name or nickname" value="${esc(u.name)}"></label>
+      <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <button>Send it</button>
+    </form>`}</div>
+    <p class="rule">I read each one before it goes up. Leave out your last name, school, address and email.</p><p class="oops" id="oops" role="alert"></p>
+  </section>`;
+}
+const sentHTML = `<p class="gone" role="status" tabindex="-1">Got it! I’ll read it soon.</p>`;
+// the same line the string is drawn along, so a thought can run down it
+const STRING = ['M24 176L19 185L11 197L6 214L5 226L5 240L5 255L7 270L10 284L13 298L18 312L24 326L32 338L41 347L53 355L66 361L81 365L96 367L110 368L124 366L139 361L154 357L168 353L182 352L199 354L211 359L216 370L211 386L201 393L184 390L175 381L178 367L191 356L202 353L216 351L232 350L247 349L262 350L277 352L292 355L307 359L320 363L330 368L342 382L338 396L329 401L317 404L303 407L287 409L270 410L255 410L242 409L228 408L213 407L198 405L184 404L169 402L156 402L141 402L126 404L112 406L98 409L85 412L71 413L58 414L42 413L26 411L10 409L-4 407L-15 405L-20 404', 'M12 200L10 210L7 223L4 240L3 255L2 268L2 283L3 298L4 313L5 326L8 341L12 357L17 371L23 383L31 393L43 401L58 406L72 408L86 406L100 401L114 396L128 394L143 398L147 410L142 426L130 429L116 422L117 409L127 397L140 393L156 392L170 393L185 399L195 407L200 420L191 433L180 437L166 441L150 444L134 446L120 446L107 445L93 443L79 441L64 440L50 441L34 442L18 445L3 447L-10 449L-16 450'];
+function runDownString(box, then){
+  const tall = matchMedia('(max-width:560px)').matches, NS = 'http://www.w3.org/2000/svg';
+  if (reduce) return then();
+  const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle');
+  svg.setAttribute('viewBox', tall ? '0 0 347 462' : '0 0 600 424'); path.setAttribute('d', STRING[+tall]); path.setAttribute('fill', 'none');
+  for (const [k, v] of Object.entries({ r: 9, fill: '#f0731a', stroke: '#16130f', 'stroke-width': 3 })) dot.setAttribute(k, v);
+  svg.append(path, dot); box.append(svg);
+  const L = path.getTotalLength(), t0 = performance.now();
+  requestAnimationFrame(function step(t){
+    const k = Math.min(1, Math.max(0, (t - t0) / 1300)), at = path.getPointAtLength(L * k * k * (3 - 2 * k));
+    dot.setAttribute('cx', at.x); dot.setAttribute('cy', at.y);
+    if (k < 1 && box.isConnected) requestAnimationFrame(step); else { svg.remove(); then(); }
+  });
+}
+function wireVisit(th){
+  const f = $('slip'); loadNotes(); if (!f) return;
+  const ta = f.elements.text;
+  f.oninput = () => { unsent[th.id] = { text: ta.value, name: f.elements.name.value }; };
+  ta.onscroll = () => { const row = parseFloat(getComputedStyle(ta).lineHeight), y = Math.round(ta.scrollTop / row) * row; if (Math.abs(y - ta.scrollTop) > 1) ta.scrollTop = y; };   // keep the words on the lines
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const b = f.querySelector('button'), oops = $('oops'), text = ta.value.trim();
+    if (text.length < 2) return;
+    b.disabled = true; b.textContent = 'Sending…'; oops.textContent = '';
+    let a = {};
+    try { a = await (await fetch(MAILROOM, { method: 'POST', body: JSON.stringify({ on: th.id, title: th.title, text, name: f.elements.name.value, website: f.elements.website.value }) })).json(); } catch {}
+    if (!a.ok){
+      b.disabled = false; b.textContent = 'Send it';
+      oops.textContent = a.full ? 'Too many thoughts came in today. Please try again tomorrow.' : 'That didn’t send. Please try again in a minute.';
+      return;
+    }
+    sent[th.id] = true; delete unsent[th.id];
+    if (!f.isConnected) return;
+    const box = document.createElement('div'); box.className = 'in'; box.innerHTML = sentHTML; f.replaceWith(box);
+    box.querySelector('.gone').focus({ preventScroll: true });
+    runDownString(box, () => { const k = thoughts.findIndex(x => x.id === th.id); if (k >= 0) burst(k, 60); });
+  };
+}
+
 function route(){
   const id = decodeURIComponent(location.hash.slice(1));
   if (!id){ if (panelOpen) closePanel(); return; }
@@ -624,9 +741,11 @@ function route(){
       <div class="body">${render(th.body)}</div>
       ${isOwner ? `<div class="tools"><a href="#edit/${esc(th.id)}">Edit</a><button type="button" data-del="${esc(th.id)}">Delete</button></div>` : ''}
       ${thoughts.length > 1 ? `<div class="tools" style="margin-top:46px">${newer ? `<button type="button" data-pick="${esc(newer.id)}">← Newer</button>` : ''}${older ? `<button type="button" data-pick="${esc(older.id)}">Older →</button>` : ''}</div>` : ''}
+      ${visitHTML(th.id)}
       ${thoughts.length > 1 ? listHTML(i) : ''}
       <p class="foot">Made by Rehan in Texas.</p>
     </article>`, `${pad(thoughts.length - i)} / ${pad(thoughts.length)}`);
+  wireVisit(th);
 }
 
 function writer(t){
